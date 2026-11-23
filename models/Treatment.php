@@ -53,12 +53,9 @@ class Treatment {
 
     /**
      * Record a performed treatment under an appointment and calculate commission
-     * Commission calculation:
-     * - Rate is chosen from treatment fixed rate, or dentist default commission rate if specified
-     * - Dentist Commission = Price * (Rate / 100)
-     * - Clinic Share = Price - Dentist Commission
+     * Commission status defaults to 'pending' unless confirmed by admin.
      */
-    public static function recordPerformedTreatment(int $appointmentId, int $treatmentId, int $dentistId, float $actualPrice, ?float $customCommissionRate = null, ?string $notes = null): int {
+    public static function recordPerformedTreatment(int $appointmentId, int $treatmentId, int $dentistId, float $actualPrice, ?float $customCommissionRate = null, ?string $notes = null, string $commissionStatus = 'pending', ?int $confirmedBy = null): int {
         $treatment = self::findById($treatmentId);
         $dentist = User::getDentistById($dentistId);
 
@@ -76,8 +73,8 @@ class Treatment {
         $dentistCommission = round($actualPrice * ($commissionRate / 100), 2);
         $clinicShare = round($actualPrice - $dentistCommission, 2);
 
-        $sql = "INSERT INTO appointment_treatments (appointment_id, treatment_id, dentist_id, actual_price, commission_rate, dentist_commission_amount, clinic_share_amount, notes) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO appointment_treatments (appointment_id, treatment_id, dentist_id, actual_price, commission_rate, dentist_commission_amount, clinic_share_amount, commission_status, confirmed_by, confirmed_at, notes) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         Database::query($sql, [
             $appointmentId,
             $treatmentId,
@@ -86,6 +83,9 @@ class Treatment {
             $commissionRate,
             $dentistCommission,
             $clinicShare,
+            $commissionStatus,
+            $confirmedBy,
+            ($commissionStatus === 'confirmed') ? date('Y-m-d H:i:s') : null,
             $notes
         ]);
 
@@ -93,15 +93,47 @@ class Treatment {
     }
 
     /**
+     * Admin Confirms and Performs Commission Split for a treatment
+     */
+    public static function confirmCommissionSplit(int $id, ?float $newRate = null, ?int $confirmedBy = null): bool {
+        $item = Database::fetch("SELECT * FROM appointment_treatments WHERE id = ?", [$id]);
+        if (!$item) {
+            throw new Exception("Performed procedure not found.");
+        }
+
+        $actualPrice = (float)$item['actual_price'];
+        $rate = ($newRate !== null && $newRate > 0) ? $newRate : (float)$item['commission_rate'];
+        $dentistCommission = round($actualPrice * ($rate / 100), 2);
+        $clinicShare = round($actualPrice - $dentistCommission, 2);
+
+        $sql = "UPDATE appointment_treatments 
+                SET commission_rate = ?, dentist_commission_amount = ?, clinic_share_amount = ?, 
+                    commission_status = 'confirmed', confirmed_by = ?, confirmed_at = NOW() 
+                WHERE id = ?";
+        Database::query($sql, [$rate, $dentistCommission, $clinicShare, $confirmedBy, $id]);
+        return true;
+    }
+
+    /**
+     * Admin Confirms all pending treatment splits for an appointment
+     */
+    public static function confirmAllAppointmentSplits(int $appointmentId, ?int $confirmedBy = null): bool {
+        Database::query("UPDATE appointment_treatments SET commission_status = 'confirmed', confirmed_by = ?, confirmed_at = NOW() WHERE appointment_id = ? AND commission_status = 'pending'", [$confirmedBy, $appointmentId]);
+        return true;
+    }
+
+    /**
      * Get all treatments performed in an appointment
      */
     public static function getByAppointment(int $appointmentId): array {
         $sql = "SELECT at.*, t.treatment_name, t.treatment_code, t.category, 
-                       u.full_name as dentist_name, d.specialization as dentist_specialization
+                       u.full_name as dentist_name, d.specialization as dentist_specialization,
+                       u_conf.full_name as confirmed_by_name
                 FROM appointment_treatments at
                 JOIN treatments t ON at.treatment_id = t.id
                 JOIN dentists d ON at.dentist_id = d.id
                 JOIN users u ON d.user_id = u.id
+                LEFT JOIN users u_conf ON at.confirmed_by = u_conf.id
                 WHERE at.appointment_id = ?
                 ORDER BY at.id ASC";
         return Database::fetchAll($sql, [$appointmentId]);

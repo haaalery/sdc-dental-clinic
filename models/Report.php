@@ -162,6 +162,10 @@ class Report {
             $sql .= " AND a.branch_id = ?";
             $params[] = $filters['branch_id'];
         }
+        if (!empty($filters['status'])) {
+            $sql .= " AND at.commission_status = ?";
+            $params[] = $filters['status'];
+        }
         if (!empty($filters['start_date']) && !empty($filters['end_date'])) {
             $sql .= " AND a.appointment_date BETWEEN ? AND ?";
             $params[] = $filters['start_date'];
@@ -180,8 +184,10 @@ class Report {
         $totalRevenue = 0.0;
         $totalCommission = 0.0;
         $totalClinicShare = 0.0;
+        $pendingCommission = 0.0;
 
         foreach ($records as $rec) {
+            $status = $rec['commission_status'] ?? 'pending';
             $dId = $rec['dentist_id'];
             if (!isset($summary[$dId])) {
                 $summary[$dId] = [
@@ -192,16 +198,22 @@ class Report {
                     'total_revenue'  => 0.0,
                     'dentist_share'  => 0.0,
                     'clinic_share'   => 0.0,
+                    'pending_share'  => 0.0,
                 ];
             }
             $summary[$dId]['total_cases']++;
             $summary[$dId]['total_revenue'] += (float)$rec['actual_price'];
-            $summary[$dId]['dentist_share'] += (float)$rec['dentist_commission_amount'];
-            $summary[$dId]['clinic_share'] += (float)$rec['clinic_share_amount'];
-
             $totalRevenue += (float)$rec['actual_price'];
-            $totalCommission += (float)$rec['dentist_commission_amount'];
-            $totalClinicShare += (float)$rec['clinic_share_amount'];
+
+            if ($status === 'confirmed') {
+                $summary[$dId]['dentist_share'] += (float)$rec['dentist_commission_amount'];
+                $summary[$dId]['clinic_share'] += (float)$rec['clinic_share_amount'];
+                $totalCommission += (float)$rec['dentist_commission_amount'];
+                $totalClinicShare += (float)$rec['clinic_share_amount'];
+            } else {
+                $summary[$dId]['pending_share'] += (float)$rec['dentist_commission_amount'];
+                $pendingCommission += (float)$rec['dentist_commission_amount'];
+            }
         }
 
         return [
@@ -210,6 +222,7 @@ class Report {
             'total_revenue'      => $totalRevenue,
             'total_commission'   => $totalCommission,
             'total_clinic_share' => $totalClinicShare,
+            'pending_commission' => $pendingCommission,
         ];
     }
 

@@ -107,6 +107,9 @@ switch ($page) {
     case 'treatment_delete_performed':
         (new TreatmentController())->deletePerformed();
         break;
+    case 'treatment_confirm_split':
+        (new TreatmentController())->confirmSplit();
+        break;
 
     // Billing, Invoices, Payments, Receipts
     case 'billing':

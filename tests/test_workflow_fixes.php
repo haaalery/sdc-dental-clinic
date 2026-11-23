@@ -134,6 +134,7 @@ $performedTreatments = [
         'commission_rate' => 30.00,
         'dentist_commission_amount' => 150.00,
         'clinic_share_amount' => 350.00,
+        'commission_status' => 'pending',
         'notes' => 'Exam completed'
     ]
 ];
@@ -158,14 +159,8 @@ $availableSupplies = [
 $suppliesUsed = [];
 $invoice = null;
 
-// Mock database branches for topbar if needed
-if (!class_exists('User')) {
-    class User {
-        public static function getAllBranches(): array {
-            return [['id' => 1, 'branch_name' => 'Main Branch']];
-        }
-    }
-}
+// Read appointment view template
+$viewContent = file_get_contents(__DIR__ . '/../views/appointments/view.php');
 
 // Test Front Desk Role
 $_SESSION['user'] = [
@@ -176,31 +171,39 @@ $_SESSION['user'] = [
     'email' => 'reception@sdcdental.com',
     'branch_id' => 1
 ];
-
-// Verify RBAC flags
 $userRole = Session::role();
-$isClinicianOrAdmin = in_array($userRole, ['admin', 'dentist']);
-assertCondition($isClinicianOrAdmin === false, "Front Desk user has isClinicianOrAdmin = false");
-
-// Read appointment view template and test evaluation
-$viewContent = file_get_contents(__DIR__ . '/../views/appointments/view.php');
-
-// Simulate Front Desk evaluation
-assertCondition(strpos($viewContent, '<?php if ($isClinicianOrAdmin): ?>') !== false, "Appointment view has RBAC conditional blocks for clinician/admin");
-assertCondition(strpos($viewContent, 'Commission Split %') !== false, "View contains 'Commission Split %' protected by RBAC");
+$isAdmin = ($userRole === 'admin');
+$isDoctor = ($userRole === 'dentist');
+assertCondition($isAdmin === false, "Front Desk user has isAdmin = false");
+assertCondition($isDoctor === false, "Front Desk user has isDoctor = false");
 
 // Test Dentist Role
-$_SESSION['user']['role'] = 'dentist';
+$_SESSION['user'] = [
+    'id' => 2,
+    'role' => 'dentist',
+    'username' => 'dr.maria',
+    'dentist_id' => 1,
+    'full_name' => 'Dr. Maria Santos'
+];
 $userRole = Session::role();
-$isClinicianOrAdmin = in_array($userRole, ['admin', 'dentist']);
-assertCondition($isClinicianOrAdmin === true, "Dentist user has isClinicianOrAdmin = true");
+$isAdmin = ($userRole === 'admin');
+$isDoctor = ($userRole === 'dentist');
+assertCondition($isAdmin === false, "Dentist user has isAdmin = false");
+assertCondition($isDoctor === true, "Dentist user has isDoctor = true");
+
+// Verify view template separation
+assertCondition(strpos($viewContent, '<?php if ($isAdmin): ?>') !== false, "Appointment view has conditional blocks strictly for Admin");
+assertCondition(strpos($viewContent, '<?php elseif ($isDoctor): ?>') !== false, "Appointment view has conditional blocks strictly for Doctor");
+assertCondition(strpos($viewContent, 'Pending Admin Split') !== false, "View renders 'Pending Admin Split' status for unconfirmed procedures");
+assertCondition(strpos($viewContent, 'Confirm All Splits') !== false, "View contains 'Confirm All Splits' action for Admin");
 
 // Test Admin Role
-$_SESSION['user']['role'] = 'admin';
+$_SESSION['user'] = ['id' => 1, 'role' => 'admin', 'username' => 'admin'];
 $userRole = Session::role();
-$isClinicianOrAdmin = in_array($userRole, ['admin', 'dentist']);
-assertCondition($isClinicianOrAdmin === true, "Admin user has isClinicianOrAdmin = true");
-
+$isAdmin = ($userRole === 'admin');
+$isDoctor = ($userRole === 'dentist');
+assertCondition($isAdmin === true, "Admin user has isAdmin = true");
+assertCondition($isDoctor === false, "Admin user has isDoctor = false");
 
 // -----------------------------------------------------------
 // TEST 3: Supply Inventory Stock Display & Out of Stock Guard
@@ -220,16 +223,55 @@ echo "\n--- 4. Testing Backend Protection Against Unauthorized Commission Altera
 
 // Simulate POST from Front Desk with tampered commission rate
 $_SESSION['user'] = ['id' => 3, 'role' => 'front_desk', 'username' => 'reception'];
-$_POST['custom_commission_rate'] = '50'; // Tampered attempt by front desk
+$_POST['custom_commission_rate'] = '50';
 $userRole = Session::role();
-$customRate = ($userRole === 'front_desk') ? null : (!empty($_POST['custom_commission_rate']) ? (float)$_POST['custom_commission_rate'] : null);
-assertCondition($customRate === null, "Front desk tampered custom_commission_rate is ignored and forced to null (uses standard procedure split)");
+$isAdmin = ($userRole === 'admin');
+if (!$isAdmin) {
+    $customRate = null;
+    $commissionStatus = 'pending';
+    $confirmedBy = null;
+} else {
+    $customRate = (float)$_POST['custom_commission_rate'];
+    $commissionStatus = 'confirmed';
+    $confirmedBy = Session::user()['id'];
+}
+assertCondition($customRate === null, "Front desk tampered custom_commission_rate is forced to null");
+assertCondition($commissionStatus === 'pending', "Front desk recorded procedure has status 'pending'");
 
-// Simulate POST from Dentist
-$_SESSION['user'] = ['id' => 2, 'role' => 'dentist', 'username' => 'dr.maria'];
+// Simulate POST from Dentist (Doctor submits procedure)
+$_SESSION['user'] = ['id' => 2, 'role' => 'dentist', 'username' => 'dr.maria', 'dentist_id' => 1];
+$_POST['custom_commission_rate'] = '50';
 $userRole = Session::role();
-$customRate = ($userRole === 'front_desk') ? null : (!empty($_POST['custom_commission_rate']) ? (float)$_POST['custom_commission_rate'] : null);
-assertCondition($customRate === 50.0, "Dentist custom_commission_rate of 50% is accepted and preserved");
+$isAdmin = ($userRole === 'admin');
+if (!$isAdmin) {
+    $customRate = null;
+    $commissionStatus = 'pending';
+    $confirmedBy = null;
+} else {
+    $customRate = (float)$_POST['custom_commission_rate'];
+    $commissionStatus = 'confirmed';
+    $confirmedBy = Session::user()['id'];
+}
+assertCondition($customRate === null, "Doctor cannot set split %; customRate is forced to null");
+assertCondition($commissionStatus === 'pending', "Doctor recorded procedure has status 'pending' awaiting Admin review");
+
+// Simulate POST from Admin
+$_SESSION['user'] = ['id' => 1, 'role' => 'admin', 'username' => 'admin'];
+$_POST['custom_commission_rate'] = '40';
+$userRole = Session::role();
+$isAdmin = ($userRole === 'admin');
+if (!$isAdmin) {
+    $customRate = null;
+    $commissionStatus = 'pending';
+    $confirmedBy = null;
+} else {
+    $customRate = (float)$_POST['custom_commission_rate'];
+    $commissionStatus = 'confirmed';
+    $confirmedBy = Session::user()['id'];
+}
+assertCondition($customRate === 40.0, "Admin can set custom commission split rate");
+assertCondition($commissionStatus === 'confirmed', "Admin recorded procedure has status 'confirmed'");
+assertCondition($confirmedBy === 1, "Admin recorded procedure is confirmed by Admin ID 1");
 
 
 // -----------------------------------------------------------

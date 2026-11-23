@@ -2,8 +2,10 @@
 $pageTitle = 'Commission Management & Payouts';
 require_once __DIR__ . '/../layouts/header.php';
 
+$isAdmin = (Session::role() === 'admin');
 $filterDentist = $_GET['dentist_id'] ?? '';
 $filterTreatment = $_GET['treatment_id'] ?? '';
+$filterStatus = $_GET['status'] ?? '';
 $filterStartDate = $_GET['start_date'] ?? '';
 $filterEndDate = $_GET['end_date'] ?? '';
 ?>
@@ -12,13 +14,13 @@ $filterEndDate = $_GET['end_date'] ?? '';
 <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
     <div>
         <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Dentist Commission Ledger & Payouts</h2>
-        <p class="text-xs text-slate-500 mt-1">Review dentist commission shares, clinic retention portions, and treatment-level earnings.</p>
+        <p class="text-xs text-slate-500 mt-1">Review dentist commission shares, clinic retention portions, and admin split confirmations.</p>
     </div>
 </div>
 
 <!-- Filters Bar (Filter by Treatment and Dentist as requested in interview) -->
 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mb-6">
-    <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
+    <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 text-xs">
         <input type="hidden" name="page" value="commissions">
 
         <!-- Dentist Filter -->
@@ -44,6 +46,16 @@ $filterEndDate = $_GET['end_date'] ?? '';
                         <?= htmlspecialchars($t['treatment_name']) ?> (<?= (int)$t['fixed_commission_rate'] ?>%)
                     </option>
                 <?php endforeach; ?>
+            </select>
+        </div>
+
+        <!-- Status Filter -->
+        <div>
+            <label class="block font-semibold text-slate-600 mb-1">Split Review Status</label>
+            <select name="status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500">
+                <option value="">All Statuses</option>
+                <option value="pending" <?= ($filterStatus === 'pending') ? 'selected' : '' ?>>Pending Split Review</option>
+                <option value="confirmed" <?= ($filterStatus === 'confirmed') ? 'selected' : '' ?>>Confirmed Payouts</option>
             </select>
         </div>
 
@@ -98,11 +110,17 @@ $filterEndDate = $_GET['end_date'] ?? '';
                             <span>Clinic Retention:</span>
                             <span class="font-mono font-semibold text-slate-600"><?= APP_CURRENCY ?><?= number_format($sum['clinic_share'], 2) ?></span>
                         </div>
+                        <?php if (!empty($sum['pending_share']) && $sum['pending_share'] > 0): ?>
+                            <div class="flex justify-between text-amber-700 font-medium">
+                                <span>Pending Admin Split:</span>
+                                <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($sum['pending_share'], 2) ?></span>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
 
                 <div class="mt-4 pt-2 flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-teal-800">Earned Commission</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-800">Confirmed Commission</span>
                     <span class="text-lg font-extrabold text-teal-700 font-mono">
                         <?= APP_CURRENCY ?><?= number_format($sum['dentist_share'], 2) ?>
                     </span>
@@ -117,11 +135,14 @@ $filterEndDate = $_GET['end_date'] ?? '';
     <div class="p-5 border-b border-slate-100 flex items-center justify-between">
         <div>
             <h3 class="text-base font-bold text-slate-900">Itemized Procedure Ledger</h3>
-            <p class="text-xs text-slate-500">Every treatment recorded with split rates and calculation inspector.</p>
+            <p class="text-xs text-slate-500">Every treatment recorded with split rates, confirmation status, and calculation inspector.</p>
         </div>
         <div class="text-xs text-slate-600">
             Total Revenue: <strong class="font-mono font-bold text-slate-900"><?= APP_CURRENCY ?><?= number_format($reportData['total_revenue'], 2) ?></strong> | 
-            Dentist Payouts: <strong class="font-mono font-bold text-teal-700"><?= APP_CURRENCY ?><?= number_format($reportData['total_commission'], 2) ?></strong>
+            Confirmed Payouts: <strong class="font-mono font-bold text-teal-700"><?= APP_CURRENCY ?><?= number_format($reportData['total_commission'], 2) ?></strong>
+            <?php if (!empty($reportData['pending_commission'])): ?>
+                | <span class="text-amber-700 font-bold">Pending: <?= APP_CURRENCY ?><?= number_format($reportData['pending_commission'], 2) ?></span>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -136,8 +157,8 @@ $filterEndDate = $_GET['end_date'] ?? '';
                     <th class="py-3 px-4 text-right">Fee</th>
                     <th class="py-3 px-4 text-center">Split %</th>
                     <th class="py-3 px-4 text-right">Dentist Share</th>
-                    <th class="py-3 px-4 text-right">Clinic Share</th>
-                    <th class="py-3 px-4 text-center">Transparent Math</th>
+                    <th class="py-3 px-4 text-center">Split Review</th>
+                    <th class="py-3 px-4 text-center">Math</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -146,7 +167,9 @@ $filterEndDate = $_GET['end_date'] ?? '';
                         <td colspan="9" class="text-center py-8 text-slate-400 italic">No procedures match the selected criteria.</td>
                     </tr>
                 <?php else: ?>
-                    <?php foreach ($reportData['records'] as $rec): ?>
+                    <?php foreach ($reportData['records'] as $rec): 
+                        $isConfirmed = (($rec['commission_status'] ?? 'pending') === 'confirmed');
+                    ?>
                         <tr class="hover:bg-slate-50 transition">
                             <td class="py-3 px-4 font-mono"><?= date('M d, Y', strtotime($rec['appointment_date'])) ?></td>
                             <td class="py-3 px-4 font-semibold text-slate-900">Dr. <?= htmlspecialchars($rec['dentist_name']) ?></td>
@@ -164,8 +187,32 @@ $filterEndDate = $_GET['end_date'] ?? '';
                             <td class="py-3 px-4 text-right font-mono font-bold text-teal-700">
                                 <?= APP_CURRENCY ?><?= number_format($rec['dentist_commission_amount'], 2) ?>
                             </td>
-                            <td class="py-3 px-4 text-right font-mono text-slate-500">
-                                <?= APP_CURRENCY ?><?= number_format($rec['clinic_share_amount'], 2) ?>
+                            <td class="py-3 px-4 text-center">
+                                <?php if ($isConfirmed): ?>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Confirmed
+                                    </span>
+                                <?php else: ?>
+                                    <?php if ($isAdmin): ?>
+                                        <form action="<?= BASE_URL ?>/index.php?page=treatment_confirm_split" method="POST" class="inline-flex items-center gap-1">
+                                            <input type="hidden" name="id" value="<?= $rec['id'] ?>">
+                                            <input type="hidden" name="redirect_to" value="<?= htmlspecialchars($_SERVER['REQUEST_URI'] ?? '') ?>">
+                                            <select name="commission_rate" class="p-1 text-[10px] bg-white border border-slate-200 rounded font-bold text-teal-700">
+                                                <option value="20" <?= (int)$rec['commission_rate'] === 20 ? 'selected' : '' ?>>20%</option>
+                                                <option value="30" <?= (int)$rec['commission_rate'] === 30 ? 'selected' : '' ?>>30%</option>
+                                                <option value="40" <?= (int)$rec['commission_rate'] === 40 ? 'selected' : '' ?>>40%</option>
+                                                <option value="50" <?= (int)$rec['commission_rate'] === 50 ? 'selected' : '' ?>>50%</option>
+                                            </select>
+                                            <button type="submit" title="Confirm and release to doctor" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs transition">
+                                                Confirm
+                                            </button>
+                                        </form>
+                                    <?php else: ?>
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                            <i data-lucide="clock" class="w-3 h-3 mr-1"></i> Pending Review
+                                        </span>
+                                    <?php endif; ?>
+                                <?php endif; ?>
                             </td>
                             <td class="py-3 px-4 text-center">
                                 <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($rec['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($rec['dentist_name'])) ?>', <?= (float)$rec['actual_price'] ?>, <?= (float)$rec['commission_rate'] ?>, <?= (float)$rec['dentist_commission_amount'] ?>, <?= (float)$rec['clinic_share_amount'] ?>)" 

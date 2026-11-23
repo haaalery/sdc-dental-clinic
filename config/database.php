@@ -60,6 +60,16 @@ class Database {
 
             // 4. Ensure payments allows NULL for guest patient payments
             self::$instance->exec("ALTER TABLE `payments` MODIFY COLUMN `patient_id` INT NULL");
+
+            // 5. Ensure appointment_treatments has commission_status, confirmed_by, confirmed_at
+            $statusCol = self::$instance->query("SHOW COLUMNS FROM `appointment_treatments` LIKE 'commission_status'")->fetch();
+            if (!$statusCol) {
+                self::$instance->exec("ALTER TABLE `appointment_treatments` ADD COLUMN `commission_status` ENUM('pending', 'confirmed') NOT NULL DEFAULT 'pending' AFTER `clinic_share_amount`");
+                self::$instance->exec("ALTER TABLE `appointment_treatments` ADD COLUMN `confirmed_by` INT NULL AFTER `commission_status`");
+                self::$instance->exec("ALTER TABLE `appointment_treatments` ADD COLUMN `confirmed_at` TIMESTAMP NULL AFTER `confirmed_by`");
+                // Default legacy records to confirmed so existing data displays properly
+                self::$instance->exec("UPDATE `appointment_treatments` SET `commission_status` = 'confirmed'");
+            }
         } catch (Throwable $e) {
             // Gracefully ignore if tables do not exist yet or privileges restricted
         }

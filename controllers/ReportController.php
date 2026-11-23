@@ -90,6 +90,9 @@ class ReportController {
         if (!empty($_GET['branch_id'])) {
             $filters['branch_id'] = (int)$_GET['branch_id'];
         }
+        if (!empty($_GET['status'])) {
+            $filters['status'] = $_GET['status'];
+        }
         if (!empty($_GET['start_date']) && !empty($_GET['end_date'])) {
             $filters['start_date'] = $_GET['start_date'];
             $filters['end_date'] = $_GET['end_date'];

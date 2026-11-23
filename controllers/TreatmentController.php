@@ -93,8 +93,23 @@ class TreatmentController {
         $dentistId = (int)($_POST['dentist_id'] ?? 0);
         $actualPrice = (float)($_POST['actual_price'] ?? 0);
         $userRole = Session::role();
-        // Receptionists (front_desk) must not provide or alter commission splits; use default treatment rate
-        $customRate = ($userRole === 'front_desk') ? null : (!empty($_POST['custom_commission_rate']) ? (float)$_POST['custom_commission_rate'] : null);
+        $currentUser = Session::user();
+        $isAdmin = ($userRole === 'admin');
+
+        // Only Admin can set custom commission split or change attending dentist; doctors & front desk submit as pending
+        if (!$isAdmin) {
+            $customRate = null;
+            if ($userRole === 'dentist' && !empty($currentUser['dentist_id'])) {
+                $dentistId = (int)$currentUser['dentist_id'];
+            }
+            $commissionStatus = 'pending';
+            $confirmedBy = null;
+        } else {
+            $customRate = !empty($_POST['custom_commission_rate']) ? (float)$_POST['custom_commission_rate'] : null;
+            $commissionStatus = 'confirmed';
+            $confirmedBy = (int)$currentUser['id'];
+        }
+
         $notes = trim($_POST['notes'] ?? '');
 
         if (!$appointmentId || !$treatmentId || !$dentistId || $actualPrice <= 0) {
@@ -104,20 +119,53 @@ class TreatmentController {
         }
 
         try {
-            Treatment::recordPerformedTreatment($appointmentId, $treatmentId, $dentistId, $actualPrice, $customRate, $notes);
+            Treatment::recordPerformedTreatment($appointmentId, $treatmentId, $dentistId, $actualPrice, $customRate, $notes, $commissionStatus, $confirmedBy);
             
             // Automatically update or generate invoice draft for this appointment
             Invoice::syncFromAppointment($appointmentId);
 
-            $msg = ($userRole === 'front_desk')
-                ? 'Procedure recorded and added to appointment.'
-                : 'Treatment recorded! Commission and clinic split computed transparently.';
+            $msg = $isAdmin
+                ? 'Treatment recorded with confirmed commission split!'
+                : 'Procedure recorded successfully! Commission split submitted for Admin review.';
             Session::flash('success', $msg);
         } catch (Throwable $e) {
             Session::flash('error', 'Error recording treatment: ' . $e->getMessage());
         }
 
         header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        exit;
+    }
+
+    /**
+     * Admin Confirms and Performs the Commission Split
+     */
+    public function confirmSplit(): void {
+        Session::requireRole(['admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $confirmAll = !empty($_POST['confirm_all']);
+        $customRate = !empty($_POST['commission_rate']) ? (float)$_POST['commission_rate'] : null;
+        $confirmedBy = Session::user()['id'];
+
+        try {
+            if ($confirmAll && $appointmentId) {
+                Treatment::confirmAllAppointmentSplits($appointmentId, $confirmedBy);
+                Session::flash('success', 'All appointment commission splits confirmed and released to doctor ledger!');
+            } elseif ($id) {
+                Treatment::confirmCommissionSplit($id, $customRate, $confirmedBy);
+                Session::flash('success', 'Commission split confirmed and released to doctor payout ledger!');
+            }
+        } catch (Throwable $e) {
+            Session::flash('error', 'Error confirming commission split: ' . $e->getMessage());
+        }
+
+        $redirect = !empty($_POST['redirect_to']) ? $_POST['redirect_to'] : (BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        header('Location: ' . $redirect);
         exit;
     }
 

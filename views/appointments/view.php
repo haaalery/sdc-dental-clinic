@@ -2,7 +2,25 @@
 $pageTitle = 'Appointment: ' . htmlspecialchars($appointment['appointment_code']);
 require_once __DIR__ . '/../layouts/header.php';
 $userRole = Session::role();
-$isClinicianOrAdmin = in_array($userRole, ['admin', 'dentist']);
+$currentUser = Session::user();
+$isAdmin = ($userRole === 'admin');
+$isDoctor = ($userRole === 'dentist');
+
+$defaultDentistId = ($isDoctor && !empty($currentUser['dentist_id'])) 
+    ? (int)$currentUser['dentist_id'] 
+    : (int)($appointment['assigned_dentist_id'] ?? 1);
+$defaultDentistName = $isDoctor 
+    ? ($currentUser['full_name'] ?? 'Attending Clinician')
+    : ($appointment['assigned_dentist_name'] ?? 'Attending Dentist');
+
+// Check if any performed treatments have pending commission split confirmation
+$hasPendingSplits = false;
+foreach ($performedTreatments as $ptItem) {
+    if (($ptItem['commission_status'] ?? 'pending') === 'pending') {
+        $hasPendingSplits = true;
+        break;
+    }
+}
 
 $middleInitStr = !empty($appointment['middle_initial']) ? ' ' . $appointment['middle_initial'] : '';
 $patientName = $appointment['patient_id'] 
@@ -244,13 +262,25 @@ if (count($guestParts) === 2) {
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h3 class="text-base font-bold text-slate-900">Clinical Treatments Performed</h3>
-                    <p class="text-xs text-slate-500"><?= $isClinicianOrAdmin ? 'Procedures recorded by dentist with transparent commission splits.' : 'Itemized procedures and charged fees for this patient appointment.' ?></p>
+                    <p class="text-xs text-slate-500"><?= $isAdmin ? 'Procedures recorded with admin commission controls.' : ($isDoctor ? 'Procedures recorded by attending clinician. Commission split is finalized upon Admin review.' : 'Itemized procedures and charged fees for this patient appointment.') ?></p>
                 </div>
-                <button onclick="document.getElementById('addTreatmentForm').classList.toggle('hidden')" 
-                        class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                    <span>Add Performed Treatment</span>
-                </button>
+                <div class="flex items-center space-x-2">
+                    <?php if ($isAdmin && $hasPendingSplits): ?>
+                        <form action="<?= BASE_URL ?>/index.php?page=treatment_confirm_split" method="POST" class="inline-block" onsubmit="return confirm('Confirm all pending commission splits for this appointment?');">
+                            <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                            <input type="hidden" name="confirm_all" value="1">
+                            <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition shadow-xs">
+                                <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                                <span>Confirm All Splits</span>
+                            </button>
+                        </form>
+                    <?php endif; ?>
+                    <button onclick="document.getElementById('addTreatmentForm').classList.toggle('hidden')" 
+                            class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Add Performed Treatment</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Form to Record Performed Treatment -->
@@ -265,32 +295,54 @@ if (count($guestParts) === 2) {
                                 <option value="">-- Choose Procedure --</option>
                                 <?php foreach ($activeTreatments as $trt): ?>
                                     <option value="<?= $trt['id'] ?>" data-price="<?= $trt['standard_price'] ?>" data-rate="<?= $trt['fixed_commission_rate'] ?>">
-                                        <?= htmlspecialchars($trt['treatment_name']) ?> (<?= APP_CURRENCY ?><?= number_format($trt['standard_price'], 2) ?><?= $isClinicianOrAdmin ? ' | Split: ' . (int)$trt['fixed_commission_rate'] . '%' : '' ?>)
+                                        <?= htmlspecialchars($trt['treatment_name']) ?> (<?= APP_CURRENCY ?><?= number_format($trt['standard_price'], 2) ?><?= $isAdmin ? ' | Split: ' . (int)$trt['fixed_commission_rate'] . '%' : '' ?>)
                                     </option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Attending Dentist<?= $isClinicianOrAdmin ? ' (Receives Commission)' : '' ?></label>
-                            <select name="dentist_id" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
-                                <?php foreach ($dentists as $d): ?>
-                                    <option value="<?= $d['dentist_id'] ?>" <?= ($appointment['assigned_dentist_id'] == $d['dentist_id']) ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($d['full_name']) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
+                        <?php if ($isAdmin): ?>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Attending Dentist (Receives Commission)</label>
+                                <select name="dentist_id" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                    <?php foreach ($dentists as $d): ?>
+                                        <option value="<?= $d['dentist_id'] ?>" <?= ($appointment['assigned_dentist_id'] == $d['dentist_id']) ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($d['full_name']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        <?php elseif ($isDoctor): ?>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Attending Clinician</label>
+                                <div class="p-2 bg-white border border-slate-200 rounded-lg text-xs flex items-center justify-between">
+                                    <span class="font-bold text-slate-800">Dr. <?= htmlspecialchars($defaultDentistName) ?></span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Attending Doctor</span>
+                                </div>
+                                <input type="hidden" name="dentist_id" value="<?= $defaultDentistId ?>">
+                            </div>
+                        <?php else: ?>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Attending Dentist</label>
+                                <select name="dentist_id" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                    <?php foreach ($dentists as $d): ?>
+                                        <option value="<?= $d['dentist_id'] ?>" <?= ($appointment['assigned_dentist_id'] == $d['dentist_id']) ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($d['full_name']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
-                    <div class="grid grid-cols-1 <?= $isClinicianOrAdmin ? 'sm:grid-cols-2' : '' ?> gap-4">
+                    <div class="grid grid-cols-1 <?= $isAdmin ? 'sm:grid-cols-2' : '' ?> gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Actual Charged Fee (<?= APP_CURRENCY ?>)</label>
                             <input type="number" step="0.01" name="actual_price" id="inpActualPrice" required 
                                    class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold">
                         </div>
 
-                        <?php if ($isClinicianOrAdmin): ?>
+                        <?php if ($isAdmin): ?>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Commission Split %</label>
                                 <select name="custom_commission_rate" id="selCommRate" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
@@ -314,7 +366,7 @@ if (count($guestParts) === 2) {
                             Cancel
                         </button>
                         <button type="submit" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg">
-                            <?= $isClinicianOrAdmin ? 'Save Procedure & Compute Split' : 'Save Procedure' ?>
+                            <?= $isAdmin ? 'Save Procedure & Compute Split' : 'Save Procedure' ?>
                         </button>
                     </div>
                 </form>
@@ -326,12 +378,17 @@ if (count($guestParts) === 2) {
                     <thead>
                         <tr class="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-200">
                             <th class="py-2.5 px-3">Procedure</th>
-                            <th class="py-2.5 px-3">Dentist</th>
+                            <th class="py-2.5 px-3">Attending Dentist</th>
                             <th class="py-2.5 px-3 text-right">Fee</th>
-                            <?php if ($isClinicianOrAdmin): ?>
-                                <th class="py-2.5 px-3 text-center">Split</th>
+                            <?php if ($isAdmin): ?>
+                                <th class="py-2.5 px-3 text-center">Split %</th>
                                 <th class="py-2.5 px-3 text-right">Dentist Share</th>
+                                <th class="py-2.5 px-3 text-center">Split Review</th>
                                 <th class="py-2.5 px-3 text-center">Formula</th>
+                            <?php elseif ($isDoctor): ?>
+                                <th class="py-2.5 px-3 text-center">Commission Split</th>
+                                <th class="py-2.5 px-3 text-right">My Share</th>
+                                <th class="py-2.5 px-3 text-center">Math</th>
                             <?php endif; ?>
                             <th class="py-2.5 px-3 text-center">Remove</th>
                         </tr>
@@ -339,10 +396,12 @@ if (count($guestParts) === 2) {
                     <tbody class="divide-y divide-slate-100">
                         <?php if (empty($performedTreatments)): ?>
                             <tr>
-                                <td colspan="<?= $isClinicianOrAdmin ? 7 : 4 ?>" class="text-center py-6 text-slate-400 italic">No treatments recorded yet for this appointment.</td>
+                                <td colspan="<?= $isAdmin ? 8 : ($isDoctor ? 6 : 4) ?>" class="text-center py-6 text-slate-400 italic">No treatments recorded yet for this appointment.</td>
                             </tr>
                         <?php else: ?>
-                            <?php foreach ($performedTreatments as $pt): ?>
+                            <?php foreach ($performedTreatments as $pt): 
+                                $isConfirmed = (($pt['commission_status'] ?? 'pending') === 'confirmed');
+                            ?>
                                 <tr class="hover:bg-slate-50 transition">
                                     <td class="py-2.5 px-3 font-semibold text-slate-800">
                                         <?= htmlspecialchars($pt['treatment_name']) ?>
@@ -352,16 +411,68 @@ if (count($guestParts) === 2) {
                                     </td>
                                     <td class="py-2.5 px-3 text-slate-600">Dr. <?= htmlspecialchars($pt['dentist_name']) ?></td>
                                     <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900"><?= APP_CURRENCY ?><?= number_format($pt['actual_price'], 2) ?></td>
-                                    <?php if ($isClinicianOrAdmin): ?>
+                                    
+                                    <?php if ($isAdmin): ?>
                                         <td class="py-2.5 px-3 text-center font-bold text-teal-600"><?= (int)$pt['commission_rate'] ?>%</td>
                                         <td class="py-2.5 px-3 text-right font-mono font-bold text-teal-700"><?= APP_CURRENCY ?><?= number_format($pt['dentist_commission_amount'], 2) ?></td>
+                                        <td class="py-2.5 px-3 text-center">
+                                            <?php if ($isConfirmed): ?>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Confirmed
+                                                </span>
+                                            <?php else: ?>
+                                                <form action="<?= BASE_URL ?>/index.php?page=treatment_confirm_split" method="POST" class="inline-flex items-center gap-1">
+                                                    <input type="hidden" name="id" value="<?= $pt['id'] ?>">
+                                                    <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                                                    <select name="commission_rate" class="p-1 text-[10px] bg-white border border-slate-200 rounded font-bold text-teal-700">
+                                                        <option value="20" <?= (int)$pt['commission_rate'] === 20 ? 'selected' : '' ?>>20%</option>
+                                                        <option value="30" <?= (int)$pt['commission_rate'] === 30 ? 'selected' : '' ?>>30%</option>
+                                                        <option value="40" <?= (int)$pt['commission_rate'] === 40 ? 'selected' : '' ?>>40%</option>
+                                                        <option value="50" <?= (int)$pt['commission_rate'] === 50 ? 'selected' : '' ?>>50%</option>
+                                                    </select>
+                                                    <button type="submit" title="Confirm and release split" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs transition">
+                                                        Confirm
+                                                    </button>
+                                                </form>
+                                            <?php endif; ?>
+                                        </td>
                                         <td class="py-2.5 px-3 text-center">
                                             <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>)" 
                                                     class="px-2 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded border border-slate-200 transition">
                                                 View Math
                                             </button>
                                         </td>
+                                    <?php elseif ($isDoctor): ?>
+                                        <td class="py-2.5 px-3 text-center">
+                                            <?php if ($isConfirmed): ?>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Confirmed (<?= (int)$pt['commission_rate'] ?>%)
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                                    <i data-lucide="clock" class="w-3 h-3 mr-1"></i> Pending Admin Split
+                                                </span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="py-2.5 px-3 text-right">
+                                            <?php if ($isConfirmed): ?>
+                                                <span class="font-mono font-bold text-teal-700"><?= APP_CURRENCY ?><?= number_format($pt['dentist_commission_amount'], 2) ?></span>
+                                            <?php else: ?>
+                                                <span class="text-slate-400 italic text-[11px]">Pending Admin Review</span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="py-2.5 px-3 text-center">
+                                            <?php if ($isConfirmed): ?>
+                                                <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>)" 
+                                                        class="px-2 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded border border-slate-200 transition">
+                                                    Breakdown
+                                                </button>
+                                            <?php else: ?>
+                                                <span class="text-slate-400 text-[10px] italic">Awaiting Admin</span>
+                                            <?php endif; ?>
+                                        </td>
                                     <?php endif; ?>
+
                                     <td class="py-2.5 px-3 text-center">
                                         <form action="<?= BASE_URL ?>/index.php?page=treatment_delete_performed" method="POST" onsubmit="return confirm('Remove this performed treatment?');">
                                             <input type="hidden" name="id" value="<?= $pt['id'] ?>">
