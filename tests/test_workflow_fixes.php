@@ -311,6 +311,17 @@ assertCondition($displayedName === 'Sofia D. Santos', "Invoice displays guest na
 
 
 // -----------------------------------------------------------
+// TEST 7: Report Model Queries Disambiguation (branch_id)
+// -----------------------------------------------------------
+echo "\n--- 7. Testing Report Queries SQL Disambiguation ---\n";
+
+$reportContent = file_get_contents(__DIR__ . '/../models/Report.php');
+assertCondition(strpos($reportContent, 'AND p.branch_id = ?') !== false, "Payment audit query properly qualifies 'p.branch_id'");
+assertCondition(strpos($reportContent, 'AND e.branch_id = ?') !== false, "Expense audit query properly qualifies 'e.branch_id'");
+assertCondition(strpos($reportContent, 'AND branch_id = $branchId') === false, "No un-aliased or non-parameterized branch_id where clause in Report.php");
+
+
+// -----------------------------------------------------------
 // SUMMARY
 // -----------------------------------------------------------
 echo "\n========================================================\n";

@@ -12,25 +12,30 @@ class Report {
      * Get Total Income for specific period (Day, Week, Month, Year)
      */
     public static function getIncomeSummary(?int $branchId = null): array {
-        $branchFilter = $branchId ? " AND branch_id = $branchId" : "";
+        $branchFilter = "";
+        $params = [];
+        if ($branchId) {
+            $branchFilter = " AND branch_id = ?";
+            $params = [$branchId];
+        }
 
         // Today
-        $todayIncome = (float) Database::fetchValue("SELECT COALESCE(SUM(amount_paid), 0) FROM payments WHERE DATE(payment_date) = CURDATE() $branchFilter");
+        $todayIncome = (float) Database::fetchValue("SELECT COALESCE(SUM(amount_paid), 0) FROM payments WHERE DATE(payment_date) = CURDATE() $branchFilter", $params);
 
         // This Week (Monday to Sunday)
-        $weekIncome = (float) Database::fetchValue("SELECT COALESCE(SUM(amount_paid), 0) FROM payments WHERE YEARWEEK(payment_date, 1) = YEARWEEK(CURDATE(), 1) $branchFilter");
+        $weekIncome = (float) Database::fetchValue("SELECT COALESCE(SUM(amount_paid), 0) FROM payments WHERE YEARWEEK(payment_date, 1) = YEARWEEK(CURDATE(), 1) $branchFilter", $params);
 
         // This Month
-        $monthIncome = (float) Database::fetchValue("SELECT COALESCE(SUM(amount_paid), 0) FROM payments WHERE YEAR(payment_date) = YEAR(CURDATE()) AND MONTH(payment_date) = MONTH(CURDATE()) $branchFilter");
+        $monthIncome = (float) Database::fetchValue("SELECT COALESCE(SUM(amount_paid), 0) FROM payments WHERE YEAR(payment_date) = YEAR(CURDATE()) AND MONTH(payment_date) = MONTH(CURDATE()) $branchFilter", $params);
 
         // This Year
-        $yearIncome = (float) Database::fetchValue("SELECT COALESCE(SUM(amount_paid), 0) FROM payments WHERE YEAR(payment_date) = YEAR(CURDATE()) $branchFilter");
+        $yearIncome = (float) Database::fetchValue("SELECT COALESCE(SUM(amount_paid), 0) FROM payments WHERE YEAR(payment_date) = YEAR(CURDATE()) $branchFilter", $params);
 
         // Today Expenses
-        $todayExpenses = (float) Database::fetchValue("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE expense_date = CURDATE() $branchFilter");
+        $todayExpenses = (float) Database::fetchValue("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE expense_date = CURDATE() $branchFilter", $params);
 
         // Month Expenses
-        $monthExpenses = (float) Database::fetchValue("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE YEAR(expense_date) = YEAR(CURDATE()) AND MONTH(expense_date) = MONTH(CURDATE()) $branchFilter");
+        $monthExpenses = (float) Database::fetchValue("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE YEAR(expense_date) = YEAR(CURDATE()) AND MONTH(expense_date) = MONTH(CURDATE()) $branchFilter", $params);
 
         // Today Net Income
         $todayNetIncome = $todayIncome - $todayExpenses;
@@ -230,20 +235,35 @@ class Report {
      * Itemized calculation audit data for Transparent Calculations Modal
      */
     public static function getTransparentCalculationAudit(string $type, string $date, ?int $branchId = null): array {
-        $branchSql = $branchId ? " AND branch_id = $branchId" : "";
         if ($type === 'daily_net') {
-            $payments = Database::fetchAll("SELECT p.*, pt.first_name, pt.last_name, b.branch_name, i.invoice_number 
-                                            FROM payments p 
-                                            JOIN patients pt ON p.patient_id = pt.id 
-                                            JOIN branches b ON p.branch_id = b.id 
-                                            JOIN billing_invoices i ON p.invoice_id = i.id 
-                                            WHERE DATE(p.payment_date) = ? $branchSql", [$date]);
+            $paymentSql = "SELECT p.*, 
+                                  COALESCE(pt.first_name, a.guest_name, 'Patient') as first_name, 
+                                  COALESCE(pt.last_name, '') as last_name, 
+                                  b.branch_name, i.invoice_number 
+                           FROM payments p 
+                           LEFT JOIN patients pt ON p.patient_id = pt.id 
+                           JOIN branches b ON p.branch_id = b.id 
+                           JOIN billing_invoices i ON p.invoice_id = i.id 
+                           LEFT JOIN appointments a ON i.appointment_id = a.id
+                           WHERE DATE(p.payment_date) = ?";
+            $paymentParams = [$date];
+            if ($branchId) {
+                $paymentSql .= " AND p.branch_id = ?";
+                $paymentParams[] = $branchId;
+            }
+            $payments = Database::fetchAll($paymentSql, $paymentParams);
 
-            $expenses = Database::fetchAll("SELECT e.*, b.branch_name, u.full_name as recorded_by_name 
-                                            FROM expenses e 
-                                            JOIN branches b ON e.branch_id = b.id 
-                                            JOIN users u ON e.recorded_by = u.id 
-                                            WHERE e.expense_date = ? $branchSql", [$date]);
+            $expenseSql = "SELECT e.*, b.branch_name, u.full_name as recorded_by_name 
+                           FROM expenses e 
+                           JOIN branches b ON e.branch_id = b.id 
+                           JOIN users u ON e.recorded_by = u.id 
+                           WHERE e.expense_date = ?";
+            $expenseParams = [$date];
+            if ($branchId) {
+                $expenseSql .= " AND e.branch_id = ?";
+                $expenseParams[] = $branchId;
+            }
+            $expenses = Database::fetchAll($expenseSql, $expenseParams);
 
             $totalIncome = array_sum(array_column($payments, 'amount_paid'));
             $totalExpense = array_sum(array_column($expenses, 'amount'));
@@ -267,14 +287,27 @@ class Report {
      * Monthly trend data for Chart.js
      */
     public static function getMonthlyTrend(int $year, ?int $branchId = null): array {
-        $branchSql = $branchId ? " AND branch_id = $branchId" : "";
         $incomeData = [];
         $expenseData = [];
         $months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
         for ($m = 1; $m <= 12; $m++) {
-            $inc = (float) Database::fetchValue("SELECT COALESCE(SUM(amount_paid), 0) FROM payments WHERE YEAR(payment_date) = ? AND MONTH(payment_date) = ? $branchSql", [$year, $m]);
-            $exp = (float) Database::fetchValue("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE YEAR(expense_date) = ? AND MONTH(expense_date) = ? $branchSql", [$year, $m]);
+            $incSql = "SELECT COALESCE(SUM(amount_paid), 0) FROM payments WHERE YEAR(payment_date) = ? AND MONTH(payment_date) = ?";
+            $incParams = [$year, $m];
+            if ($branchId) {
+                $incSql .= " AND branch_id = ?";
+                $incParams[] = $branchId;
+            }
+            $inc = (float) Database::fetchValue($incSql, $incParams);
+
+            $expSql = "SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE YEAR(expense_date) = ? AND MONTH(expense_date) = ?";
+            $expParams = [$year, $m];
+            if ($branchId) {
+                $expSql .= " AND branch_id = ?";
+                $expParams[] = $branchId;
+            }
+            $exp = (float) Database::fetchValue($expSql, $expParams);
+
             $incomeData[] = $inc;
             $expenseData[] = $exp;
         }
