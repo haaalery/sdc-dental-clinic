@@ -1,7 +1,15 @@
 <?php
+require_once __DIR__ . '/../../models/Notification.php';
 $currentUser = Session::user();
 $allBranches = User::getAllBranches();
 $activeBranchId = $_GET['branch_id'] ?? $currentUser['branch_id'] ?? null;
+
+$unreadNotifCount = 0;
+$initialNotifs = [];
+if ($currentUser) {
+    $unreadNotifCount = Notification::getUnreadCount((int)$currentUser['id'], $currentUser['role'], !empty($currentUser['branch_id']) ? (int)$currentUser['branch_id'] : null);
+    $initialNotifs = Notification::getForUser((int)$currentUser['id'], $currentUser['role'], !empty($currentUser['branch_id']) ? (int)$currentUser['branch_id'] : null, 10);
+}
 ?>
 <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between sticky top-0 z-20 shadow-xs">
     <!-- Left Section: Mobile Toggle & Branch Indicator -->
@@ -58,16 +66,20 @@ $activeBranchId = $_GET['branch_id'] ?? $currentUser['branch_id'] ?? null;
                     class="relative p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition cursor-pointer"
                     title="Notifications" aria-label="Notifications">
                 <i data-lucide="bell" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>
-                <span id="notifBadge" class="hidden absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white ring-2 ring-white">0</span>
+                <span id="notifBadge" 
+                      class="<?= ($unreadNotifCount > 0) ? 'flex' : 'hidden' ?> absolute -top-1 -right-1 h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white ring-2 ring-white"
+                      style="<?= ($unreadNotifCount > 0) ? 'display: flex;' : 'display: none;' ?>">
+                    <?= $unreadNotifCount > 99 ? '99+' : $unreadNotifCount ?>
+                </span>
             </button>
 
             <!-- Notifications Dropdown Menu -->
-            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden animate-fade">
+            <div id="notifDropdown" class="hidden absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden animate-fade">
                 <!-- Header -->
                 <div class="px-4 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
                     <div class="flex items-center space-x-2">
                         <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Notifications</span>
-                        <span id="notifHeaderCount" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700">0</span>
+                        <span id="notifHeaderCount" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700"><?= $unreadNotifCount ?></span>
                     </div>
                     <button type="button" onclick="markAllNotificationsRead(event)" class="text-[11px] font-semibold text-teal-600 hover:text-teal-700 hover:underline">
                         Mark all as read
@@ -76,10 +88,50 @@ $activeBranchId = $_GET['branch_id'] ?? $currentUser['branch_id'] ?? null;
 
                 <!-- Notifications List -->
                 <div id="notifList" class="divide-y divide-slate-100 max-h-[360px] overflow-y-auto">
-                    <div id="notifLoading" class="py-8 text-center text-slate-400 text-xs flex flex-col items-center justify-center space-y-2">
-                        <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-slate-400"></i>
-                        <span>Loading notifications...</span>
-                    </div>
+                    <?php if (empty($initialNotifs)): ?>
+                        <div id="notifEmpty" class="py-10 px-4 text-center text-slate-400 text-xs flex flex-col items-center justify-center space-y-2">
+                            <i data-lucide="bell-off" class="w-8 h-8 text-slate-300 stroke-[1.5]"></i>
+                            <span class="font-medium">You're all caught up!</span>
+                            <span class="text-[11px] text-slate-400">No recent notifications to display.</span>
+                        </div>
+                    <?php else: ?>
+                        <?php foreach ($initialNotifs as $notifItem): 
+                            $isItemUnread = ((int)$notifItem['is_read'] === 0);
+                            $notifIcon = 'bell';
+                            $notifColor = 'text-blue-600 bg-blue-50';
+                            if ($notifItem['type'] === 'appointment') {
+                                $notifIcon = 'calendar';
+                                $notifColor = 'text-teal-600 bg-teal-50';
+                            } elseif ($notifItem['type'] === 'billing') {
+                                $notifIcon = 'receipt';
+                                $notifColor = 'text-emerald-600 bg-emerald-50';
+                            } elseif ($notifItem['type'] === 'commission') {
+                                $notifIcon = 'badge-percent';
+                                $notifColor = 'text-purple-600 bg-purple-50';
+                            } elseif ($notifItem['type'] === 'inventory') {
+                                $notifIcon = 'alert-triangle';
+                                $notifColor = 'text-amber-600 bg-amber-50';
+                            }
+                            $itemLink = !empty($notifItem['link_url']) ? htmlspecialchars($notifItem['link_url']) : '';
+                        ?>
+                            <div onclick="handleNotificationClick(<?= (int)$notifItem['id'] ?>, '<?= addslashes($itemLink) ?>', event)" 
+                                 class="p-3.5 hover:bg-slate-50 transition cursor-pointer flex items-start space-x-3 <?= $isItemUnread ? 'bg-sky-50/40' : '' ?>">
+                                <div class="p-2 rounded-xl <?= $notifColor ?> shrink-0 mt-0.5">
+                                    <i data-lucide="<?= $notifIcon ?>" class="w-4 h-4"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="text-xs font-bold text-slate-800 truncate <?= $isItemUnread ? 'text-slate-900' : 'text-slate-700' ?>"><?= htmlspecialchars($notifItem['title']) ?></h4>
+                                        <span class="text-[10px] text-slate-400 ml-2 whitespace-nowrap"><?= Notification::timeAgo($notifItem['created_at']) ?></span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-0.5 line-clamp-2 leading-relaxed"><?= htmlspecialchars($notifItem['message']) ?></p>
+                                </div>
+                                <?php if ($isItemUnread): ?>
+                                    <span class="w-2 h-2 rounded-full bg-teal-500 shrink-0 mt-2"></span>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Footer -->
@@ -88,6 +140,26 @@ $activeBranchId = $_GET['branch_id'] ?? $currentUser['branch_id'] ?? null;
                 </div>
             </div>
         </div>
+
+        <script>
+            function toggleNotificationDropdown(e) {
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                var dropdown = document.getElementById('notifDropdown');
+                if (!dropdown) return;
+                var isHidden = dropdown.classList.contains('hidden');
+                if (isHidden) {
+                    dropdown.classList.remove('hidden');
+                    if (typeof loadNotifications === 'function') {
+                        loadNotifications();
+                    }
+                } else {
+                    dropdown.classList.add('hidden');
+                }
+            }
+        </script>
 
         <!-- User Role Pill -->
         <div class="hidden sm:flex items-center space-x-2 pl-2 border-l border-slate-200 text-xs">

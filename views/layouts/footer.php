@@ -122,7 +122,7 @@
     </div>
 </div>
 
-<script src="<?= BASE_URL ?>/assets/js/app.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/app.js?v=<?= file_exists(__DIR__ . '/../../assets/js/app.js') ? filemtime(__DIR__ . '/../../assets/js/app.js') : time() ?>"></script>
 <script>
     // Initialize Lucide Icons
     lucide.createIcons();

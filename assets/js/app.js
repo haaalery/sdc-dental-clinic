@@ -109,16 +109,25 @@ window.addEventListener('click', function(e) {
 /**
  * In-App Notification System Handlers
  */
+function getApiUrl(pageParam) {
+    const base = (typeof window.BASE_URL !== 'undefined') ? window.BASE_URL : '';
+    return base + '/index.php?page=' + pageParam;
+}
+
 function toggleNotificationDropdown(e) {
-    if (e) e.stopPropagation();
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
     const dropdown = document.getElementById('notifDropdown');
     if (!dropdown) return;
 
-    const isOpening = dropdown.classList.contains('hidden');
-    dropdown.classList.toggle('hidden');
-
-    if (isOpening) {
+    const isHidden = dropdown.classList.contains('hidden');
+    if (isHidden) {
+        dropdown.classList.remove('hidden');
         loadNotifications();
+    } else {
+        dropdown.classList.add('hidden');
     }
 }
 
@@ -127,19 +136,21 @@ function loadNotifications() {
     const headerCount = document.getElementById('notifHeaderCount');
     const notifList = document.getElementById('notifList');
 
-    fetch('index.php?page=api_notifications_fetch')
+    fetch(getApiUrl('api_notifications_fetch'))
         .then(res => res.json())
         .then(data => {
             if (!data.success) return;
 
             const unread = parseInt(data.unread_count || 0);
 
-            // Update badges
+            // Update badge display and text
             if (badge) {
                 if (unread > 0) {
                     badge.innerText = unread > 99 ? '99+' : unread;
+                    badge.style.display = 'flex';
                     badge.classList.remove('hidden');
                 } else {
+                    badge.style.display = 'none';
                     badge.classList.add('hidden');
                 }
             }
@@ -147,7 +158,7 @@ function loadNotifications() {
                 headerCount.innerText = unread;
             }
 
-            // Render list
+            // Render list if available
             if (!notifList) return;
 
             if (!data.items || data.items.length === 0) {
@@ -209,10 +220,13 @@ function loadNotifications() {
 }
 
 function handleNotificationClick(id, linkUrl, e) {
-    if (e) e.stopPropagation();
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
 
     // Mark as read in background
-    fetch('index.php?page=api_notifications_read', {
+    fetch(getApiUrl('api_notifications_read'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: 'id=' + encodeURIComponent(id)
@@ -226,9 +240,12 @@ function handleNotificationClick(id, linkUrl, e) {
 }
 
 function markAllNotificationsRead(e) {
-    if (e) e.stopPropagation();
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
 
-    fetch('index.php?page=api_notifications_read_all', {
+    fetch(getApiUrl('api_notifications_read_all'), {
         method: 'POST'
     })
     .then(res => res.json())
@@ -248,11 +265,21 @@ function escapeHtml(text) {
         .replace(/'/g, '&#039;');
 }
 
+// Expose handlers globally
+window.toggleNotificationDropdown = toggleNotificationDropdown;
+window.loadNotifications = loadNotifications;
+window.handleNotificationClick = handleNotificationClick;
+window.markAllNotificationsRead = markAllNotificationsRead;
+
 // Initial fetch and auto-polling
-document.addEventListener('DOMContentLoaded', function() {
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+        loadNotifications();
+        setInterval(loadNotifications, 30000);
+    });
+} else {
     loadNotifications();
-    // Poll every 35 seconds
-    setInterval(loadNotifications, 35000);
-});
+    setInterval(loadNotifications, 30000);
+}
 
 

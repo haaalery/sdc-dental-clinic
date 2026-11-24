@@ -76,6 +76,10 @@ $currentUser = Session::user();
     <!-- App Custom Styles -->
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
 
+    <script>
+        window.BASE_URL = '<?= BASE_URL ?>';
+    </script>
+
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
