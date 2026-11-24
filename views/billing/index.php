@@ -41,7 +41,7 @@ $filterStatus = $_GET['status'] ?? '';
 <!-- Invoices Table -->
 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
+        <table class="w-full min-w-[1050px] text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-200">
                     <th class="py-3 px-4 whitespace-nowrap">Invoice #</th>
@@ -52,7 +52,7 @@ $filterStatus = $_GET['status'] ?? '';
                     <th class="py-3 px-4 text-right whitespace-nowrap">Paid</th>
                     <th class="py-3 px-4 text-right whitespace-nowrap">Remaining Balance</th>
                     <th class="py-3 px-4 text-center whitespace-nowrap">Status</th>
-                    <th class="py-3 px-4 text-center whitespace-nowrap">Action</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap w-36 min-w-[140px]">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -96,7 +96,7 @@ $filterStatus = $_GET['status'] ?? '';
                                     <?= str_replace('_', ' ', $inv['payment_status']) ?>
                                 </span>
                             </td>
-                            <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <td class="py-3 px-4 text-center whitespace-nowrap w-36 min-w-[140px]">
                                 <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= $inv['id'] ?>" 
                                    class="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 shadow-2xs whitespace-nowrap transition">
                                     <i data-lucide="receipt" class="w-3.5 h-3.5"></i>

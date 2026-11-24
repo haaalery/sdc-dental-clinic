@@ -11,6 +11,7 @@ require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/Treatment.php';
 require_once __DIR__ . '/../models/Invoice.php';
 require_once __DIR__ . '/../models/Supply.php';
+require_once __DIR__ . '/../models/Notification.php';
 
 class AppointmentController {
     public function index(): void {
@@ -82,6 +83,25 @@ class AppointmentController {
             ];
 
             $appointmentId = Appointment::create($data);
+
+            // Send notification to assigned dentist if set
+            try {
+                if (!empty($assignedDentistId)) {
+                    $dentistUser = Database::fetchOne("SELECT user_id FROM dentists WHERE id = ?", [$assignedDentistId]);
+                    if ($dentistUser && !empty($dentistUser['user_id'])) {
+                        $pDate = date('M d, Y', strtotime($data['appointment_date']));
+                        Notification::sendToUser(
+                            (int)$dentistUser['user_id'],
+                            'appointment',
+                            'New Appointment Scheduled',
+                            "You have a new scheduled appointment on {$pDate} at {$data['appointment_time']}.",
+                            BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId,
+                            $data['branch_id']
+                        );
+                    }
+                }
+            } catch (Throwable $notifEx) {}
+
             Session::flash('success', 'Appointment scheduled successfully!');
             header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
             exit;
@@ -132,6 +152,20 @@ class AppointmentController {
         }
 
         Appointment::reassignDentist($appointmentId, $newDentistId, $reason);
+
+        try {
+            $dentistUser = Database::fetchOne("SELECT user_id FROM dentists WHERE id = ?", [$newDentistId]);
+            if ($dentistUser && !empty($dentistUser['user_id'])) {
+                Notification::sendToUser(
+                    (int)$dentistUser['user_id'],
+                    'appointment',
+                    'Patient Reassigned to You',
+                    "A patient appointment has been reassigned to you. Reason: {$reason}",
+                    BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId
+                );
+            }
+        } catch (Throwable $notifEx) {}
+
         Session::flash('success', 'Dentist reassigned successfully. Reason logged for clinic audit.');
         header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
         exit;
@@ -153,6 +187,26 @@ class AppointmentController {
                     // Gracefully continue if no procedures are logged yet
                 }
             }
+
+            // Notification Triggers based on status change
+            try {
+                $apt = Appointment::findById($id);
+                $pName = !empty($apt['first_name']) ? ($apt['first_name'] . ' ' . $apt['last_name']) : ($apt['guest_name'] ?? 'Patient');
+                $bId = (int)($apt['branch_id'] ?? 1);
+                $aptUrl = BASE_URL . '/index.php?page=appointment_view&id=' . $id;
+
+                if ($status === STATUS_IN_PROGRESS) {
+                    Notification::sendToRole('assistant', 'appointment', 'Patient in Operatory', "{$pName} is now in chair / procedure started.", $aptUrl, $bId);
+                    if (!empty($apt['assigned_dentist_id'])) {
+                        $dentistUser = Database::fetchOne("SELECT user_id FROM dentists WHERE id = ?", [$apt['assigned_dentist_id']]);
+                        if ($dentistUser && !empty($dentistUser['user_id'])) {
+                            Notification::sendToUser((int)$dentistUser['user_id'], 'appointment', 'Patient in Operatory', "{$pName} is ready in the dental operatory.", $aptUrl, $bId);
+                        }
+                    }
+                } elseif ($status === STATUS_COMPLETED) {
+                    Notification::sendToRole('front_desk', 'billing', 'Procedure Completed', "{$pName}'s appointment is complete. Ready for invoice collection.", $aptUrl, $bId);
+                }
+            } catch (Throwable $notifEx) {}
 
             Session::flash('success', "Appointment status updated to " . ucfirst(str_replace('_', ' ', $status)));
         }
@@ -217,6 +271,26 @@ class AppointmentController {
 
         $appointmentId = Appointment::createOnlineBooking($data);
         $appointment = Appointment::findById($appointmentId);
+
+        // Notification triggers for new online booking
+        try {
+            $branchId = (int)$data['branch_id'];
+            $formattedDate = date('M d, Y', strtotime($date));
+            $notifMsg = "New online booking by {$fullName} for {$formattedDate} at {$time}.";
+            $notifUrl = BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId;
+
+            // Notify Front Desk & Admin
+            Notification::sendToRole('front_desk', 'appointment', 'New Online Booking', $notifMsg, $notifUrl, $branchId);
+            Notification::sendToRole('admin', 'appointment', 'New Online Booking', $notifMsg, $notifUrl, $branchId);
+
+            // Notify dentist if a specific doctor was preferred
+            if (!empty($data['preferred_dentist_id'])) {
+                $dentistUser = Database::fetchOne("SELECT user_id FROM dentists WHERE id = ?", [$data['preferred_dentist_id']]);
+                if ($dentistUser && !empty($dentistUser['user_id'])) {
+                    Notification::sendToUser((int)$dentistUser['user_id'], 'appointment', 'New Patient Assigned', $notifMsg, $notifUrl, $branchId);
+                }
+            }
+        } catch (Throwable $notifEx) {}
 
         require_once __DIR__ . '/../views/portal/success.php';
     }

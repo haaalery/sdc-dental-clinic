@@ -8,6 +8,7 @@ require_once __DIR__ . '/../config/session.php';
 require_once __DIR__ . '/../models/Supply.php';
 require_once __DIR__ . '/../models/Appointment.php';
 require_once __DIR__ . '/../models/Patient.php';
+require_once __DIR__ . '/../models/Notification.php';
 
 class InventoryController {
     public function index(): void {
@@ -63,6 +64,15 @@ class InventoryController {
         if ($id && $adjustment != 0) {
             Supply::updateStock($id, $adjustment);
             Session::flash('success', "Stock updated by $adjustment units.");
+
+            try {
+                $item = Supply::findById($id);
+                if ($item && (int)$item['current_stock'] <= (int)$item['reorder_level']) {
+                    $bId = !empty($item['branch_id']) ? (int)$item['branch_id'] : null;
+                    Notification::sendToRole('assistant', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
+                    Notification::sendToRole('admin', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
+                }
+            } catch (Throwable $notifEx) {}
         }
 
         header('Location: ' . BASE_URL . '/index.php?page=inventory');
@@ -95,6 +105,16 @@ class InventoryController {
         try {
             Supply::recordPatientUsage($appointmentId, $patientId, $supplyId, $quantity, $recordedBy, $notes);
             Session::flash('success', "Logged $quantity unit(s) of supply consumed for this session.");
+
+            // Check if item reached low stock threshold
+            try {
+                $item = Supply::findById($supplyId);
+                if ($item && (int)$item['current_stock'] <= (int)$item['reorder_level']) {
+                    $bId = !empty($item['branch_id']) ? (int)$item['branch_id'] : null;
+                    Notification::sendToRole('assistant', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
+                    Notification::sendToRole('admin', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
+                }
+            } catch (Throwable $notifEx) {}
         } catch (Throwable $e) {
             Session::flash('error', 'Error recording supply usage: ' . $e->getMessage());
         }

@@ -17,6 +17,7 @@ require_once __DIR__ . '/controllers/BillingController.php';
 require_once __DIR__ . '/controllers/ExpenseController.php';
 require_once __DIR__ . '/controllers/InventoryController.php';
 require_once __DIR__ . '/controllers/ReportController.php';
+require_once __DIR__ . '/controllers/NotificationController.php';
 
 // Auto-check Database Connection
 try {
@@ -156,6 +157,17 @@ switch ($page) {
         break;
     case 'api_calc_audit':
         (new ReportController())->getCalculationAudit();
+        break;
+
+    // Notifications API
+    case 'api_notifications_fetch':
+        (new NotificationController())->fetch();
+        break;
+    case 'api_notifications_read':
+        (new NotificationController())->markRead();
+        break;
+    case 'api_notifications_read_all':
+        (new NotificationController())->markAllRead();
         break;
 
     // Public Patient Online Portal & Landing Page

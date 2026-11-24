@@ -70,6 +70,21 @@ class Database {
                 // Default legacy records to confirmed so existing data displays properly
                 self::$instance->exec("UPDATE `appointment_treatments` SET `commission_status` = 'confirmed'");
             }
+
+            // 6. Ensure notifications table exists
+            self::$instance->exec("CREATE TABLE IF NOT EXISTS `notifications` (
+                `id` INT AUTO_INCREMENT PRIMARY KEY,
+                `user_id` INT NULL,
+                `role` ENUM('admin', 'dentist', 'front_desk', 'assistant', 'all') NOT NULL DEFAULT 'all',
+                `branch_id` INT NULL,
+                `type` VARCHAR(50) NOT NULL,
+                `title` VARCHAR(255) NOT NULL,
+                `message` TEXT NOT NULL,
+                `link_url` VARCHAR(255) NULL,
+                `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+                `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                INDEX `idx_notif_user` (`user_id`, `role`, `is_read`, `created_at`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         } catch (Throwable $e) {
             // Gracefully ignore if tables do not exist yet or privileges restricted
         }
@@ -106,6 +121,13 @@ class Database {
         $stmt = self::query($sql, $params);
         $result = $stmt->fetch();
         return $result ?: null;
+    }
+
+    /**
+     * Alias for fetch()
+     */
+    public static function fetchOne(string $sql, array $params = []): ?array {
+        return self::fetch($sql, $params);
     }
 
     /**

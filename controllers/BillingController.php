@@ -9,6 +9,7 @@ require_once __DIR__ . '/../models/Invoice.php';
 require_once __DIR__ . '/../models/Appointment.php';
 require_once __DIR__ . '/../models/Treatment.php';
 require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../models/Notification.php';
 
 class BillingController {
     public function index(): void {
@@ -66,6 +67,18 @@ class BillingController {
 
         try {
             $paymentId = Invoice::recordPayment($invoiceId, $amount, $method, $refNumber, $receivedBy, $notes);
+
+            // In-App Notification triggers
+            try {
+                $inv = Invoice::findById($invoiceId);
+                $invNum = $inv ? $inv['invoice_number'] : 'Invoice';
+                $bId = $inv && !empty($inv['branch_id']) ? (int)$inv['branch_id'] : null;
+                $notifUrl = BASE_URL . '/index.php?page=invoice_view&id=' . $invoiceId;
+
+                Notification::sendToRole('admin', 'billing', 'Payment Received', "Payment of " . APP_CURRENCY . number_format($amount, 2) . " ($method) received for {$invNum}.", $notifUrl, $bId);
+                Notification::sendToRole('front_desk', 'billing', 'Payment Recorded', "Payment of " . APP_CURRENCY . number_format($amount, 2) . " recorded for {$invNum}.", $notifUrl, $bId);
+            } catch (Throwable $notifEx) {}
+
             Session::flash('success', "Payment of " . APP_CURRENCY . number_format($amount, 2) . " ($method) recorded successfully! Receipt generated.");
             
             // Redirect directly to the printable receipt

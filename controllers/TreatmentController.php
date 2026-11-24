@@ -8,6 +8,7 @@ require_once __DIR__ . '/../config/session.php';
 require_once __DIR__ . '/../models/Treatment.php';
 require_once __DIR__ . '/../models/Invoice.php';
 require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../models/Notification.php';
 
 class TreatmentController
 {
@@ -129,6 +130,15 @@ class TreatmentController
             // Automatically update or generate invoice draft for this appointment
             Invoice::syncFromAppointment($appointmentId);
 
+            // In-App Notification triggers
+            try {
+                $aptUrl = BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId;
+                if (!$isAdmin) {
+                    Notification::sendToRole('admin', 'commission', 'Commission Split Pending Review', "A procedure (₱" . number_format($actualPrice, 2) . ") was recorded and requires split confirmation.", $aptUrl);
+                }
+                Notification::sendToRole('front_desk', 'billing', 'Invoice Updated', "New procedure recorded for appointment. Ready for invoice verification.", $aptUrl);
+            } catch (Throwable $notifEx) {}
+
             $msg = $isAdmin
                 ? 'Treatment recorded with confirmed commission split!'
                 : 'Procedure recorded successfully! Commission split submitted for Admin review.';
@@ -162,9 +172,27 @@ class TreatmentController
             if ($confirmAll && $appointmentId) {
                 Treatment::confirmAllAppointmentSplits($appointmentId, $confirmedBy);
                 Session::flash('success', 'All appointment commission splits confirmed and released to doctor ledger!');
+
+                // Notify doctor(s)
+                try {
+                    $dentistRows = Database::fetchAll("SELECT DISTINCT d.user_id FROM appointment_treatments at JOIN dentists d ON at.dentist_id = d.id WHERE at.appointment_id = ?", [$appointmentId]);
+                    foreach ($dentistRows as $dRow) {
+                        if (!empty($dRow['user_id'])) {
+                            Notification::sendToUser((int)$dRow['user_id'], 'commission', 'Commission Splits Approved', "Admin approved your commission splits for appointment procedures.", BASE_URL . '/index.php?page=commissions');
+                        }
+                    }
+                } catch (Throwable $notifEx) {}
             } elseif ($id) {
                 Treatment::confirmCommissionSplit($id, $customRate, $confirmedBy);
                 Session::flash('success', 'Commission split confirmed and released to doctor payout ledger!');
+
+                // Notify doctor
+                try {
+                    $dentistRow = Database::fetchOne("SELECT d.user_id, t.treatment_name FROM appointment_treatments at JOIN dentists d ON at.dentist_id = d.id JOIN treatments t ON at.treatment_id = t.id WHERE at.id = ?", [$id]);
+                    if ($dentistRow && !empty($dentistRow['user_id'])) {
+                        Notification::sendToUser((int)$dentistRow['user_id'], 'commission', 'Commission Split Confirmed', "Admin confirmed your commission for procedure: " . $dentistRow['treatment_name'], BASE_URL . '/index.php?page=commissions');
+                    }
+                } catch (Throwable $notifEx) {}
             }
         } catch (Throwable $e) {
             Session::flash('error', 'Error confirming commission split: ' . $e->getMessage());
