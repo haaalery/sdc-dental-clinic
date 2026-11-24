@@ -73,13 +73,13 @@ $filterDate = $_GET['date'] ?? '';
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-200">
-                    <th class="py-3 px-4">Code / Time</th>
-                    <th class="py-3 px-4">Patient Name</th>
-                    <th class="py-3 px-4">Dental Concern</th>
-                    <th class="py-3 px-4">Dentist</th>
-                    <th class="py-3 px-4">Source</th>
-                    <th class="py-3 px-4">Status</th>
-                    <th class="py-3 px-4 text-center">Action</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Code / Time</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Patient Name</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Dental Concern</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Dentist</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Source</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Status</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -101,20 +101,20 @@ $filterDate = $_GET['date'] ?? '';
                         $patientName = $apt['patient_id'] ? ($apt['first_name'] . ' ' . $apt['last_name']) : $apt['guest_name'];
                     ?>
                         <tr class="hover:bg-slate-50/80 transition">
-                            <td class="py-3 px-4">
+                            <td class="py-3 px-4 whitespace-nowrap">
                                 <span class="font-mono font-bold text-teal-700 block"><?= htmlspecialchars($apt['appointment_code']) ?></span>
                                 <span class="text-slate-500"><?= date('M d, Y', strtotime($apt['appointment_date'])) ?> • <?= date('h:i A', strtotime($apt['appointment_time'])) ?></span>
                             </td>
-                            <td class="py-3 px-4">
+                            <td class="py-3 px-4 min-w-[140px]">
                                 <span class="font-bold text-slate-900 block"><?= htmlspecialchars($patientName) ?></span>
-                                <span class="text-[11px] text-slate-400"><?= htmlspecialchars($apt['patient_phone'] ?: $apt['guest_phone']) ?></span>
+                                <span class="text-[11px] text-slate-400 whitespace-nowrap"><?= htmlspecialchars($apt['patient_phone'] ?: $apt['guest_phone']) ?></span>
                             </td>
                             <td class="py-3 px-4 max-w-xs">
                                 <p class="truncate" title="<?= htmlspecialchars($apt['dental_concern']) ?>">
                                     <?= htmlspecialchars($apt['dental_concern']) ?>
                                 </p>
                             </td>
-                            <td class="py-3 px-4">
+                            <td class="py-3 px-4 whitespace-nowrap">
                                 <span class="font-medium text-slate-800 block">Dr. <?= htmlspecialchars($apt['assigned_dentist_name'] ?? 'Not Assigned') ?></span>
                                 <?php if (!empty($apt['preferred_dentist_name']) && $apt['preferred_dentist_name'] !== $apt['assigned_dentist_name']): ?>
                                     <span class="text-[10px] text-amber-600 block" title="Reassigned from preferred dentist">
@@ -122,18 +122,19 @@ $filterDate = $_GET['date'] ?? '';
                                     </span>
                                 <?php endif; ?>
                             </td>
-                            <td class="py-3 px-4">
+                            <td class="py-3 px-4 whitespace-nowrap">
                                 <span class="capitalize text-slate-500"><?= str_replace('_', ' ', $apt['source']) ?></span>
                             </td>
-                            <td class="py-3 px-4">
-                                <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border <?= $badge ?>">
+                            <td class="py-3 px-4 whitespace-nowrap">
+                                <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border whitespace-nowrap <?= $badge ?>">
                                     <?= str_replace('_', ' ', $apt['status']) ?>
                                 </span>
                             </td>
-                            <td class="py-3 px-4 text-center">
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <a href="<?= BASE_URL ?>/index.php?page=appointment_view&id=<?= $apt['id'] ?>" 
-                                   class="px-3 py-1.5 bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-xs font-semibold rounded-lg border border-slate-200 transition">
-                                    Manage
+                                   class="inline-flex items-center justify-center space-x-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 shadow-2xs whitespace-nowrap transition">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                    <span>Manage</span>
                                 </a>
                             </td>
                         </tr>

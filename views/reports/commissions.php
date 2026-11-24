@@ -150,15 +150,15 @@ $filterEndDate = $_GET['end_date'] ?? '';
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-200">
-                    <th class="py-3 px-4">Date</th>
-                    <th class="py-3 px-4">Dentist</th>
-                    <th class="py-3 px-4">Patient</th>
-                    <th class="py-3 px-4">Treatment</th>
-                    <th class="py-3 px-4 text-right">Fee</th>
-                    <th class="py-3 px-4 text-center">Split %</th>
-                    <th class="py-3 px-4 text-right">Dentist Share</th>
-                    <th class="py-3 px-4 text-center">Split Review</th>
-                    <th class="py-3 px-4 text-center">Math</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Date</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Dentist</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Patient</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Treatment</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">Fee</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Split %</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">Dentist Share</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Split Review</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Math</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -171,30 +171,30 @@ $filterEndDate = $_GET['end_date'] ?? '';
                         $isConfirmed = (($rec['commission_status'] ?? 'pending') === 'confirmed');
                     ?>
                         <tr class="hover:bg-slate-50 transition">
-                            <td class="py-3 px-4 font-mono"><?= date('M d, Y', strtotime($rec['appointment_date'])) ?></td>
-                            <td class="py-3 px-4 font-semibold text-slate-900">Dr. <?= htmlspecialchars($rec['dentist_name']) ?></td>
-                            <td class="py-3 px-4 font-medium"><?= htmlspecialchars($rec['first_name'] . ' ' . $rec['last_name']) ?></td>
-                            <td class="py-3 px-4">
-                                <span class="font-medium text-slate-800"><?= htmlspecialchars($rec['treatment_name']) ?></span>
+                            <td class="py-3 px-4 font-mono whitespace-nowrap"><?= date('M d, Y', strtotime($rec['appointment_date'])) ?></td>
+                            <td class="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">Dr. <?= htmlspecialchars($rec['dentist_name']) ?></td>
+                            <td class="py-3 px-4 font-medium min-w-[130px]"><?= htmlspecialchars($rec['first_name'] . ' ' . $rec['last_name']) ?></td>
+                            <td class="py-3 px-4 min-w-[150px]">
+                                <span class="font-medium text-slate-800 block"><?= htmlspecialchars($rec['treatment_name']) ?></span>
                                 <span class="text-[10px] text-slate-400 block"><?= htmlspecialchars($rec['category']) ?></span>
                             </td>
-                            <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">
+                            <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
                                 <?= APP_CURRENCY ?><?= number_format($rec['actual_price'], 2) ?>
                             </td>
-                            <td class="py-3 px-4 text-center font-bold text-teal-600">
+                            <td class="py-3 px-4 text-center font-bold text-teal-600 whitespace-nowrap">
                                 <?= (int)$rec['commission_rate'] ?>%
                             </td>
-                            <td class="py-3 px-4 text-right font-mono font-bold text-teal-700">
+                            <td class="py-3 px-4 text-right font-mono font-bold text-teal-700 whitespace-nowrap">
                                 <?= APP_CURRENCY ?><?= number_format($rec['dentist_commission_amount'], 2) ?>
                             </td>
-                            <td class="py-3 px-4 text-center">
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <?php if ($isConfirmed): ?>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                         <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Confirmed
                                     </span>
                                 <?php else: ?>
                                     <?php if ($isAdmin): ?>
-                                        <form action="<?= BASE_URL ?>/index.php?page=treatment_confirm_split" method="POST" class="inline-flex items-center gap-1">
+                                        <form action="<?= BASE_URL ?>/index.php?page=treatment_confirm_split" method="POST" class="inline-flex items-center gap-1 whitespace-nowrap">
                                             <input type="hidden" name="id" value="<?= $rec['id'] ?>">
                                             <input type="hidden" name="redirect_to" value="<?= htmlspecialchars($_SERVER['REQUEST_URI'] ?? '') ?>">
                                             <select name="commission_rate" class="p-1 text-[10px] bg-white border border-slate-200 rounded font-bold text-teal-700">
@@ -203,21 +203,22 @@ $filterEndDate = $_GET['end_date'] ?? '';
                                                 <option value="40" <?= (int)$rec['commission_rate'] === 40 ? 'selected' : '' ?>>40%</option>
                                                 <option value="50" <?= (int)$rec['commission_rate'] === 50 ? 'selected' : '' ?>>50%</option>
                                             </select>
-                                            <button type="submit" title="Confirm and release to doctor" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs transition">
+                                            <button type="submit" title="Confirm and release to doctor" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs transition whitespace-nowrap">
                                                 Confirm
                                             </button>
                                         </form>
                                     <?php else: ?>
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
                                             <i data-lucide="clock" class="w-3 h-3 mr-1"></i> Pending Review
                                         </span>
                                     <?php endif; ?>
                                 <?php endif; ?>
                             </td>
-                            <td class="py-3 px-4 text-center">
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($rec['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($rec['dentist_name'])) ?>', <?= (float)$rec['actual_price'] ?>, <?= (float)$rec['commission_rate'] ?>, <?= (float)$rec['dentist_commission_amount'] ?>, <?= (float)$rec['clinic_share_amount'] ?>)" 
-                                        class="px-2.5 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded border border-slate-200 transition">
-                                    Formula
+                                        class="inline-flex items-center space-x-1 px-2.5 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded-lg border border-slate-200 whitespace-nowrap transition">
+                                    <i data-lucide="calculator" class="w-3 h-3"></i>
+                                    <span>Formula</span>
                                 </button>
                             </td>
                         </tr>

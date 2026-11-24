@@ -45,14 +45,14 @@ require_once __DIR__ . '/../layouts/header.php';
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-200">
-                    <th class="py-3 px-4">Item Code</th>
-                    <th class="py-3 px-4">Item Description</th>
-                    <th class="py-3 px-4">Category</th>
-                    <th class="py-3 px-4">Unit of Measure</th>
-                    <th class="py-3 px-4 text-center">Stock Level</th>
-                    <th class="py-3 px-4 text-center">Reorder Point</th>
-                    <th class="py-3 px-4 text-right">Unit Cost</th>
-                    <th class="py-3 px-4 text-center">Restock</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Item Code</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Item Description</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Category</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Unit of Measure</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Stock Level</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Reorder Point</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">Unit Cost</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Restock</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -60,25 +60,26 @@ require_once __DIR__ . '/../layouts/header.php';
                     $isLow = ($s['current_stock'] <= $s['reorder_level']);
                 ?>
                     <tr class="hover:bg-slate-50 transition">
-                        <td class="py-3 px-4 font-mono font-bold text-teal-700"><?= htmlspecialchars($s['item_code']) ?></td>
-                        <td class="py-3 px-4 font-bold text-slate-900"><?= htmlspecialchars($s['item_name']) ?></td>
-                        <td class="py-3 px-4">
-                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium"><?= htmlspecialchars($s['category']) ?></span>
+                        <td class="py-3 px-4 font-mono font-bold text-teal-700 whitespace-nowrap"><?= htmlspecialchars($s['item_code']) ?></td>
+                        <td class="py-3 px-4 font-bold text-slate-900 min-w-[160px]"><?= htmlspecialchars($s['item_name']) ?></td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium whitespace-nowrap"><?= htmlspecialchars($s['category']) ?></span>
                         </td>
-                        <td class="py-3 px-4 text-slate-600"><?= htmlspecialchars($s['unit_of_measure']) ?></td>
-                        <td class="py-3 px-4 text-center font-mono">
-                            <span class="inline-block px-2.5 py-1 rounded-full font-bold text-xs <?= $isLow ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800' ?>">
+                        <td class="py-3 px-4 text-slate-600 whitespace-nowrap"><?= htmlspecialchars($s['unit_of_measure']) ?></td>
+                        <td class="py-3 px-4 text-center font-mono whitespace-nowrap">
+                            <span class="inline-block px-2.5 py-1 rounded-full font-bold text-xs whitespace-nowrap <?= $isLow ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800' ?>">
                                 <?= $s['current_stock'] ?>
                             </span>
                         </td>
-                        <td class="py-3 px-4 text-center font-mono text-slate-400"><?= $s['reorder_level'] ?></td>
-                        <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">
+                        <td class="py-3 px-4 text-center font-mono text-slate-400 whitespace-nowrap"><?= $s['reorder_level'] ?></td>
+                        <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
                             <?= APP_CURRENCY ?><?= number_format($s['unit_cost'], 2) ?>
                         </td>
-                        <td class="py-3 px-4 text-center">
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
                             <button onclick="promptStockAdjustment(<?= $s['id'] ?>, '<?= addslashes(htmlspecialchars($s['item_name'])) ?>')" 
-                                    class="px-2.5 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 font-semibold rounded border border-slate-200 transition">
-                                Adjust / Restock
+                                    class="inline-flex items-center justify-center space-x-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white font-semibold rounded-xl border border-slate-200 shadow-2xs whitespace-nowrap transition">
+                                <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
+                                <span>Adjust / Restock</span>
                             </button>
                         </td>
                     </tr>

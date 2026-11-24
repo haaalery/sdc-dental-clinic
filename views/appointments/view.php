@@ -377,20 +377,20 @@ if (count($guestParts) === 2) {
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-200">
-                            <th class="py-2.5 px-3">Procedure</th>
-                            <th class="py-2.5 px-3">Attending Dentist</th>
-                            <th class="py-2.5 px-3 text-right">Fee</th>
+                            <th class="py-2.5 px-3 whitespace-nowrap">Procedure</th>
+                            <th class="py-2.5 px-3 whitespace-nowrap">Attending Dentist</th>
+                            <th class="py-2.5 px-3 text-right whitespace-nowrap">Fee</th>
                             <?php if ($isAdmin): ?>
-                                <th class="py-2.5 px-3 text-center">Split %</th>
-                                <th class="py-2.5 px-3 text-right">Dentist Share</th>
-                                <th class="py-2.5 px-3 text-center">Split Review</th>
-                                <th class="py-2.5 px-3 text-center">Formula</th>
+                                <th class="py-2.5 px-3 text-center whitespace-nowrap">Split %</th>
+                                <th class="py-2.5 px-3 text-right whitespace-nowrap">Dentist Share</th>
+                                <th class="py-2.5 px-3 text-center whitespace-nowrap">Split Review</th>
+                                <th class="py-2.5 px-3 text-center whitespace-nowrap">Formula</th>
                             <?php elseif ($isDoctor): ?>
-                                <th class="py-2.5 px-3 text-center">Commission Split</th>
-                                <th class="py-2.5 px-3 text-right">My Share</th>
-                                <th class="py-2.5 px-3 text-center">Math</th>
+                                <th class="py-2.5 px-3 text-center whitespace-nowrap">Commission Split</th>
+                                <th class="py-2.5 px-3 text-right whitespace-nowrap">My Share</th>
+                                <th class="py-2.5 px-3 text-center whitespace-nowrap">Math</th>
                             <?php endif; ?>
-                            <th class="py-2.5 px-3 text-center">Remove</th>
+                            <th class="py-2.5 px-3 text-center whitespace-nowrap">Remove</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -403,25 +403,25 @@ if (count($guestParts) === 2) {
                                 $isConfirmed = (($pt['commission_status'] ?? 'pending') === 'confirmed');
                             ?>
                                 <tr class="hover:bg-slate-50 transition">
-                                    <td class="py-2.5 px-3 font-semibold text-slate-800">
+                                    <td class="py-2.5 px-3 font-semibold text-slate-800 min-w-[150px]">
                                         <?= htmlspecialchars($pt['treatment_name']) ?>
                                         <?php if (!empty($pt['notes'])): ?>
                                             <span class="block text-[10px] text-slate-400 font-normal"><?= htmlspecialchars($pt['notes']) ?></span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="py-2.5 px-3 text-slate-600">Dr. <?= htmlspecialchars($pt['dentist_name']) ?></td>
-                                    <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900"><?= APP_CURRENCY ?><?= number_format($pt['actual_price'], 2) ?></td>
+                                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">Dr. <?= htmlspecialchars($pt['dentist_name']) ?></td>
+                                    <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap"><?= APP_CURRENCY ?><?= number_format($pt['actual_price'], 2) ?></td>
                                     
                                     <?php if ($isAdmin): ?>
-                                        <td class="py-2.5 px-3 text-center font-bold text-teal-600"><?= (int)$pt['commission_rate'] ?>%</td>
-                                        <td class="py-2.5 px-3 text-right font-mono font-bold text-teal-700"><?= APP_CURRENCY ?><?= number_format($pt['dentist_commission_amount'], 2) ?></td>
-                                        <td class="py-2.5 px-3 text-center">
+                                        <td class="py-2.5 px-3 text-center font-bold text-teal-600 whitespace-nowrap"><?= (int)$pt['commission_rate'] ?>%</td>
+                                        <td class="py-2.5 px-3 text-right font-mono font-bold text-teal-700 whitespace-nowrap"><?= APP_CURRENCY ?><?= number_format($pt['dentist_commission_amount'], 2) ?></td>
+                                        <td class="py-2.5 px-3 text-center whitespace-nowrap">
                                             <?php if ($isConfirmed): ?>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                                     <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Confirmed
                                                 </span>
                                             <?php else: ?>
-                                                <form action="<?= BASE_URL ?>/index.php?page=treatment_confirm_split" method="POST" class="inline-flex items-center gap-1">
+                                                <form action="<?= BASE_URL ?>/index.php?page=treatment_confirm_split" method="POST" class="inline-flex items-center gap-1 whitespace-nowrap">
                                                     <input type="hidden" name="id" value="<?= $pt['id'] ?>">
                                                     <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
                                                     <select name="commission_rate" class="p-1 text-[10px] bg-white border border-slate-200 rounded font-bold text-teal-700">
@@ -430,42 +430,44 @@ if (count($guestParts) === 2) {
                                                         <option value="40" <?= (int)$pt['commission_rate'] === 40 ? 'selected' : '' ?>>40%</option>
                                                         <option value="50" <?= (int)$pt['commission_rate'] === 50 ? 'selected' : '' ?>>50%</option>
                                                     </select>
-                                                    <button type="submit" title="Confirm and release split" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs transition">
+                                                    <button type="submit" title="Confirm and release split" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs whitespace-nowrap transition">
                                                         Confirm
                                                     </button>
                                                 </form>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="py-2.5 px-3 text-center">
+                                        <td class="py-2.5 px-3 text-center whitespace-nowrap">
                                             <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>)" 
-                                                    class="px-2 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded border border-slate-200 transition">
-                                                View Math
+                                                    class="inline-flex items-center space-x-1 px-2 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded border border-slate-200 whitespace-nowrap transition">
+                                                <i data-lucide="calculator" class="w-3 h-3"></i>
+                                                <span>View Math</span>
                                             </button>
                                         </td>
                                     <?php elseif ($isDoctor): ?>
-                                        <td class="py-2.5 px-3 text-center">
+                                        <td class="py-2.5 px-3 text-center whitespace-nowrap">
                                             <?php if ($isConfirmed): ?>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                                     <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Confirmed (<?= (int)$pt['commission_rate'] ?>%)
                                                 </span>
                                             <?php else: ?>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
                                                     <i data-lucide="clock" class="w-3 h-3 mr-1"></i> Pending Admin Split
                                                 </span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="py-2.5 px-3 text-right">
+                                        <td class="py-2.5 px-3 text-right whitespace-nowrap">
                                             <?php if ($isConfirmed): ?>
                                                 <span class="font-mono font-bold text-teal-700"><?= APP_CURRENCY ?><?= number_format($pt['dentist_commission_amount'], 2) ?></span>
                                             <?php else: ?>
                                                 <span class="text-slate-400 italic text-[11px]">Pending Admin Review</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="py-2.5 px-3 text-center">
+                                        <td class="py-2.5 px-3 text-center whitespace-nowrap">
                                             <?php if ($isConfirmed): ?>
                                                 <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>)" 
-                                                        class="px-2 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded border border-slate-200 transition">
-                                                    Breakdown
+                                                        class="inline-flex items-center space-x-1 px-2 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded border border-slate-200 whitespace-nowrap transition">
+                                                    <i data-lucide="calculator" class="w-3 h-3"></i>
+                                                    <span>Breakdown</span>
                                                 </button>
                                             <?php else: ?>
                                                 <span class="text-slate-400 text-[10px] italic">Awaiting Admin</span>
@@ -473,11 +475,11 @@ if (count($guestParts) === 2) {
                                         </td>
                                     <?php endif; ?>
 
-                                    <td class="py-2.5 px-3 text-center">
+                                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
                                         <form action="<?= BASE_URL ?>/index.php?page=treatment_delete_performed" method="POST" onsubmit="return confirm('Remove this performed treatment?');">
                                             <input type="hidden" name="id" value="<?= $pt['id'] ?>">
                                             <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
-                                            <button type="submit" class="text-rose-500 hover:text-rose-700">
+                                            <button type="submit" class="p-1 text-rose-500 hover:text-rose-700 inline-block">
                                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                             </button>
                                         </form>
@@ -557,10 +559,10 @@ if (count($guestParts) === 2) {
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-200">
-                            <th class="py-2.5 px-3">Item Description</th>
-                            <th class="py-2.5 px-3 text-center">Quantity</th>
-                            <th class="py-2.5 px-3">Recorded By</th>
-                            <th class="py-2.5 px-3">Notes</th>
+                            <th class="py-2.5 px-3 whitespace-nowrap">Item Description</th>
+                            <th class="py-2.5 px-3 text-center whitespace-nowrap">Quantity</th>
+                            <th class="py-2.5 px-3 whitespace-nowrap">Recorded By</th>
+                            <th class="py-2.5 px-3 whitespace-nowrap">Notes</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -571,9 +573,9 @@ if (count($guestParts) === 2) {
                         <?php else: ?>
                             <?php foreach ($suppliesUsed as $su): ?>
                                 <tr class="hover:bg-slate-50 transition">
-                                    <td class="py-2.5 px-3 font-semibold text-slate-800"><?= htmlspecialchars($su['item_name']) ?></td>
-                                    <td class="py-2.5 px-3 text-center font-bold text-teal-700"><?= $su['quantity_used'] ?> <?= htmlspecialchars($su['unit_of_measure']) ?></td>
-                                    <td class="py-2.5 px-3 text-slate-600"><?= htmlspecialchars($su['recorded_by_name']) ?></td>
+                                    <td class="py-2.5 px-3 font-semibold text-slate-800 min-w-[150px]"><?= htmlspecialchars($su['item_name']) ?></td>
+                                    <td class="py-2.5 px-3 text-center font-bold text-teal-700 whitespace-nowrap"><?= $su['quantity_used'] ?> <?= htmlspecialchars($su['unit_of_measure']) ?></td>
+                                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap"><?= htmlspecialchars($su['recorded_by_name']) ?></td>
                                     <td class="py-2.5 px-3 text-slate-400"><?= htmlspecialchars($su['notes'] ?: '-') ?></td>
                                 </tr>
                             <?php endforeach; ?>

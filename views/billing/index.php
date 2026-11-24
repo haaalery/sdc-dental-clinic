@@ -44,15 +44,15 @@ $filterStatus = $_GET['status'] ?? '';
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-200">
-                    <th class="py-3 px-4">Invoice #</th>
-                    <th class="py-3 px-4">Patient Name</th>
-                    <th class="py-3 px-4">Appointment</th>
-                    <th class="py-3 px-4">Branch</th>
-                    <th class="py-3 px-4 text-right">Total Bill</th>
-                    <th class="py-3 px-4 text-right">Paid</th>
-                    <th class="py-3 px-4 text-right">Remaining Balance</th>
-                    <th class="py-3 px-4 text-center">Status</th>
-                    <th class="py-3 px-4 text-center">Action</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Invoice #</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Patient Name</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Appointment</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Branch</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">Total Bill</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">Paid</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">Remaining Balance</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Status</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -66,40 +66,41 @@ $filterStatus = $_GET['status'] ?? '';
                         $isFullyPaid = ($inv['payment_status'] === 'paid');
                     ?>
                         <tr class="hover:bg-slate-50 transition">
-                            <td class="py-3 px-4 font-mono font-bold text-teal-700">
+                            <td class="py-3 px-4 font-mono font-bold text-teal-700 whitespace-nowrap">
                                 <?= htmlspecialchars($inv['invoice_number']) ?>
                             </td>
-                            <td class="py-3 px-4 font-bold text-slate-900">
+                            <td class="py-3 px-4 font-bold text-slate-900 min-w-[140px]">
                                 <?= htmlspecialchars($inv['display_patient_name'] ?? trim(($inv['first_name'] ?? '') . ' ' . ($inv['last_name'] ?? ''))) ?>
-                                <span class="text-[10px] text-slate-400 block font-normal">
+                                <span class="text-[10px] text-slate-400 block font-normal whitespace-nowrap">
                                     <?= !empty($inv['patient_code']) ? htmlspecialchars($inv['patient_code']) : 'Online Guest Booking' ?>
                                 </span>
                             </td>
-                            <td class="py-3 px-4 font-mono">
+                            <td class="py-3 px-4 font-mono whitespace-nowrap">
                                 <a href="<?= BASE_URL ?>/index.php?page=appointment_view&id=<?= $inv['appointment_id'] ?>" class="text-teal-600 hover:underline">
                                     <?= htmlspecialchars($inv['appointment_code']) ?>
                                 </a>
                                 <span class="text-[10px] text-slate-400 block"><?= date('M d, Y', strtotime($inv['appointment_date'])) ?></span>
                             </td>
-                            <td class="py-3 px-4 text-slate-600"><?= htmlspecialchars($inv['branch_name']) ?></td>
-                            <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">
+                            <td class="py-3 px-4 text-slate-600 whitespace-nowrap"><?= htmlspecialchars($inv['branch_name']) ?></td>
+                            <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
                                 <?= APP_CURRENCY ?><?= number_format($inv['total_amount'], 2) ?>
                             </td>
-                            <td class="py-3 px-4 text-right font-mono font-bold text-emerald-600">
+                            <td class="py-3 px-4 text-right font-mono font-bold text-emerald-600 whitespace-nowrap">
                                 <?= APP_CURRENCY ?><?= number_format($inv['paid_amount'], 2) ?>
                             </td>
-                            <td class="py-3 px-4 text-right font-mono font-bold <?= $balance > 0 ? 'text-rose-600' : 'text-slate-400' ?>">
+                            <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap <?= $balance > 0 ? 'text-rose-600' : 'text-slate-400' ?>">
                                 <?= APP_CURRENCY ?><?= number_format($balance, 2) ?>
                             </td>
-                            <td class="py-3 px-4 text-center">
-                                <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider <?= $isFullyPaid ? 'bg-emerald-100 text-emerald-800' : ($inv['paid_amount'] > 0 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800') ?>">
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
+                                <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap <?= $isFullyPaid ? 'bg-emerald-100 text-emerald-800' : ($inv['paid_amount'] > 0 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800') ?>">
                                     <?= str_replace('_', ' ', $inv['payment_status']) ?>
                                 </span>
                             </td>
-                            <td class="py-3 px-4 text-center">
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= $inv['id'] ?>" 
-                                   class="px-3 py-1.5 bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 font-semibold rounded-lg border border-slate-200 transition">
-                                    Manage / Pay
+                                   class="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 shadow-2xs whitespace-nowrap transition">
+                                    <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+                                    <span>Manage / Pay</span>
                                 </a>
                             </td>
                         </tr>

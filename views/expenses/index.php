@@ -68,16 +68,16 @@ $filterCategory = $_GET['category'] ?? '';
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-200">
-                    <th class="py-3 px-4">Date</th>
-                    <th class="py-3 px-4">Description</th>
-                    <th class="py-3 px-4">Category</th>
-                    <th class="py-3 px-4">Branch</th>
-                    <th class="py-3 px-4">Method</th>
-                    <th class="py-3 px-4 text-right">Amount</th>
-                    <th class="py-3 px-4">Recorded By</th>
-                    <th class="py-3 px-4 text-center">Receipt</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Date</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Description</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Category</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Branch</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Method</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">Amount</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Recorded By</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Receipt</th>
                     <?php if (Session::hasRole(['admin'])): ?>
-                        <th class="py-3 px-4 text-center">Action</th>
+                        <th class="py-3 px-4 text-center whitespace-nowrap">Action</th>
                     <?php endif; ?>
                 </tr>
             </thead>
@@ -89,31 +89,31 @@ $filterCategory = $_GET['category'] ?? '';
                 <?php else: ?>
                     <?php foreach ($expenses as $exp): ?>
                         <tr class="hover:bg-slate-50 transition">
-                            <td class="py-3 px-4 font-mono font-medium text-slate-600">
+                            <td class="py-3 px-4 font-mono font-medium text-slate-600 whitespace-nowrap">
                                 <?= date('M d, Y', strtotime($exp['expense_date'])) ?>
                             </td>
-                            <td class="py-3 px-4">
+                            <td class="py-3 px-4 min-w-[160px]">
                                 <span class="font-bold text-slate-900 block"><?= htmlspecialchars($exp['title']) ?></span>
                                 <?php if (!empty($exp['notes'])): ?>
                                     <span class="text-[10px] text-slate-400 block"><?= htmlspecialchars($exp['notes']) ?></span>
                                 <?php endif; ?>
                             </td>
-                            <td class="py-3 px-4">
-                                <span class="px-2 py-0.5 rounded font-semibold text-[10px] bg-slate-100 text-slate-700 uppercase">
+                            <td class="py-3 px-4 whitespace-nowrap">
+                                <span class="px-2 py-0.5 rounded font-semibold text-[10px] bg-slate-100 text-slate-700 uppercase whitespace-nowrap">
                                     <?= htmlspecialchars($exp['category']) ?>
                                 </span>
                             </td>
-                            <td class="py-3 px-4 text-slate-600"><?= htmlspecialchars($exp['branch_name']) ?></td>
-                            <td class="py-3 px-4">
+                            <td class="py-3 px-4 text-slate-600 whitespace-nowrap"><?= htmlspecialchars($exp['branch_name']) ?></td>
+                            <td class="py-3 px-4 whitespace-nowrap">
                                 <span class="font-medium text-slate-700"><?= htmlspecialchars($exp['payment_method']) ?></span>
                             </td>
-                            <td class="py-3 px-4 text-right font-mono font-bold text-rose-600">
+                            <td class="py-3 px-4 text-right font-mono font-bold text-rose-600 whitespace-nowrap">
                                 -<?= APP_CURRENCY ?><?= number_format($exp['amount'], 2) ?>
                             </td>
-                            <td class="py-3 px-4 text-slate-600"><?= htmlspecialchars($exp['recorded_by_name']) ?></td>
-                            <td class="py-3 px-4 text-center">
+                            <td class="py-3 px-4 text-slate-600 whitespace-nowrap"><?= htmlspecialchars($exp['recorded_by_name']) ?></td>
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <?php if (!empty($exp['receipt_attachment'])): ?>
-                                    <a href="<?= BASE_URL ?>/<?= htmlspecialchars($exp['receipt_attachment']) ?>" target="_blank" class="text-teal-600 hover:text-teal-800 p-1">
+                                    <a href="<?= BASE_URL ?>/<?= htmlspecialchars($exp['receipt_attachment']) ?>" target="_blank" class="text-teal-600 hover:text-teal-800 p-1 inline-block">
                                         <i data-lucide="paperclip" class="w-4 h-4 mx-auto"></i>
                                     </a>
                                 <?php else: ?>
@@ -121,10 +121,10 @@ $filterCategory = $_GET['category'] ?? '';
                                 <?php endif; ?>
                             </td>
                             <?php if (Session::hasRole(['admin'])): ?>
-                                <td class="py-3 px-4 text-center">
+                                <td class="py-3 px-4 text-center whitespace-nowrap">
                                     <form action="<?= BASE_URL ?>/index.php?page=expense_delete" method="POST" onsubmit="return confirm('Delete this expense entry?');">
                                         <input type="hidden" name="id" value="<?= $exp['id'] ?>">
-                                        <button type="submit" class="text-rose-500 hover:text-rose-700">
+                                        <button type="submit" class="p-1 text-rose-500 hover:text-rose-700 inline-block">
                                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                         </button>
                                     </form>

@@ -77,14 +77,14 @@ require_once __DIR__ . '/../layouts/header.php';
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-200">
-                    <th class="py-3 px-4">Date</th>
-                    <th class="py-3 px-4">Patient</th>
-                    <th class="py-3 px-4">Treatment / Procedure</th>
-                    <th class="py-3 px-4 text-right">Fee</th>
-                    <th class="py-3 px-4 text-center">Split %</th>
-                    <th class="py-3 px-4 text-right">My Share</th>
-                    <th class="py-3 px-4 text-right">Clinic Share</th>
-                    <th class="py-3 px-4 text-center">Action</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Date</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Patient</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Treatment / Procedure</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">Fee</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Split %</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">My Share</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">Clinic Share</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -97,27 +97,27 @@ require_once __DIR__ . '/../layouts/header.php';
                         $isConfirmed = (($rec['commission_status'] ?? 'pending') === 'confirmed');
                     ?>
                         <tr class="hover:bg-slate-50/80 transition">
-                            <td class="py-3 px-4 font-mono"><?= date('M d, Y', strtotime($rec['appointment_date'])) ?></td>
-                            <td class="py-3 px-4 font-medium text-slate-900"><?= htmlspecialchars($rec['first_name'] . ' ' . $rec['last_name']) ?></td>
-                            <td class="py-3 px-4">
-                                <span class="font-semibold text-slate-800"><?= htmlspecialchars($rec['treatment_name']) ?></span>
+                            <td class="py-3 px-4 font-mono whitespace-nowrap"><?= date('M d, Y', strtotime($rec['appointment_date'])) ?></td>
+                            <td class="py-3 px-4 font-medium text-slate-900 min-w-[130px]"><?= htmlspecialchars($rec['first_name'] . ' ' . $rec['last_name']) ?></td>
+                            <td class="py-3 px-4 min-w-[160px]">
+                                <span class="font-semibold text-slate-800 block"><?= htmlspecialchars($rec['treatment_name']) ?></span>
                                 <span class="text-[10px] text-slate-400 block"><?= htmlspecialchars($rec['category']) ?></span>
                             </td>
-                            <td class="py-3 px-4 text-right font-mono font-semibold"><?= APP_CURRENCY ?><?= number_format($rec['actual_price'], 2) ?></td>
+                            <td class="py-3 px-4 text-right font-mono font-semibold whitespace-nowrap"><?= APP_CURRENCY ?><?= number_format($rec['actual_price'], 2) ?></td>
                             
-                            <td class="py-3 px-4 text-center">
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <?php if ($isConfirmed): ?>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                         <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Confirmed (<?= (int)$rec['commission_rate'] ?>%)
                                     </span>
                                 <?php else: ?>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
                                         <i data-lucide="clock" class="w-3 h-3 mr-1"></i> Pending Admin Split
                                     </span>
                                 <?php endif; ?>
                             </td>
 
-                            <td class="py-3 px-4 text-right font-mono font-bold">
+                            <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap">
                                 <?php if ($isConfirmed): ?>
                                     <span class="text-teal-700"><?= APP_CURRENCY ?><?= number_format($rec['dentist_commission_amount'], 2) ?></span>
                                 <?php else: ?>
@@ -125,7 +125,7 @@ require_once __DIR__ . '/../layouts/header.php';
                                 <?php endif; ?>
                             </td>
 
-                            <td class="py-3 px-4 text-right font-mono text-slate-500">
+                            <td class="py-3 px-4 text-right font-mono text-slate-500 whitespace-nowrap">
                                 <?php if ($isConfirmed): ?>
                                     <?= APP_CURRENCY ?><?= number_format($rec['clinic_share_amount'], 2) ?>
                                 <?php else: ?>
@@ -133,11 +133,12 @@ require_once __DIR__ . '/../layouts/header.php';
                                 <?php endif; ?>
                             </td>
 
-                            <td class="py-3 px-4 text-center">
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <?php if ($isConfirmed): ?>
                                     <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($rec['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($rec['dentist_name'])) ?>', <?= (float)$rec['actual_price'] ?>, <?= (float)$rec['commission_rate'] ?>, <?= (float)$rec['dentist_commission_amount'] ?>, <?= (float)$rec['clinic_share_amount'] ?>)" 
-                                            class="px-2 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded-lg border border-slate-200 transition">
-                                        Formula
+                                            class="inline-flex items-center space-x-1 px-2.5 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded-lg border border-slate-200 whitespace-nowrap transition">
+                                        <i data-lucide="calculator" class="w-3 h-3"></i>
+                                        <span>Formula</span>
                                     </button>
                                 <?php else: ?>
                                     <span class="text-slate-400 text-[10px] italic">Awaiting Admin</span>

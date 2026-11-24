@@ -25,15 +25,15 @@ $isAdmin = Session::hasRole(['admin']);
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-200">
-                    <th class="py-3 px-4">Code</th>
-                    <th class="py-3 px-4">Treatment Name</th>
-                    <th class="py-3 px-4">Category</th>
-                    <th class="py-3 px-4 text-right">Standard Fee</th>
-                    <th class="py-3 px-4 text-center">Dentist Split</th>
-                    <th class="py-3 px-4 text-center">Clinic Split</th>
-                    <th class="py-3 px-4 text-center">Status</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Code</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Treatment Name</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Category</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">Standard Fee</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Dentist Split</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Clinic Split</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Status</th>
                     <?php if ($isAdmin): ?>
-                        <th class="py-3 px-4 text-center">Action</th>
+                        <th class="py-3 px-4 text-center whitespace-nowrap">Action</th>
                     <?php endif; ?>
                 </tr>
             </thead>
@@ -43,37 +43,38 @@ $isAdmin = Session::hasRole(['admin']);
                     $clinicSplit = 100 - $dentistSplit;
                 ?>
                     <tr class="hover:bg-slate-50 transition">
-                        <td class="py-3 px-4 font-mono font-bold text-teal-700"><?= htmlspecialchars($t['treatment_code']) ?></td>
-                        <td class="py-3 px-4">
+                        <td class="py-3 px-4 font-mono font-bold text-teal-700 whitespace-nowrap"><?= htmlspecialchars($t['treatment_code']) ?></td>
+                        <td class="py-3 px-4 min-w-[160px]">
                             <span class="font-bold text-slate-900 block"><?= htmlspecialchars($t['treatment_name']) ?></span>
                             <?php if (!empty($t['description'])): ?>
                                 <span class="text-[11px] text-slate-400 block"><?= htmlspecialchars($t['description']) ?></span>
                             <?php endif; ?>
                         </td>
-                        <td class="py-3 px-4">
-                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium"><?= htmlspecialchars($t['category']) ?></span>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium whitespace-nowrap"><?= htmlspecialchars($t['category']) ?></span>
                         </td>
-                        <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">
+                        <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
                             <?= APP_CURRENCY ?><?= number_format($t['standard_price'], 2) ?>
                         </td>
-                        <td class="py-3 px-4 text-center">
-                            <span class="font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <span class="font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200 whitespace-nowrap">
                                 <?= $dentistSplit ?>%
                             </span>
                         </td>
-                        <td class="py-3 px-4 text-center">
-                            <span class="font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <span class="font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full whitespace-nowrap">
                                 <?= $clinicSplit ?>%
                             </span>
                         </td>
-                        <td class="py-3 px-4 text-center">
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
                             <span class="inline-block w-2 h-2 rounded-full <?= $t['is_active'] ? 'bg-emerald-500' : 'bg-slate-300' ?>"></span>
                         </td>
                         <?php if ($isAdmin): ?>
-                            <td class="py-3 px-4 text-center">
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <button onclick="editTreatment(<?= htmlspecialchars(json_encode($t)) ?>)" 
-                                        class="px-2.5 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 rounded text-slate-600 font-semibold border border-slate-200 transition">
-                                    Edit
+                                        class="inline-flex items-center space-x-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white rounded-xl text-slate-700 text-xs font-semibold border border-slate-200 shadow-2xs whitespace-nowrap transition">
+                                    <i data-lucide="edit" class="w-3.5 h-3.5"></i>
+                                    <span>Edit</span>
                                 </button>
                             </td>
                         <?php endif; ?>

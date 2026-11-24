@@ -47,13 +47,13 @@ $search = $_GET['search'] ?? '';
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-200">
-                    <th class="py-3 px-4">Patient Code</th>
-                    <th class="py-3 px-4">Full Name</th>
-                    <th class="py-3 px-4">Contact Phone</th>
-                    <th class="py-3 px-4">Occupation</th>
-                    <th class="py-3 px-4 text-center">Total Visits</th>
-                    <th class="py-3 px-4">Last Visit</th>
-                    <th class="py-3 px-4 text-center">Action</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Patient Code</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Full Name</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Contact Phone</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Occupation</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Total Visits</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Last Visit</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -64,27 +64,28 @@ $search = $_GET['search'] ?? '';
                 <?php else: ?>
                     <?php foreach ($patients as $p): ?>
                         <tr class="hover:bg-slate-50/80 transition">
-                            <td class="py-3 px-4 font-mono font-bold text-teal-700">
+                            <td class="py-3 px-4 font-mono font-bold text-teal-700 whitespace-nowrap">
                                 <?= htmlspecialchars($p['patient_code']) ?>
                             </td>
-                            <td class="py-3 px-4">
+                            <td class="py-3 px-4 min-w-[140px]">
                                 <span class="font-bold text-slate-900 block"><?= htmlspecialchars(trim($p['first_name'] . (!empty($p['middle_initial']) ? ' ' . $p['middle_initial'] : '') . ' ' . $p['last_name'])) ?></span>
-                                <span class="text-[11px] text-slate-400"><?= ucfirst($p['gender']) ?><?= $p['date_of_birth'] ? ', ' . (date('Y') - date('Y', strtotime($p['date_of_birth']))) . ' yrs' : '' ?></span>
+                                <span class="text-[11px] text-slate-400 whitespace-nowrap"><?= ucfirst($p['gender']) ?><?= $p['date_of_birth'] ? ', ' . (date('Y') - date('Y', strtotime($p['date_of_birth']))) . ' yrs' : '' ?></span>
                             </td>
-                            <td class="py-3 px-4 font-mono"><?= htmlspecialchars($p['phone']) ?></td>
+                            <td class="py-3 px-4 font-mono whitespace-nowrap"><?= htmlspecialchars($p['phone']) ?></td>
                             <td class="py-3 px-4">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-md font-medium bg-slate-100 text-slate-700">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md font-medium bg-slate-100 text-slate-700 whitespace-nowrap">
                                     <?= htmlspecialchars($p['occupation'] ?: 'Not Specified') ?>
                                 </span>
                             </td>
-                            <td class="py-3 px-4 text-center font-bold text-slate-800"><?= $p['total_visits'] ?></td>
-                            <td class="py-3 px-4 text-slate-500">
+                            <td class="py-3 px-4 text-center font-bold text-slate-800 whitespace-nowrap"><?= $p['total_visits'] ?></td>
+                            <td class="py-3 px-4 text-slate-500 whitespace-nowrap">
                                 <?= $p['last_visit'] ? date('M d, Y', strtotime($p['last_visit'])) : 'No visits yet' ?>
                             </td>
-                            <td class="py-3 px-4 text-center">
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <a href="<?= BASE_URL ?>/index.php?page=patient_view&id=<?= $p['id'] ?>" 
-                                   class="px-3 py-1.5 bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-xs font-semibold rounded-lg border border-slate-200 transition">
-                                    View Record
+                                   class="inline-flex items-center justify-center space-x-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 shadow-2xs whitespace-nowrap transition">
+                                    <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                                    <span>View Record</span>
                                 </a>
                             </td>
                         </tr>

@@ -9,14 +9,17 @@ require_once __DIR__ . '/../models/Treatment.php';
 require_once __DIR__ . '/../models/Invoice.php';
 require_once __DIR__ . '/../models/User.php';
 
-class TreatmentController {
-    public function index(): void {
+class TreatmentController
+{
+    public function index(): void
+    {
         Session::requireLogin();
         $treatments = Treatment::getAll();
         require_once __DIR__ . '/../views/treatments/index.php';
     }
 
-    public function store(): void {
+    public function store(): void
+    {
         Session::requireRole(['admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL . '/index.php?page=treatments');
@@ -25,13 +28,13 @@ class TreatmentController {
 
         try {
             $data = [
-                'treatment_code'        => trim($_POST['treatment_code'] ?? ''),
-                'treatment_name'        => trim($_POST['treatment_name'] ?? ''),
-                'category'              => trim($_POST['category'] ?? 'General'),
-                'standard_price'        => (float)($_POST['standard_price'] ?? 0),
-                'fixed_commission_rate' => (float)($_POST['fixed_commission_rate'] ?? 30.00),
-                'description'           => trim($_POST['description'] ?? ''),
-                'is_active'             => isset($_POST['is_active']) ? 1 : 0
+                'treatment_code' => trim($_POST['treatment_code'] ?? ''),
+                'treatment_name' => trim($_POST['treatment_name'] ?? ''),
+                'category' => trim($_POST['category'] ?? 'General'),
+                'standard_price' => (float) ($_POST['standard_price'] ?? 0),
+                'fixed_commission_rate' => (float) ($_POST['fixed_commission_rate'] ?? 30.00),
+                'description' => trim($_POST['description'] ?? ''),
+                'is_active' => isset($_POST['is_active']) ? 1 : 0
             ];
 
             if (empty($data['treatment_code']) || empty($data['treatment_name']) || $data['standard_price'] <= 0) {
@@ -48,23 +51,24 @@ class TreatmentController {
         exit;
     }
 
-    public function update(): void {
+    public function update(): void
+    {
         Session::requireRole(['admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL . '/index.php?page=treatments');
             exit;
         }
 
-        $id = (int)($_POST['id'] ?? 0);
+        $id = (int) ($_POST['id'] ?? 0);
         try {
             $data = [
-                'treatment_code'        => trim($_POST['treatment_code'] ?? ''),
-                'treatment_name'        => trim($_POST['treatment_name'] ?? ''),
-                'category'              => trim($_POST['category'] ?? 'General'),
-                'standard_price'        => (float)($_POST['standard_price'] ?? 0),
-                'fixed_commission_rate' => (float)($_POST['fixed_commission_rate'] ?? 30.00),
-                'description'           => trim($_POST['description'] ?? ''),
-                'is_active'             => isset($_POST['is_active']) ? 1 : 0
+                'treatment_code' => trim($_POST['treatment_code'] ?? ''),
+                'treatment_name' => trim($_POST['treatment_name'] ?? ''),
+                'category' => trim($_POST['category'] ?? 'General'),
+                'standard_price' => (float) ($_POST['standard_price'] ?? 0),
+                'fixed_commission_rate' => (float) ($_POST['fixed_commission_rate'] ?? 30.00),
+                'description' => trim($_POST['description'] ?? ''),
+                'is_active' => isset($_POST['is_active']) ? 1 : 0
             ];
 
             Treatment::update($id, $data);
@@ -81,17 +85,18 @@ class TreatmentController {
      * Dentist / Assistant records treatment performed under an appointment
      * This automatically calculates the dentist commission and clinic share!
      */
-    public function recordPerformed(): void {
+    public function recordPerformed(): void
+    {
         Session::requireLogin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL . '/index.php?page=appointments');
             exit;
         }
 
-        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
-        $treatmentId = (int)($_POST['treatment_id'] ?? 0);
-        $dentistId = (int)($_POST['dentist_id'] ?? 0);
-        $actualPrice = (float)($_POST['actual_price'] ?? 0);
+        $appointmentId = (int) ($_POST['appointment_id'] ?? 0);
+        $treatmentId = (int) ($_POST['treatment_id'] ?? 0);
+        $dentistId = (int) ($_POST['dentist_id'] ?? 0);
+        $actualPrice = (float) ($_POST['actual_price'] ?? 0);
         $userRole = Session::role();
         $currentUser = Session::user();
         $isAdmin = ($userRole === 'admin');
@@ -100,14 +105,14 @@ class TreatmentController {
         if (!$isAdmin) {
             $customRate = null;
             if ($userRole === 'dentist' && !empty($currentUser['dentist_id'])) {
-                $dentistId = (int)$currentUser['dentist_id'];
+                $dentistId = (int) $currentUser['dentist_id'];
             }
             $commissionStatus = 'pending';
             $confirmedBy = null;
         } else {
-            $customRate = !empty($_POST['custom_commission_rate']) ? (float)$_POST['custom_commission_rate'] : null;
+            $customRate = !empty($_POST['custom_commission_rate']) ? (float) $_POST['custom_commission_rate'] : null;
             $commissionStatus = 'confirmed';
-            $confirmedBy = (int)$currentUser['id'];
+            $confirmedBy = (int) $currentUser['id'];
         }
 
         $notes = trim($_POST['notes'] ?? '');
@@ -120,7 +125,7 @@ class TreatmentController {
 
         try {
             Treatment::recordPerformedTreatment($appointmentId, $treatmentId, $dentistId, $actualPrice, $customRate, $notes, $commissionStatus, $confirmedBy);
-            
+
             // Automatically update or generate invoice draft for this appointment
             Invoice::syncFromAppointment($appointmentId);
 
@@ -139,17 +144,18 @@ class TreatmentController {
     /**
      * Admin Confirms and Performs the Commission Split
      */
-    public function confirmSplit(): void {
+    public function confirmSplit(): void
+    {
         Session::requireRole(['admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL . '/index.php?page=appointments');
             exit;
         }
 
-        $id = (int)($_POST['id'] ?? 0);
-        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $id = (int) ($_POST['id'] ?? 0);
+        $appointmentId = (int) ($_POST['appointment_id'] ?? 0);
         $confirmAll = !empty($_POST['confirm_all']);
-        $customRate = !empty($_POST['commission_rate']) ? (float)$_POST['commission_rate'] : null;
+        $customRate = !empty($_POST['commission_rate']) ? (float) $_POST['commission_rate'] : null;
         $confirmedBy = Session::user()['id'];
 
         try {
@@ -169,10 +175,11 @@ class TreatmentController {
         exit;
     }
 
-    public function deletePerformed(): void {
+    public function deletePerformed(): void
+    {
         Session::requireLogin();
-        $id = (int)($_POST['id'] ?? 0);
-        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $id = (int) ($_POST['id'] ?? 0);
+        $appointmentId = (int) ($_POST['appointment_id'] ?? 0);
 
         if ($id) {
             Treatment::deletePerformedTreatment($id);
