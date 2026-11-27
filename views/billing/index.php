@@ -98,9 +98,9 @@ $filterStatus = $_GET['status'] ?? '';
                             </td>
                             <td class="py-3 px-4 text-center whitespace-nowrap w-36 min-w-[140px]">
                                 <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= $inv['id'] ?>" 
-                                   class="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 shadow-2xs whitespace-nowrap transition">
-                                    <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
-                                    <span>Manage / Pay</span>
+                                   class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 shadow-2xs whitespace-nowrap transition">
+                                    <i data-lucide="receipt" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span class="whitespace-nowrap">Manage / Pay</span>
                                 </a>
                             </td>
                         </tr>

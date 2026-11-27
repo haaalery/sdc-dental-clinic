@@ -46,7 +46,8 @@ if ($currentUser) {
 
     <!-- Right Section: Quick Action Buttons & Profile -->
     <div class="flex items-center space-x-3">
-        <!-- Quick Appointment Button -->
+        <!-- Quick Appointment Button — hidden for dentist/assistant (they don't schedule) -->
+        <?php if (in_array($currentUser['role'], ['admin', 'front_desk'])): ?>
         <a href="<?= BASE_URL ?>/index.php?page=appointment_create" 
            class="inline-flex items-center space-x-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-xs transition">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -59,6 +60,7 @@ if ($currentUser) {
             <i data-lucide="user-plus" class="w-3.5 h-3.5 text-slate-500"></i>
             <span>Register Patient</span>
         </a>
+        <?php endif; ?>
 
         <!-- Notification Bell & Drawer -->
         <div class="relative" id="notifContainer">

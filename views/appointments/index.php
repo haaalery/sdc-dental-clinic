@@ -41,6 +41,7 @@ $filterDate = $_GET['date'] ?? '';
                 <option value="in_progress" <?= $filterStatus === 'in_progress' ? 'selected' : '' ?>>In Progress</option>
                 <option value="completed" <?= $filterStatus === 'completed' ? 'selected' : '' ?>>Completed</option>
                 <option value="cancelled" <?= $filterStatus === 'cancelled' ? 'selected' : '' ?>>Cancelled</option>
+                <option value="no_show" <?= $filterStatus === 'no_show' ? 'selected' : '' ?>>No Show</option>
             </select>
         </div>
 
