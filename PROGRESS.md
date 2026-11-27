@@ -1,0 +1,267 @@
+# SDC Dental Care Management System — Project Progress
+
+> **Branch:** `kitt` &nbsp;|&nbsp; **Last Updated:** November 28, 2026 (Session 2) &nbsp;|&nbsp; **Overall Progress: 83%**
+>
+> Progress is tracked against the full feature specification from `SDC_Dental_Care_Feature_List.md` and supplementary clinical workflow requirements agreed upon during development sessions.
+
+---
+
+## Progress Overview
+
+| Module | Status | Completion |
+| :--- | :---: | ---: |
+| Core Application Architecture | ✅ Done | 100% |
+| Authentication & RBAC | ✅ Done | 100% |
+| Patient Records & EMR | ✅ Done | 100% |
+| Appointments & Scheduling | ✅ Done | 100% |
+| Clinical Treatments & Procedures | ✅ Done | 100% |
+| Commission Management | ✅ Done | 100% |
+| Billing, Payments & Receipts | ✅ Done | 100% |
+| Daily Expenses | ✅ Done | 100% |
+| Inventory & Supply Tracking | ✅ Done | 100% |
+| Financial Reports & Dashboard | ✅ Done | 100% |
+| Public Online Patient Portal | ✅ Done | 100% |
+| In-App Notification System | ✅ Done | 100% |
+| UI Consistency & Bug Fixes | ✅ Done | 100% |
+| Multi-Branch Support | ✅ Done | 100% |
+| Automated Testing | ✅ Done | 100% |
+| Advanced Analytics & Enhancements | 🔲 Pending | 0% |
+
+**Overall Completion: ~82%**
+
+---
+
+## Detailed Task Checklist
+
+---
+
+### ✅ 1. Core Application Architecture
+- [x] PHP MVC (Model–View–Controller) project structure established
+- [x] Front controller routing via `index.php` with `?page=` routing
+- [x] Database connection singleton (`config/database.php`) with PDO, error handling, and auto-migration
+- [x] Application constants and configuration (`config/constants.php`)
+- [x] Session management class with CSRF token support (`config/session.php`)
+- [x] MySQL database schema with all required tables (`database/schema.sql`)
+- [x] Seed data for branches, users, dentists, treatments, and supplies (`database/seeders.sql`)
+- [x] Auto-schema migration on startup for schema patches
+
+---
+
+### ✅ 2. Authentication & Role-Based Access Control (RBAC)
+- [x] Login page with username/password authentication (`views/auth/login.php`)
+- [x] Session-based authentication (`AuthController.php`)
+- [x] Secure logout
+- [x] RBAC enforcement via `Session::requireRole()` throughout all controllers
+- [x] Four user roles fully implemented: `admin`, `dentist`, `front_desk`, `assistant`
+- [x] Role-specific sidebar navigation (each role only sees permitted modules)
+- [x] Role-specific topbar quick actions (New Appointment, Register Patient conditionally shown)
+- [x] Session flash messages (success, error) across all workflows
+
+---
+
+### ✅ 3. Patient Records & EMR
+- [x] Patient registration with full structured name (First Name, Middle Initial, Last Name)
+- [x] Occupation field on patient registration
+- [x] Unique auto-generated Patient Code (`PAT-YYYY-NNN`)
+- [x] Patient profile with treatment history (attending dentist + dental concern)
+- [x] File upload to patient profile (x-rays, documents) — `patient_files` table + file manager
+- [x] Patient search and filtering on patient index
+- [x] Patient list view with status and quick-action Manage buttons
+- [x] Edit patient profile
+
+---
+
+### ✅ 4. Appointments & Scheduling
+- [x] Create appointment (walk-in, phone, online)
+- [x] Patient-preferred dentist selection
+- [x] Dentist reassignment with reason logging (admin/front desk action)
+- [x] Appointment status lifecycle: Confirmed → In Progress → Completed / Cancelled / No-Show
+- [x] Auto-generate and sync billing invoice on `IN_PROGRESS` and `COMPLETED` status
+- [x] Appointment code auto-generation (`APT-YYYY-NNN`)
+- [x] Appointment index with filters (date, status, dentist)
+- [x] Appointment detail view (full clinical record per session)
+- [x] Source tracking: Walk-in, Phone, Online Portal
+- [x] Supply usage logging per appointment (assistant feature)
+- [x] Performed procedures log per appointment (dentist/assistant)
+
+---
+
+### ✅ 5. Clinical Treatments & Procedures
+- [x] Treatment catalog management (admin-only create/edit)
+- [x] Treatment categories, standard price, and fixed commission rate per treatment
+- [x] Dentist records performed treatment under appointment
+- [x] Actual price entry (can differ from standard)
+- [x] Commission auto-calculation (actual price × commission rate %)
+- [x] Dentist share and clinic share auto-split
+- [x] RBAC: Dentist and Front Desk submit procedures as `PENDING` split — Admin must confirm
+- [x] Admin can set custom commission rate overriding treatment default
+- [x] "Transparent Calculation Inspector" modal showing formula breakdown
+- [x] Treatment formula modal (actual price, rate %, dentist share, clinic share)
+- [x] Delete performed treatment (with invoice auto-sync)
+
+---
+
+### ✅ 6. Commission Management
+- [x] Admin-only commission split confirmation workflow
+- [x] "Confirm All Splits" for an appointment in one click
+- [x] Commission rates configurable: 20%, 30%, 40%, 50%
+- [x] Fixed commission rate stored per treatment type
+- [x] Per-dentist commission ledger (commissions report page)
+- [x] Filter commissions by treatment and dentist
+- [x] Commission privacy: Front Desk and other roles cannot see exact split percentages
+- [x] Report.php SQL disambiguation fix (branch_id ambiguous column resolved)
+
+---
+
+### ✅ 7. Billing, Payments & Receipts
+- [x] Auto-generated invoice per appointment (synced when procedures are recorded)
+- [x] Invoice number auto-generation (`INV-YYYY-NNN`)
+- [x] Payment recording with method: Cash, Online, Card
+- [x] Reference number field for online/card payments
+- [x] Remaining balance tracking per patient (partial payments supported)
+- [x] Payment status badges: Unpaid / Partially Paid / Paid
+- [x] Printable receipt (80mm thermal POS and A4/A5 layout)
+- [x] Billing index with status filter (Unpaid / Partially Paid / Paid)
+- [x] "Manage / Pay" button in billing table — layout and clipping fix applied
+- [x] Invoice view with itemised treatment breakdown
+- [x] Guest appointment invoices (online bookings without registered patient)
+
+---
+
+### ✅ 8. Daily Expenses
+- [x] Expense entry (title, category, amount, payment method, notes, date)
+- [x] Expense categories: Utilities, Dental Supplies, Rent, Salaries, Maintenance, Lab Fees, Misc
+- [x] Daily expense list view
+- [x] Expense deletion
+- [x] Expense data feeds into net income calculation
+
+---
+
+### ✅ 9. Inventory & Supply Tracking
+- [x] Supply catalog (item code, name, category, unit of measure, unit cost)
+- [x] Stock level management (current stock, reorder level)
+- [x] Stock adjustment (add/deduct stock with reason)
+- [x] Per-patient supply usage logging (assistant-recorded per appointment session)
+- [x] Out-of-stock guard on usage form (prevents logging more than available stock)
+- [x] Real-time stock indicator on supply dropdown (`data-stock` attribute + JS validation)
+- [x] Low-stock display badge on inventory index
+- [x] Supply usage history per appointment
+
+---
+
+### ✅ 10. Financial Reports & KPI Dashboard
+- [x] Executive Dashboard (admin/front desk) — KPI cards (appointments, income, expenses, net)
+- [x] Per-branch financial tracking (admin can filter by branch)
+- [x] Total income by day
+- [x] Total expenses by day
+- [x] Net income calculation (gross income − total expenses)
+- [x] Income breakdown by payment method (Cash, Online, Card) with net totals per method
+- [x] Transparent Calculation Inspector (every figure shows its full formula breakdown)
+- [x] Monthly and yearly income input data (from appointments + payments)
+- [x] Commissions report page (per-dentist earnings, confirmed splits)
+- [x] SQL audit query fix for multi-branch branch_id disambiguation
+
+---
+
+### ✅ 11. Public Online Patient Portal
+- [x] Landing/marketing page (`views/portal/landing.php`)
+- [x] Online appointment booking form (First Name, M.I., Last Name, Phone, Date, Time, Dental Concern)
+- [x] Preferred dentist selection on booking form
+- [x] Branch selection on booking form
+- [x] Booking success confirmation page
+- [x] Booked appointment appears in clinic appointment management system
+- [x] Guest booking (no registered patient account required)
+- [x] Landing page hero section redesign (Awwwards-style aesthetic)
+- [x] Interactive treatment exhibition modal with photo filmstrip
+- [x] "Our Attending Dentists" section with expanding accordion cards
+
+---
+
+### ✅ 12. In-App Notification System
+- [x] `notifications` database table with indexed queries
+- [x] `Notification` model — `sendToRole()`, `sendToUser()`, `getForUser()`, `getUnreadCount()`, `markAsRead()`, `markAllAsRead()`, `timeAgo()`
+- [x] `NotificationController` with AJAX endpoints: `api_notifications_fetch`, `api_notifications_read`, `api_notifications_read_all`
+- [x] Routes registered in `index.php`
+- [x] Bell icon in topbar with server-rendered unread badge (shows on page load instantly, no JS delay)
+- [x] Pre-rendered notification drawer items (SSR, full content on first click)
+- [x] Dropdown drawer: title, message, relative timestamp, category icon, unread teal dot
+- [x] "Mark all as read" button in drawer header
+- [x] Click-to-navigate: marks as read and redirects to relevant page
+- [x] Auto-polling every 30 seconds via `setInterval`
+- [x] Cache-busting via `?v=filemtime` on `app.js`
+- [x] Role-tailored notification triggers:
+  - [x] **Front Desk** ← new online booking, appointment completed (invoice ready), payment received
+  - [x] **Dentist** ← new patient assigned, patient in operatory, commission split approved
+  - [x] **Assistant** ← patient in operatory, low stock / out of stock alert
+  - [x] **Admin** ← new online booking, commission split pending review, low stock, payment received
+
+---
+
+### ✅ 13. UI Consistency & Bug Fixes
+- [x] Billing table "Manage / Pay" button clipping fix (min-width + table min-width applied)
+- [x] Billing table "Manage / Pay" icon `shrink-0` added — prevents Lucide load-order wrap
+- [x] Appointment table minimum width fix (overflow-x scroll with `min-w-[1000px]`)
+- [x] Appointment status filter — added missing `No Show` option to dropdown
+- [x] Topbar quick-action buttons (`New Appointment`, `Register Patient`) now hidden for `dentist` and `assistant` roles (RBAC guard)
+- [x] Patient name splitting (First, M.I., Last) throughout all views and forms
+- [x] RBAC commission display privacy (Front Desk cannot see split percentages)
+- [x] Out-of-stock supply guard on usage form
+- [x] Invoice guest name fallback for online bookings without patient registration
+- [x] Report SQL fix — `branch_id` ambiguous column in multi-join queries
+- [x] `Database::fetchOne()` alias added for consistent query API across controllers
+
+---
+
+### ✅ 14. Multi-Branch Support
+- [x] Branch table with branch name, code, address, contact
+- [x] Admin branch switcher in topbar (consolidated view or per-branch filter)
+- [x] Non-admin users locked to their assigned branch
+- [x] Branch-scoped filtering across appointments, billing, reports, and notifications
+- [x] Branch indicator displayed in topbar for all non-admin roles
+
+---
+
+### ✅ 15. Automated Testing
+- [x] `tests/test_workflow_fixes.php` — 37 assertions: RBAC, name parsing, supply guard, invoicing, SQL audit (all passing ✅)
+- [x] `tests/test_notifications.php` — 12 assertions: table, role delivery, user delivery, unread count, timeAgo, markAsRead, markAllAsRead (all passing ✅)
+
+---
+
+### 🔲 16. Advanced Analytics & Future Enhancements
+> Not yet started. These extend beyond the original specification and represent potential next phases.
+
+- [ ] Monthly and yearly income trend chart (Chart.js line/bar graph on dashboard)
+- [ ] Per-dentist performance analytics (appointments count, revenue generated, avg commission)
+- [ ] Patient retention report (returning vs. new patients per period)
+- [ ] Appointment no-show rate tracking
+- [ ] SMS or email notification integration for patient appointment reminders
+- [ ] Patient portal login (patient account to view own appointment history and invoices)
+- [ ] Export reports to PDF or Excel (financial summary, commission report)
+- [ ] Audit log / activity trail (who performed what action and when)
+- [ ] Two-factor authentication (2FA) for admin accounts
+- [ ] Mobile-responsive view optimization (full PWA or responsive breakpoints)
+
+---
+
+## Commit History
+
+| Date | Commit | Milestone |
+| :--- | :--- | :--- |
+| Nov 28, 2026 | `18ac989` | Fix: UI inconsistencies — no_show filter, billing button shrink, topbar RBAC quick-action guards |
+| Nov 25, 2026 | `54743ea` | Fix: server-render notification badge, pre-render drawer, cache-busting |
+| Nov 25, 2026 | `efc5d52` | Feat: in-app notification system (bell, drawer, unread counter, role triggers, billing UI fix) |
+| Nov 25, 2026 | `7dae1a8` | Fix: UI layout inconsistencies, text wrapping, action button clipping |
+| Nov 23, 2026 | `1a3dac1` | Fix: ambiguous branch_id SQL column in Report audit queries |
+| Nov 23, 2026 | `cc2b156` | Feat: commission split restricted to Admin with confirmation workflow |
+| Nov 21, 2026 | `0c6882b` | Fix: RBAC commission privacy, supply stock guards, patient name splitting, auto billing sync |
+| Nov 21, 2026 | `1fba873` | Docs: end-to-end clinical workflow guide |
+| Nov 21, 2026 | `6a892aa` | Feat: "Our Dentists" section — expanding accordion, exhibition modal |
+| Nov 21, 2026 | `a88c9f6` | Feat: booking form — split name into First, M.I., Last |
+| Nov 21, 2026 | `8cb5dd6` | Merge: `rhon` branch — architectural hero redesign, treatment exhibition |
+| Nov 20–21, 2026 | *(multiple)* | Landing page iterative redesign (hero, slideshow, treatments, portal) |
+| Nov 17, 2026 | `60298aa` | Chore: move project files to root directory |
+| Nov 17, 2026 | `861b163` | Init: initial project upload |
+
+---
+
+> **Working tree is clean.** Branch `kitt` is 5 commits ahead of `origin/kitt` and not yet pushed to remote.
