@@ -138,7 +138,7 @@ $currentUser = Session::user();
 
     <!-- Full Hero Section with Navigation Inside (Faithfully matching Image 1 Aesthetic & Image 2 Wireframe Layout, Zero Round Borders) -->
     <section id="heroSection"
-        class="relative w-full lg:h-screen min-h-screen bg-white border-b border-[#E5E1D8] flex flex-col justify-between overflow-hidden rounded-none select-none pt-[72px] group">
+        class="relative w-full h-[100svh] min-h-[680px] lg:h-screen bg-white border-b border-[#E5E1D8] flex flex-col justify-between overflow-hidden rounded-none select-none pt-[65px] sm:pt-[73px] group">
 
         <div
             class="absolute right-12 top-20 text-[18vw] font-black text-black/[0.015] pointer-events-none uppercase font-mono tracking-tighter z-0">
@@ -263,58 +263,58 @@ $currentUser = Session::user();
                 <span class="w-1.5 h-1.5 rounded-full bg-stone-800"></span>
             </div>
 
-            <!-- LAYER 1 (z-10): 3D Porcelain Molar Tooth Base & Glossy Studio Floor Reflection (Sits Behind SDC DENTAL CARE on Desktop) -->
+            <!-- LAYER 1 (z-10): 3D Porcelain Molar Tooth Base & Glossy Studio Floor Reflection (Sits Behind SDC DENTAL CARE across all viewports) -->
             <div
-                class="relative lg:absolute lg:inset-y-0 lg:left-[46%] lg:-translate-x-1/2 z-10 flex items-end justify-center pointer-events-none select-none mt-2 mb-1 lg:my-0 h-[240px] sm:h-[340px] lg:h-full">
+                class="absolute inset-x-0 bottom-0 top-12 sm:top-6 lg:inset-y-0 lg:inset-x-auto lg:left-[46%] lg:-translate-x-1/2 z-10 flex items-end justify-center pointer-events-none select-none">
                 <img src="<?= BASE_URL ?>/assets/images/dental_tooth_mirror_base.png"
                     alt="SDC 3D Porcelain Molar Tooth and Dental Mirror"
-                    class="h-full w-auto max-w-[92vw] sm:max-w-[520px] lg:max-w-none lg:h-[97%] object-contain rounded-none">
+                    class="h-[82%] sm:h-[90%] lg:h-[97%] w-auto max-w-[130vw] sm:max-w-none object-contain rounded-none">
             </div>
 
-            <!-- LAYER 2 (z-20): Giant Monumental Full-Width Typography (Stacked cleanly on Mobile; Centered over Tooth on Desktop) -->
+            <!-- LAYER 2 (z-20): Giant Monumental Full-Width Typography (Centered over Tooth on all viewports) -->
             <div
-                class="relative lg:absolute lg:inset-x-0 lg:top-1/2 lg:-translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-1 sm:px-4 my-3 lg:my-0 overflow-hidden">
+                class="absolute inset-x-0 top-[54%] sm:top-[52%] lg:top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-2 sm:px-4 overflow-hidden">
                 <h2
                     class="text-[9.6vw] sm:text-[10vw] lg:text-[10.4vw] font-black uppercase tracking-tighter leading-none text-stone-950 whitespace-nowrap text-center">
                     SDC&nbsp;DENTAL&nbsp;CARE
                 </h2>
             </div>
 
-            <!-- LAYER 3 (z-[25]): Foreground Chrome Dental Mirror Stem & Head (Slices Diagonally In Front of N and T) -->
+            <!-- LAYER 3 (z-[25]): Foreground Chrome Dental Mirror Stem & Head (Slices Diagonally In Front of SDC DENTAL CARE on all viewports) -->
             <div
-                class="hidden lg:flex lg:absolute lg:inset-y-0 lg:left-[46%] lg:-translate-x-1/2 z-[25] items-end justify-center pointer-events-none select-none lg:h-full">
+                class="absolute inset-x-0 bottom-0 top-12 sm:top-6 lg:inset-y-0 lg:inset-x-auto lg:left-[46%] lg:-translate-x-1/2 z-[25] flex items-end justify-center pointer-events-none select-none">
                 <img src="<?= BASE_URL ?>/assets/images/dental_mirror_foreground.png"
                     alt=""
                     aria-hidden="true"
-                    class="h-[97%] w-auto max-w-none object-contain filter drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] rounded-none">
+                    class="h-[82%] sm:h-[90%] lg:h-[97%] w-auto max-w-[130vw] sm:max-w-none object-contain filter drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] rounded-none">
             </div>
 
             <!-- LAYER 3A (z-30): TOP ROW (Top-Left Display Headline + Subcopy & Top-Right 01 / OUR APPROACH Card) -->
             <div
-                class="relative z-30 flex flex-col lg:flex-row items-start justify-between gap-6 lg:pl-10 xl:pl-16 pt-2 lg:pt-3">
+                class="relative z-30 flex flex-col lg:flex-row items-start justify-between gap-6 lg:pl-10 xl:pl-16 pt-1 lg:pt-3">
 
                 <!-- Top-Left: Large 3-Line Staggered Display Headline + Editorial Subcopy -->
                 <div class="bg-transparent p-0 rounded-none">
                     <h1
-                        class="text-[2.25rem] sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem] font-black tracking-tight uppercase leading-[0.92] text-black font-sans">
-                        <span class="block pl-5 sm:pl-10">CRAFTING</span>
+                        class="text-[1.95rem] sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem] font-black tracking-tight uppercase leading-[0.92] text-black font-sans">
+                        <span class="block pl-4 sm:pl-10">CRAFTING</span>
                         <span class="block">CONFIDENT</span>
-                        <span class="inline-flex items-center pl-5 sm:pl-10 gap-3 sm:gap-4">
+                        <span class="inline-flex items-center pl-4 sm:pl-10 gap-2.5 sm:gap-4">
                             <span>SMILES</span>
                             <span
-                                class="text-[8px] sm:text-[10px] font-mono font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase text-stone-500 leading-tight">
+                                class="text-[8px] sm:text-[10px] font-mono font-bold tracking-[0.14em] sm:tracking-[0.2em] uppercase text-stone-500 leading-tight">
                                 GENTLE CARE &amp;<br>MODERN DENTISTRY
                             </span>
                         </span>
                     </h1>
 
                     <!-- Short Divider Dash + Sub-Headline & Body Copy (Cloned from Reference) -->
-                    <div class="max-w-[295px]">
-                        <div class="w-6 h-[1.5px] bg-stone-400 mt-4 mb-2.5"></div>
-                        <h3 class="text-sm sm:text-[15px] font-bold text-stone-950 tracking-tight leading-snug">
+                    <div class="max-w-[260px] sm:max-w-[295px] bg-white/80 sm:bg-transparent px-1 sm:px-0 py-0.5 sm:py-0">
+                        <div class="w-6 h-[1.5px] bg-stone-400 mt-3 sm:mt-4 mb-2 sm:mb-2.5"></div>
+                        <h3 class="text-[13px] sm:text-[15px] font-bold text-stone-950 tracking-tight leading-snug">
                             Dentistry, designed around you.
                         </h3>
-                        <p class="text-xs sm:text-[12.5px] text-stone-500 leading-relaxed mt-1 font-normal">
+                        <p class="text-[11px] sm:text-[12.5px] text-stone-500 leading-relaxed mt-1 font-normal">
                             Gentle care, modern techniques, and<br>personalized treatment for every smile.
                         </p>
                     </div>
