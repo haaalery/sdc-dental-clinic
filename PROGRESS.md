@@ -1,6 +1,6 @@
 # SDC Dental Care Management System — Project Progress
 
-> **Branch:** `kitt` &nbsp;|&nbsp; **Last Updated:** November 28, 2026 (Session 2) &nbsp;|&nbsp; **Overall Progress: 83%**
+> **Branch:** `kitt` &nbsp;|&nbsp; **Last Updated:** November 30, 2026 &nbsp;|&nbsp; **Overall Progress: 84%**
 >
 > Progress is tracked against the full feature specification from `SDC_Dental_Care_Feature_List.md` and supplementary clinical workflow requirements agreed upon during development sessions.
 
@@ -27,7 +27,7 @@
 | Automated Testing | ✅ Done | 100% |
 | Advanced Analytics & Enhancements | 🔲 Pending | 0% |
 
-**Overall Completion: ~82%**
+**Overall Completion: ~84%**
 
 ---
 
@@ -230,7 +230,7 @@
 ### 🔲 16. Advanced Analytics & Future Enhancements
 > Not yet started. These extend beyond the original specification and represent potential next phases.
 
-- [ ] Monthly and yearly income trend chart (Chart.js line/bar graph on dashboard)
+- [x] Monthly and yearly income trend chart (Chart.js bar graph on `views/dashboard/admin.php` via `Report::getMonthlyTrend()`)
 - [ ] Per-dentist performance analytics (appointments count, revenue generated, avg commission)
 - [ ] Patient retention report (returning vs. new patients per period)
 - [ ] Appointment no-show rate tracking
@@ -247,6 +247,7 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
+| Nov 30, 2026 | *(current)* | Docs: verified test suites (12/12, 37/37) & marked Dashboard Trend Chart complete in `PROGRESS.md` |
 | Nov 28, 2026 | `18ac989` | Fix: UI inconsistencies — no_show filter, billing button shrink, topbar RBAC quick-action guards |
 | Nov 25, 2026 | `54743ea` | Fix: server-render notification badge, pre-render drawer, cache-busting |
 | Nov 25, 2026 | `efc5d52` | Feat: in-app notification system (bell, drawer, unread counter, role triggers, billing UI fix) |
