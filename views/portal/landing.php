@@ -263,19 +263,19 @@ $currentUser = Session::user();
                 <span class="w-1.5 h-1.5 rounded-full bg-stone-800"></span>
             </div>
 
-            <!-- LAYER 1 (z-10): 3D Porcelain Molar Tooth Base & Glossy Studio Floor Reflection (Sits Behind SDC DENTAL CARE) -->
+            <!-- LAYER 1 (z-10): 3D Porcelain Molar Tooth Base & Glossy Studio Floor Reflection (Sits Behind SDC DENTAL CARE on Desktop) -->
             <div
-                class="relative lg:absolute lg:inset-y-0 lg:left-[46%] lg:-translate-x-1/2 z-10 flex items-end justify-center pointer-events-none select-none my-4 lg:my-0 h-[380px] sm:h-[460px] lg:h-full">
+                class="relative lg:absolute lg:inset-y-0 lg:left-[46%] lg:-translate-x-1/2 z-10 flex items-end justify-center pointer-events-none select-none mt-2 mb-1 lg:my-0 h-[280px] sm:h-[380px] lg:h-full">
                 <img src="<?= BASE_URL ?>/assets/images/dental_tooth_mirror_base.png"
                     alt="SDC 3D Porcelain Molar Tooth and Dental Mirror"
                     class="h-[97%] w-auto max-w-none object-contain rounded-none">
             </div>
 
-            <!-- LAYER 2 (z-20): Giant Monumental Full-Width Typography (In Front of White Tooth, Behind Chrome Mirror Stem) -->
+            <!-- LAYER 2 (z-20): Giant Monumental Full-Width Typography (Stacked cleanly on Mobile; Centered over Tooth on Desktop) -->
             <div
-                class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-4 overflow-hidden">
+                class="relative lg:absolute lg:inset-x-0 lg:top-1/2 lg:-translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-2 sm:px-4 my-2 lg:my-0 overflow-hidden">
                 <h2
-                    class="text-[10.8vw] lg:text-[10.4vw] font-black uppercase tracking-tighter leading-none text-stone-950 whitespace-nowrap text-center">
+                    class="text-[10.4vw] lg:text-[10.4vw] font-black uppercase tracking-tighter leading-none text-stone-950 whitespace-nowrap text-center">
                     SDC&nbsp;DENTAL&nbsp;CARE
                 </h2>
             </div>
@@ -291,10 +291,10 @@ $currentUser = Session::user();
 
             <!-- LAYER 3A (z-30): TOP ROW (Top-Left Display Headline + Subcopy & Top-Right 01 / OUR APPROACH Card) -->
             <div
-                class="relative z-30 flex flex-col lg:flex-row items-start justify-between gap-6 sm:pl-6 lg:pl-10 xl:pl-16 lg:pt-3">
+                class="relative z-30 flex flex-col lg:flex-row items-start justify-between gap-6 sm:pl-6 lg:pl-10 xl:pl-16 pt-2 lg:pt-3">
 
                 <!-- Top-Left: Large 3-Line Staggered Display Headline + Editorial Subcopy -->
-                <div class="bg-white/95 lg:bg-transparent p-2 lg:p-0 rounded-none">
+                <div class="bg-transparent p-0 rounded-none">
                     <h1
                         class="text-4xl sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem] font-black tracking-tight uppercase leading-[0.92] text-black font-sans">
                         <span class="block pl-6 sm:pl-10">CRAFTING</span>
