@@ -147,20 +147,20 @@ $currentUser = Session::user();
 
         <!-- 1. NAVIGATION BAR (Solid Opaque White, Sticky/Fixed Top across page, Integrated inside Hero, Image 1 Aesthetic, Zero Round Borders) -->
         <nav id="mainHeroNav"
-            class="fixed top-0 left-0 w-full z-40 bg-white border-b border-stone-200 px-6 sm:px-10 lg:px-14 py-3.5 sm:py-4 flex items-center justify-between transition-shadow duration-200 rounded-none">
+            class="fixed top-0 left-0 w-full z-40 bg-white border-b border-stone-200 px-4 sm:px-10 lg:px-14 py-3.5 sm:py-4 flex items-center justify-between transition-shadow duration-200 rounded-none">
             <!-- Brand with Official Logo -->
-            <div class="flex items-center lg:pr-12 xl:pr-20 lg:border-r lg:border-stone-200/80">
+            <div class="flex items-center lg:pr-12 xl:pr-20 lg:border-r lg:border-stone-200/80 min-w-0">
                 <a href="<?= BASE_URL ?>/index.php" id="brandLogoLink" onclick="handleBrandClick(event)"
-                    class="flex items-center space-x-3 cursor-pointer select-none group" title="Return to top">
+                    class="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer select-none group" title="Return to top">
                     <div
-                        class="w-10 h-10 rounded-none bg-black flex items-center justify-center p-1.5 shadow-xs flex-shrink-0">
+                        class="w-9 h-9 sm:w-10 sm:h-10 rounded-none bg-black flex items-center justify-center p-1.5 shadow-xs flex-shrink-0">
                         <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care"
                             class="w-full h-full object-contain">
                     </div>
-                    <div>
-                        <h1 class="text-base font-extrabold text-black tracking-tight leading-none uppercase">SDC DENTAL
+                    <div class="min-w-0">
+                        <h1 class="text-sm sm:text-base font-extrabold text-black tracking-tight leading-none uppercase truncate">SDC DENTAL
                         </h1>
-                        <p class="text-[9px] text-stone-500 font-mono tracking-[0.2em] uppercase font-bold mt-1">Clinical
+                        <p class="text-[8px] sm:text-[9px] text-stone-500 font-mono tracking-[0.18em] sm:tracking-[0.2em] uppercase font-bold mt-1 truncate">Clinical
                             Atelier</p>
                     </div>
                 </a>
@@ -175,8 +175,8 @@ $currentUser = Session::user();
                 <a href="#locations" class="hover:text-black transition">Branches</a>
             </div>
 
-            <!-- Right Actions (Staff Login & Appointment CTA with zero rounded borders) -->
-            <div class="flex items-center space-x-4 lg:pl-10 xl:pl-14 lg:border-l lg:border-stone-200/80">
+            <!-- Right Actions (Staff Login, Appointment CTA & Mobile Menu Toggle with zero rounded borders) -->
+            <div class="flex items-center space-x-2 sm:space-x-4 lg:pl-10 xl:pl-14 lg:border-l lg:border-stone-200/80 flex-shrink-0">
                 <div class="hidden xl:flex items-center space-x-2 text-[11px] font-mono text-stone-500 mr-2">
                     <i data-lucide="phone" class="w-3.5 h-3.5 text-stone-400"></i>
                     <span>+63 917 111 2233</span>
@@ -197,12 +197,48 @@ $currentUser = Session::user();
                 <?php endif; ?>
 
                 <a href="#booking-form" onclick="openBookingModal(event)"
-                    class="inline-flex items-center space-x-2 px-5 py-2.5 bg-black hover:bg-stone-800 text-white text-xs font-bold uppercase tracking-wider rounded-none shadow-xs transition">
-                    <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
-                    <span>Book Appointment</span>
+                    class="inline-flex items-center space-x-1.5 sm:space-x-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-black hover:bg-stone-800 text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider rounded-none shadow-xs transition whitespace-nowrap">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5 flex-shrink-0"></i>
+                    <span class="sm:hidden">Book</span>
+                    <span class="hidden sm:inline">Book Appointment</span>
                 </a>
+
+                <button type="button" onclick="toggleMobileLandingMenu()" aria-label="Toggle Menu"
+                    class="md:hidden inline-flex items-center justify-center p-2 border border-stone-300 text-stone-800 hover:bg-stone-100 rounded-none transition">
+                    <i data-lucide="menu" class="w-4 h-4"></i>
+                </button>
             </div>
         </nav>
+
+        <!-- Mobile Slide-Down Navigation Drawer (Landing Page) -->
+        <div id="mobileLandingMenu" class="hidden md:hidden fixed top-[65px] left-0 w-full z-30 bg-white border-b border-stone-300 shadow-lg px-5 py-5 space-y-4">
+            <div class="grid grid-cols-2 gap-3 uppercase font-mono text-[11px] font-bold tracking-[0.16em] text-stone-700">
+                <a href="#about" onclick="toggleMobileLandingMenu(false)" class="py-2 border-b border-stone-200 hover:text-black">About Us</a>
+                <a href="#services" onclick="toggleMobileLandingMenu(false)" class="py-2 border-b border-stone-200 hover:text-black">Services</a>
+                <a href="#dentists" onclick="toggleMobileLandingMenu(false)" class="py-2 border-b border-stone-200 hover:text-black">Doctors</a>
+                <a href="#locations" onclick="toggleMobileLandingMenu(false)" class="py-2 border-b border-stone-200 hover:text-black">Branches</a>
+            </div>
+            <div class="pt-1 flex items-center justify-between gap-3">
+                <?php if ($isLoggedIn): ?>
+                    <a href="<?= BASE_URL ?>/index.php?page=dashboard"
+                        class="flex-1 inline-flex items-center justify-center space-x-2 py-2.5 border border-stone-950 text-stone-950 font-mono text-[11px] font-bold uppercase tracking-wider rounded-none">
+                        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                <?php else: ?>
+                    <a href="<?= BASE_URL ?>/index.php?page=login"
+                        class="flex-1 inline-flex items-center justify-center space-x-2 py-2.5 border border-stone-300 text-stone-800 font-mono text-[11px] font-bold uppercase tracking-wider rounded-none">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span>Staff Login</span>
+                    </a>
+                <?php endif; ?>
+                <a href="#booking-form" onclick="toggleMobileLandingMenu(false); openBookingModal(event)"
+                    class="flex-1 inline-flex items-center justify-center space-x-2 py-2.5 bg-black text-white font-mono text-[11px] font-bold uppercase tracking-wider rounded-none">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                    <span>Book Visit</span>
+                </a>
+            </div>
+        </div>
 
         <!-- 2. Main Hero Canvas: Cloned Multi-Layer 3D Porcelain Tooth & Mirror Composition -->
         <div
@@ -1512,6 +1548,18 @@ $currentUser = Session::user();
                 top: 0,
                 behavior: 'smooth'
             });
+        }
+
+        function toggleMobileLandingMenu(forceOpen) {
+            const menu = document.getElementById('mobileLandingMenu');
+            if (!menu) return;
+            const isHidden = menu.classList.contains('hidden');
+            const shouldOpen = (typeof forceOpen === 'boolean') ? forceOpen : isHidden;
+            if (shouldOpen) {
+                menu.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+            }
         }
 
         function openBookingModal(event) {

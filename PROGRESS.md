@@ -212,6 +212,7 @@
 - [x] Report SQL fix — `branch_id` ambiguous column in multi-join queries
 - [x] `Database::fetchOne()` alias added for consistent query API across controllers
 - [x] `Invoice::getReceiptDetails()` `appointment_id` fix — resolved fatal `TypeError` on printable receipt generation
+- [x] Mobile responsive navigation drawer (`sidebar.php`, `topbar.php`) & mobile navbar menu (`landing.php`) — ensures all navigation, Staff Login, Booking, New Appointment, Register Patient, and Notification drawer buttons are visible and usable on mobile & PC
 
 ---
 
@@ -253,7 +254,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Nov 30, 2026 | *(current)* | Docs: added `CLIENT_DEMO_GUIDE.md` for client walkthrough |
+| Nov 30, 2026 | *(current)* | Fix: mobile responsive navigation drawer, topbar quick-action icons, notification drawer width, & landing page mobile menu |
+| Nov 30, 2026 | `5b91cb2` | Docs: added `CLIENT_DEMO_GUIDE.md` for client walkthrough |
 | Nov 30, 2026 | `142e86e` | Test & Fix: full E2E button/route/workflow audit (`tests/test_system_e2e.php` 17/17), `Invoice::getReceiptDetails()` fix, & `TESTING_REPORT.md` |
 | Nov 30, 2026 | `b2ae587` | Merge: `origin/rhon` landing page redesign (modal booking, About Us, Visit Us, mirror hero) preserving First/M.I./Last booking fields |
 | Nov 30, 2026 | `a9fe7a3` | Docs: verified test suites (12/12, 37/37) & marked Dashboard Trend Chart complete in `PROGRESS.md` |
