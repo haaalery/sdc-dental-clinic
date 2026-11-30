@@ -147,9 +147,9 @@ $currentUser = Session::user();
 
         <!-- 1. NAVIGATION BAR (Solid Opaque White, Sticky/Fixed Top across page, Integrated inside Hero, Image 1 Aesthetic, Zero Round Borders) -->
         <nav id="mainHeroNav"
-            class="fixed top-0 left-0 w-full z-40 bg-white border-b border-stone-200 px-4 sm:px-10 lg:px-14 py-3.5 sm:py-4 flex items-center justify-between transition-shadow duration-200 rounded-none">
+            class="fixed top-0 left-0 w-full z-40 bg-white border-b border-stone-200 px-4 sm:px-8 lg:px-14 py-3.5 sm:py-4 flex items-center justify-between gap-3 transition-shadow duration-200 rounded-none">
             <!-- Brand with Official Logo -->
-            <div class="flex items-center lg:pr-12 xl:pr-20 lg:border-r lg:border-stone-200/80 min-w-0">
+            <div class="flex items-center lg:pr-10 xl:pr-16 lg:border-r lg:border-stone-200/80 flex-shrink-0">
                 <a href="<?= BASE_URL ?>/index.php" id="brandLogoLink" onclick="handleBrandClick(event)"
                     class="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer select-none group" title="Return to top">
                     <div
@@ -157,40 +157,40 @@ $currentUser = Session::user();
                         <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care"
                             class="w-full h-full object-contain">
                     </div>
-                    <div class="min-w-0">
-                        <h1 class="text-sm sm:text-base font-extrabold text-black tracking-tight leading-none uppercase truncate">SDC DENTAL
+                    <div>
+                        <h1 class="text-sm sm:text-base font-extrabold text-black tracking-tight leading-none uppercase whitespace-nowrap">SDC DENTAL
                         </h1>
-                        <p class="text-[8px] sm:text-[9px] text-stone-500 font-mono tracking-[0.18em] sm:tracking-[0.2em] uppercase font-bold mt-1 truncate">Clinical
+                        <p class="text-[8px] sm:text-[9px] text-stone-500 font-mono tracking-[0.18em] sm:tracking-[0.2em] uppercase font-bold mt-1 whitespace-nowrap">Clinical
                             Atelier</p>
                     </div>
                 </a>
             </div>
 
-            <!-- Navigation Links (Matching Image 1 Style & Spacing) -->
+            <!-- Navigation Links (Desktop lg+ only so tablet uses drawer without colliding) -->
             <div
-                class="hidden md:flex items-center space-x-8 uppercase font-mono text-[11px] font-bold tracking-[0.2em] text-stone-600">
+                class="hidden lg:flex items-center space-x-6 xl:space-x-8 uppercase font-mono text-[11px] font-bold tracking-[0.18em] xl:tracking-[0.2em] text-stone-600 whitespace-nowrap">
                 <a href="#about" class="hover:text-black transition">About Us</a>
                 <a href="#services" class="hover:text-black transition">Services</a>
                 <a href="#dentists" class="hover:text-black transition">Doctors</a>
                 <a href="#locations" class="hover:text-black transition">Branches</a>
             </div>
 
-            <!-- Right Actions (Staff Login, Appointment CTA & Mobile Menu Toggle with zero rounded borders) -->
-            <div class="flex items-center space-x-2 sm:space-x-4 lg:pl-10 xl:pl-14 lg:border-l lg:border-stone-200/80 flex-shrink-0">
-                <div class="hidden xl:flex items-center space-x-2 text-[11px] font-mono text-stone-500 mr-2">
+            <!-- Right Actions (Staff Login, Appointment CTA & Mobile/Tablet Menu Toggle with zero rounded borders) -->
+            <div class="flex items-center space-x-2 sm:space-x-4 lg:pl-8 xl:pl-14 lg:border-l lg:border-stone-200/80 flex-shrink-0">
+                <div class="hidden xl:flex items-center space-x-2 text-[11px] font-mono text-stone-500 mr-2 whitespace-nowrap">
                     <i data-lucide="phone" class="w-3.5 h-3.5 text-stone-400"></i>
                     <span>+63 917 111 2233</span>
                 </div>
 
                 <?php if ($isLoggedIn): ?>
                     <a href="<?= BASE_URL ?>/index.php?page=dashboard"
-                        class="hidden sm:inline-flex items-center space-x-1.5 uppercase font-mono text-[11px] font-bold tracking-wider text-black hover:text-stone-600 transition">
+                        class="hidden sm:inline-flex items-center space-x-1.5 uppercase font-mono text-[11px] font-bold tracking-wider text-black hover:text-stone-600 transition whitespace-nowrap">
                         <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
                         <span>Dashboard</span>
                     </a>
                 <?php else: ?>
                     <a href="<?= BASE_URL ?>/index.php?page=login"
-                        class="hidden sm:inline-flex items-center space-x-1.5 uppercase font-mono text-[11px] font-bold tracking-wider text-stone-600 hover:text-black transition">
+                        class="hidden sm:inline-flex items-center space-x-1.5 uppercase font-mono text-[11px] font-bold tracking-wider text-stone-600 hover:text-black transition whitespace-nowrap">
                         <i data-lucide="lock" class="w-3 h-3 text-stone-400"></i>
                         <span>Staff Login</span>
                     </a>
@@ -204,14 +204,14 @@ $currentUser = Session::user();
                 </a>
 
                 <button type="button" onclick="toggleMobileLandingMenu()" aria-label="Toggle Menu"
-                    class="md:hidden inline-flex items-center justify-center p-2 border border-stone-300 text-stone-800 hover:bg-stone-100 rounded-none transition">
+                    class="lg:hidden inline-flex items-center justify-center p-2 border border-stone-300 text-stone-800 hover:bg-stone-100 rounded-none transition">
                     <i data-lucide="menu" class="w-4 h-4"></i>
                 </button>
             </div>
         </nav>
 
-        <!-- Mobile Slide-Down Navigation Drawer (Landing Page) -->
-        <div id="mobileLandingMenu" class="hidden md:hidden fixed top-[65px] left-0 w-full z-30 bg-white border-b border-stone-300 shadow-lg px-5 py-5 space-y-4">
+        <!-- Mobile / Tablet Slide-Down Navigation Drawer (Landing Page) -->
+        <div id="mobileLandingMenu" class="hidden lg:hidden fixed top-[65px] sm:top-[73px] left-0 w-full z-30 bg-white border-b border-stone-300 shadow-lg px-5 sm:px-8 py-5 space-y-4">
             <div class="grid grid-cols-2 gap-3 uppercase font-mono text-[11px] font-bold tracking-[0.16em] text-stone-700">
                 <a href="#about" onclick="toggleMobileLandingMenu(false)" class="py-2 border-b border-stone-200 hover:text-black">About Us</a>
                 <a href="#services" onclick="toggleMobileLandingMenu(false)" class="py-2 border-b border-stone-200 hover:text-black">Services</a>
@@ -242,17 +242,17 @@ $currentUser = Session::user();
 
         <!-- 2. Main Hero Canvas: Cloned Multi-Layer 3D Porcelain Tooth & Mirror Composition -->
         <div
-            class="w-full flex-1 min-h-[640px] lg:min-h-0 relative flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-6 lg:py-8 overflow-hidden">
+            class="w-full flex-1 min-h-0 lg:min-h-0 relative flex flex-col justify-between px-5 sm:px-8 lg:px-14 py-6 lg:py-8 overflow-hidden">
 
             <!-- Architectural Corner Crosshairs -->
             <span
-                class="absolute top-2 left-6 sm:left-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
+                class="absolute top-2 left-5 sm:left-8 lg:left-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
             <span
-                class="absolute top-2 right-6 sm:right-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
+                class="absolute top-2 right-5 sm:right-8 lg:right-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
             <span
-                class="absolute bottom-2 left-6 sm:left-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
+                class="absolute bottom-2 left-5 sm:left-8 lg:left-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
             <span
-                class="absolute bottom-2 right-6 sm:right-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
+                class="absolute bottom-2 right-5 sm:right-8 lg:right-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
 
             <!-- Technical Leader Line connecting Tooth Target Dot to 01 / OUR APPROACH Card (Desktop) -->
             <svg class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-[12]" viewBox="0 0 1440 760" preserveAspectRatio="none">
@@ -265,17 +265,17 @@ $currentUser = Session::user();
 
             <!-- LAYER 1 (z-10): 3D Porcelain Molar Tooth Base & Glossy Studio Floor Reflection (Sits Behind SDC DENTAL CARE on Desktop) -->
             <div
-                class="relative lg:absolute lg:inset-y-0 lg:left-[46%] lg:-translate-x-1/2 z-10 flex items-end justify-center pointer-events-none select-none mt-2 mb-1 lg:my-0 h-[280px] sm:h-[380px] lg:h-full">
+                class="relative lg:absolute lg:inset-y-0 lg:left-[46%] lg:-translate-x-1/2 z-10 flex items-end justify-center pointer-events-none select-none mt-2 mb-1 lg:my-0 h-[240px] sm:h-[340px] lg:h-full">
                 <img src="<?= BASE_URL ?>/assets/images/dental_tooth_mirror_base.png"
                     alt="SDC 3D Porcelain Molar Tooth and Dental Mirror"
-                    class="h-[97%] w-auto max-w-none object-contain rounded-none">
+                    class="h-full w-auto max-w-[92vw] sm:max-w-[520px] lg:max-w-none lg:h-[97%] object-contain rounded-none">
             </div>
 
             <!-- LAYER 2 (z-20): Giant Monumental Full-Width Typography (Stacked cleanly on Mobile; Centered over Tooth on Desktop) -->
             <div
-                class="relative lg:absolute lg:inset-x-0 lg:top-1/2 lg:-translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-2 sm:px-4 my-2 lg:my-0 overflow-hidden">
+                class="relative lg:absolute lg:inset-x-0 lg:top-1/2 lg:-translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-1 sm:px-4 my-3 lg:my-0 overflow-hidden">
                 <h2
-                    class="text-[10.4vw] lg:text-[10.4vw] font-black uppercase tracking-tighter leading-none text-stone-950 whitespace-nowrap text-center">
+                    class="text-[9.6vw] sm:text-[10vw] lg:text-[10.4vw] font-black uppercase tracking-tighter leading-none text-stone-950 whitespace-nowrap text-center">
                     SDC&nbsp;DENTAL&nbsp;CARE
                 </h2>
             </div>
@@ -291,25 +291,25 @@ $currentUser = Session::user();
 
             <!-- LAYER 3A (z-30): TOP ROW (Top-Left Display Headline + Subcopy & Top-Right 01 / OUR APPROACH Card) -->
             <div
-                class="relative z-30 flex flex-col lg:flex-row items-start justify-between gap-6 sm:pl-6 lg:pl-10 xl:pl-16 pt-2 lg:pt-3">
+                class="relative z-30 flex flex-col lg:flex-row items-start justify-between gap-6 lg:pl-10 xl:pl-16 pt-2 lg:pt-3">
 
                 <!-- Top-Left: Large 3-Line Staggered Display Headline + Editorial Subcopy -->
                 <div class="bg-transparent p-0 rounded-none">
                     <h1
-                        class="text-4xl sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem] font-black tracking-tight uppercase leading-[0.92] text-black font-sans">
-                        <span class="block pl-6 sm:pl-10">CRAFTING</span>
+                        class="text-[2.25rem] sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem] font-black tracking-tight uppercase leading-[0.92] text-black font-sans">
+                        <span class="block pl-5 sm:pl-10">CRAFTING</span>
                         <span class="block">CONFIDENT</span>
-                        <span class="inline-flex items-center pl-6 sm:pl-10 gap-4">
+                        <span class="inline-flex items-center pl-5 sm:pl-10 gap-3 sm:gap-4">
                             <span>SMILES</span>
                             <span
-                                class="text-[9px] sm:text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-stone-500 leading-tight">
+                                class="text-[8px] sm:text-[10px] font-mono font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase text-stone-500 leading-tight">
                                 GENTLE CARE &amp;<br>MODERN DENTISTRY
                             </span>
                         </span>
                     </h1>
 
                     <!-- Short Divider Dash + Sub-Headline & Body Copy (Cloned from Reference) -->
-                    <div class="max-w-[270px] sm:max-w-[295px]">
+                    <div class="max-w-[295px]">
                         <div class="w-6 h-[1.5px] bg-stone-400 mt-4 mb-2.5"></div>
                         <h3 class="text-sm sm:text-[15px] font-bold text-stone-950 tracking-tight leading-snug">
                             Dentistry, designed around you.
