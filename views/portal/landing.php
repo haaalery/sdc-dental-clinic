@@ -81,17 +81,6 @@ $currentUser = Session::user();
             box-shadow: 0 35px 70px -15px rgba(28, 25, 23, 0.45);
         }
 
-        /* Attending Dentists Architectural Vertical Strip Accordion (Mirrors Signature Treatments) */
-        .doctor-strip {
-            transition: flex 0.75s cubic-bezier(0.16, 1, 0.3, 1), width 0.75s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, z-index 0.2s ease;
-            will-change: flex, width;
-        }
-
-        .doctor-strip:hover {
-            z-index: 30;
-            box-shadow: 0 35px 70px -15px rgba(28, 25, 23, 0.45);
-        }
-
         /* Smooth Infinite Editorial Marquee */
         @keyframes tickerTape {
             0% {
@@ -148,11 +137,11 @@ $currentUser = Session::user();
 <body class="bg-[#F7F6F2] text-stone-900 antialiased min-h-screen flex flex-col font-sans">
 
     <!-- Full Hero Section with Navigation Inside (Faithfully matching Image 1 Aesthetic & Image 2 Wireframe Layout, Zero Round Borders) -->
-    <section id="heroSection" class="relative w-full lg:h-screen min-h-screen bg-white border-b border-[#E5E1D8] flex flex-col justify-between overflow-hidden rounded-none select-none pt-[72px] group">
-        
-        <!-- Subtle Futuristic Blueprint & Watermark Grid (From Image 1) -->
-        <div class="absolute inset-0 opacity-[0.035] pointer-events-none" style="background-image: linear-gradient(#000 1px, transparent 1px), linear-gradient(to right, #000 1px, transparent 1px); background-size: 70px 70px;"></div>
-        <div class="absolute right-12 top-20 text-[18vw] font-black text-black/[0.015] pointer-events-none uppercase font-mono tracking-tighter z-0">
+    <section id="heroSection"
+        class="relative w-full lg:h-screen min-h-screen bg-white border-b border-[#E5E1D8] flex flex-col justify-between overflow-hidden rounded-none select-none pt-[72px] group">
+
+        <div
+            class="absolute right-12 top-20 text-[18vw] font-black text-black/[0.015] pointer-events-none uppercase font-mono tracking-tighter z-0">
             SDC
         </div>
 
@@ -160,32 +149,34 @@ $currentUser = Session::user();
         <nav id="mainHeroNav"
             class="fixed top-0 left-0 w-full z-40 bg-white border-b border-stone-200 px-6 sm:px-10 lg:px-14 py-3.5 sm:py-4 flex items-center justify-between transition-shadow duration-200 rounded-none">
             <!-- Brand with Official Logo -->
-            <a href="<?= BASE_URL ?>/index.php" id="brandLogoLink" onclick="handleBrandClick(event)"
-                class="flex items-center space-x-3 cursor-pointer select-none group" title="Return to top">
-                <div
-                    class="w-10 h-10 rounded-none bg-black flex items-center justify-center p-1.5 shadow-xs flex-shrink-0">
-                    <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care"
-                        class="w-full h-full object-contain">
-                </div>
-                <div>
-                    <h1 class="text-base font-extrabold text-black tracking-tight leading-none uppercase">SDC DENTAL
-                    </h1>
-                    <p class="text-[9px] text-stone-500 font-mono tracking-[0.2em] uppercase font-bold mt-1">Clinical
-                        Atelier</p>
-                </div>
-            </a>
+            <div class="flex items-center lg:pr-12 xl:pr-20 lg:border-r lg:border-stone-200/80">
+                <a href="<?= BASE_URL ?>/index.php" id="brandLogoLink" onclick="handleBrandClick(event)"
+                    class="flex items-center space-x-3 cursor-pointer select-none group" title="Return to top">
+                    <div
+                        class="w-10 h-10 rounded-none bg-black flex items-center justify-center p-1.5 shadow-xs flex-shrink-0">
+                        <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care"
+                            class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <h1 class="text-base font-extrabold text-black tracking-tight leading-none uppercase">SDC DENTAL
+                        </h1>
+                        <p class="text-[9px] text-stone-500 font-mono tracking-[0.2em] uppercase font-bold mt-1">Clinical
+                            Atelier</p>
+                    </div>
+                </a>
+            </div>
 
             <!-- Navigation Links (Matching Image 1 Style & Spacing) -->
             <div
                 class="hidden md:flex items-center space-x-8 uppercase font-mono text-[11px] font-bold tracking-[0.2em] text-stone-600">
+                <a href="#about" class="hover:text-black transition">About Us</a>
                 <a href="#services" class="hover:text-black transition">Services</a>
-                <a href="#standards" class="hover:text-black transition">Standards</a>
                 <a href="#dentists" class="hover:text-black transition">Doctors</a>
                 <a href="#locations" class="hover:text-black transition">Branches</a>
             </div>
 
             <!-- Right Actions (Staff Login & Appointment CTA with zero rounded borders) -->
-            <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-4 lg:pl-10 xl:pl-14 lg:border-l lg:border-stone-200/80">
                 <div class="hidden xl:flex items-center space-x-2 text-[11px] font-mono text-stone-500 mr-2">
                     <i data-lucide="phone" class="w-3.5 h-3.5 text-stone-400"></i>
                     <span>+63 917 111 2233</span>
@@ -205,7 +196,7 @@ $currentUser = Session::user();
                     </a>
                 <?php endif; ?>
 
-                <a href="#booking-form"
+                <a href="#booking-form" onclick="openBookingModal(event)"
                     class="inline-flex items-center space-x-2 px-5 py-2.5 bg-black hover:bg-stone-800 text-white text-xs font-bold uppercase tracking-wider rounded-none shadow-xs transition">
                     <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
                     <span>Book Appointment</span>
@@ -213,57 +204,136 @@ $currentUser = Session::user();
             </div>
         </nav>
 
-        <!-- 2. Main Hero Canvas: Arda Guler Inspired Multi-Layer Cutout Composition (Zero Round Borders) -->
-        <div class="w-full flex-1 min-h-[640px] lg:min-h-0 relative flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-6 lg:py-8 overflow-hidden">
+        <!-- 2. Main Hero Canvas: Cloned Multi-Layer 3D Porcelain Tooth & Mirror Composition -->
+        <div
+            class="w-full flex-1 min-h-[640px] lg:min-h-0 relative flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-6 lg:py-8 overflow-hidden">
 
             <!-- Architectural Corner Crosshairs -->
-            <span class="absolute top-2 left-6 sm:left-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
-            <span class="absolute top-2 right-6 sm:right-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
-            <span class="absolute bottom-2 left-6 sm:left-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
-            <span class="absolute bottom-2 right-6 sm:right-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
+            <span
+                class="absolute top-2 left-6 sm:left-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
+            <span
+                class="absolute top-2 right-6 sm:right-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
+            <span
+                class="absolute bottom-2 left-6 sm:left-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
+            <span
+                class="absolute bottom-2 right-6 sm:right-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
 
-            <!-- LAYER 1 (z-10): Giant Monumental Full-Width Background Typography (Sits Behind the Handpiece Cutout) -->
-            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-10 px-4 overflow-hidden">
-                <h2 class="text-[10.8vw] lg:text-[10.4vw] font-black uppercase tracking-tighter leading-none text-stone-950 whitespace-nowrap text-center">
+            <!-- Technical Leader Line connecting Tooth Target Dot to 01 / OUR APPROACH Card (Desktop) -->
+            <svg class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-[12]" viewBox="0 0 1440 760" preserveAspectRatio="none">
+                <polyline points="858,205 1122,205 1152,162 1175,162" fill="none" stroke="#DFDDD8" stroke-width="1.2" />
+            </svg>
+            <!-- Target Node Dot on Right Crown of Molar Tooth -->
+            <div class="hidden lg:flex absolute left-[59.6%] top-[27%] -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white border border-stone-300 shadow-xs items-center justify-center pointer-events-none z-[15]">
+                <span class="w-1.5 h-1.5 rounded-full bg-stone-800"></span>
+            </div>
+
+            <!-- LAYER 1 (z-10): 3D Porcelain Molar Tooth Base & Glossy Studio Floor Reflection (Sits Behind SDC DENTAL CARE) -->
+            <div
+                class="relative lg:absolute lg:inset-y-0 lg:left-[46%] lg:-translate-x-1/2 z-10 flex items-end justify-center pointer-events-none select-none my-4 lg:my-0 h-[380px] sm:h-[460px] lg:h-full">
+                <img src="<?= BASE_URL ?>/assets/images/dental_tooth_mirror_base.png"
+                    alt="SDC 3D Porcelain Molar Tooth and Dental Mirror"
+                    class="h-[97%] w-auto max-w-none object-contain rounded-none">
+            </div>
+
+            <!-- LAYER 2 (z-20): Giant Monumental Full-Width Typography (In Front of White Tooth, Behind Chrome Mirror Stem) -->
+            <div
+                class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-4 overflow-hidden">
+                <h2
+                    class="text-[10.8vw] lg:text-[10.4vw] font-black uppercase tracking-tighter leading-none text-stone-950 whitespace-nowrap text-center">
                     SDC&nbsp;DENTAL&nbsp;CARE
                 </h2>
             </div>
 
-            <!-- LAYER 2 (z-20): Full-Height Foreground Cutout Image (Dental Handpiece & Ultrasonic Scaler overlapping Giant Text) -->
-            <div class="relative lg:absolute lg:inset-y-0 lg:left-1/2 lg:-translate-x-1/2 z-20 flex items-center justify-center pointer-events-none select-none my-4 lg:my-0 h-[360px] sm:h-[440px] lg:h-full">
-                <img src="<?= BASE_URL ?>/assets/images/dental_handpiece_scaler_cutout.png"
-                     alt="SDC Precision Dental Handpiece and Ultrasonic Scaler"
-                     class="h-full w-auto max-w-none object-contain filter drop-shadow-[0_28px_36px_rgba(0,0,0,0.22)] rounded-none">
+            <!-- LAYER 3 (z-[25]): Foreground Chrome Dental Mirror Stem & Head (Slices Diagonally In Front of N and T) -->
+            <div
+                class="hidden lg:flex lg:absolute lg:inset-y-0 lg:left-[46%] lg:-translate-x-1/2 z-[25] items-end justify-center pointer-events-none select-none lg:h-full">
+                <img src="<?= BASE_URL ?>/assets/images/dental_mirror_foreground.png"
+                    alt=""
+                    aria-hidden="true"
+                    class="h-[97%] w-auto max-w-none object-contain filter drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] rounded-none">
             </div>
 
-            <!-- LAYER 3A (z-30): TOP ROW (Top-Left Large Display Headline matching Reference Image) -->
-            <div class="relative z-30 flex flex-col lg:flex-row items-start justify-between gap-6 sm:pl-8 lg:pl-16 xl:pl-24 lg:pt-6">
-                
-                <!-- Top-Left: Large 3-Line Staggered Display Headline (Above Giant Text) -->
+            <!-- LAYER 3A (z-30): TOP ROW (Top-Left Display Headline + Subcopy & Top-Right 01 / OUR APPROACH Card) -->
+            <div
+                class="relative z-30 flex flex-col lg:flex-row items-start justify-between gap-6 sm:pl-6 lg:pl-10 xl:pl-16 lg:pt-3">
+
+                <!-- Top-Left: Large 3-Line Staggered Display Headline + Editorial Subcopy -->
                 <div class="bg-white/95 lg:bg-transparent p-2 lg:p-0 rounded-none">
-                    <h1 class="text-4xl sm:text-5xl lg:text-[3.4rem] xl:text-[4rem] font-black tracking-tight uppercase leading-[0.92] text-black font-sans">
+                    <h1
+                        class="text-4xl sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem] font-black tracking-tight uppercase leading-[0.92] text-black font-sans">
                         <span class="block pl-6 sm:pl-10">CRAFTING</span>
                         <span class="block">CONFIDENT</span>
                         <span class="inline-flex items-center pl-6 sm:pl-10 gap-4">
                             <span>SMILES</span>
-                            <span class="text-[9px] sm:text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-stone-500 leading-tight">
+                            <span
+                                class="text-[9px] sm:text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-stone-500 leading-tight">
                                 GENTLE CARE &amp;<br>MODERN DENTISTRY
                             </span>
                         </span>
                     </h1>
+
+                    <!-- Short Divider Dash + Sub-Headline & Body Copy (Cloned from Reference) -->
+                    <div class="max-w-[270px] sm:max-w-[295px]">
+                        <div class="w-6 h-[1.5px] bg-stone-400 mt-4 mb-2.5"></div>
+                        <h3 class="text-sm sm:text-[15px] font-bold text-stone-950 tracking-tight leading-snug">
+                            Dentistry, designed around you.
+                        </h3>
+                        <p class="text-xs sm:text-[12.5px] text-stone-500 leading-relaxed mt-1 font-normal">
+                            Gentle care, modern techniques, and<br>personalized treatment for every smile.
+                        </p>
+                    </div>
                 </div>
+
+                <!-- Top-Right: 01 / OUR APPROACH Floating Callout Card (Cloned from Reference) -->
+                <a href="#about"
+                    class="hidden lg:block w-[235px] xl:w-[248px] bg-white border border-stone-200/80 shadow-[0_18px_40px_rgba(0,0,0,0.06)] p-5 lg:mr-2 xl:mr-6 lg:mt-3 hover:border-stone-400 transition group/approach">
+                    <div class="flex items-center justify-between text-[9px] font-mono tracking-[0.2em] uppercase text-stone-500 font-semibold">
+                        <span>01 / OUR APPROACH</span>
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-700 transition-transform group-hover/approach:translate-x-0.5 group-hover/approach:-translate-y-0.5"></i>
+                    </div>
+                    <h4 class="text-base xl:text-[17px] font-bold text-stone-950 leading-[1.2] tracking-tight mt-2.5">
+                        Precision meets<br>comfort.
+                    </h4>
+                    <p class="text-[11px] text-stone-400 leading-relaxed mt-2 font-normal">
+                        Thoughtful dentistry.<br>Exceptional attention to detail.
+                    </p>
+                </a>
 
             </div>
 
-            <!-- LAYER 3B (z-30): BOTTOM ROW (Bottom-Right High-Contrast Black Booking Card) -->
-            <div class="relative z-30 flex flex-col lg:flex-row items-stretch lg:items-end justify-end gap-6 mt-6 lg:mt-0">
+            <!-- LAYER 3B (z-30): BOTTOM ROW (Bottom-Left SCROLL TO EXPLORE & Bottom-Right High-Contrast Black Booking Card) -->
+            <div
+                class="relative z-30 flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-6 mt-6 lg:mt-0">
+
+                <!-- Bottom-Left: SCROLL TO EXPLORE Mouse Indicator & Stepped Arrow Line (Cloned from Reference) -->
+                <a href="#services" class="hidden lg:inline-flex flex-col items-start group/scroll select-none mb-1">
+                    <div class="flex items-center space-x-3">
+                        <!-- Minimalist Mouse Icon -->
+                        <div class="w-[18px] h-[28px] rounded-full border border-stone-400 flex justify-center pt-1.5 group-hover/scroll:border-black transition">
+                            <span class="w-[1.5px] h-2 bg-stone-500 group-hover/scroll:bg-black"></span>
+                        </div>
+                        <span class="text-[9px] font-sans font-bold tracking-[0.18em] uppercase text-stone-700 group-hover/scroll:text-black transition">
+                            SCROLL TO EXPLORE
+                        </span>
+                    </div>
+                    <!-- Horizontal Line bending down to Arrow -->
+                    <div class="flex items-start mt-2.5 pl-0.5">
+                        <div class="w-28 h-px bg-stone-300"></div>
+                        <div class="flex flex-col items-center -ml-px">
+                            <div class="w-px h-2 bg-stone-300"></div>
+                            <span class="text-[9px] leading-none text-stone-400 -mt-0.5">&darr;</span>
+                        </div>
+                    </div>
+                </a>
 
                 <!-- Bottom-Right: Sleek Solid Black Status & Booking Card (Inspo: Bottom-Right Dark Match Card, Zero Round Borders) -->
-                <div class="w-full sm:w-[340px] bg-stone-950 text-white border border-black p-5 shadow-xl rounded-none flex flex-col justify-between space-y-4">
-                    
+                <div
+                    class="w-full sm:w-[340px] bg-stone-950 text-white border border-black p-5 shadow-xl rounded-none flex flex-col justify-between space-y-4">
+
                     <!-- Card Top Row: Badge + Clinic Hours -->
                     <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-1 bg-white text-black font-mono text-[9px] font-black uppercase tracking-widest rounded-none">
+                        <span
+                            class="px-2.5 py-1 bg-white text-black font-mono text-[9px] font-black uppercase tracking-widest rounded-none">
                             DIRECT BOOKING
                         </span>
                         <span class="text-[10px] font-mono text-stone-400 uppercase tracking-wider">
@@ -274,18 +344,21 @@ $currentUser = Session::user();
                     <!-- Card Middle Row: Branches / Chief Clinician Matchup -->
                     <div class="flex items-center justify-between py-2 border-y border-stone-800">
                         <div class="flex items-center space-x-2.5">
-                            <div class="w-8 h-8 bg-stone-800 border border-stone-700 overflow-hidden flex-shrink-0 rounded-none">
-                                <img src="https://images.unsplash.com/photo-1594824813637-e54e4df5e206?auto=format&fit=crop&w=200&q=80"
-                                     alt="Dr. Eleanor Vance"
-                                     class="w-full h-full object-cover filter grayscale contrast-125 rounded-none">
+                            <div
+                                class="w-8 h-8 bg-stone-800 border border-stone-700 overflow-hidden flex-shrink-0 rounded-none">
+                                <img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=200&q=80"
+                                    alt="Dr. Eleanor Vance"
+                                    class="w-full h-full object-cover filter grayscale contrast-125 rounded-none">
                             </div>
                             <div>
-                                <div class="text-xs font-extrabold uppercase tracking-tight text-white">Makati Suite</div>
+                                <div class="text-xs font-extrabold uppercase tracking-tight text-white">Makati Suite
+                                </div>
                                 <div class="text-[9px] font-mono text-stone-400 uppercase">Dr. E. Vance, DMD</div>
                             </div>
                         </div>
 
-                        <div class="px-2 py-1 border border-stone-700 text-[9px] font-mono font-bold text-stone-400 uppercase rounded-none">
+                        <div
+                            class="px-2 py-1 border border-stone-700 text-[9px] font-mono font-bold text-stone-400 uppercase rounded-none">
                             &amp;
                         </div>
 
@@ -300,10 +373,11 @@ $currentUser = Session::user();
                         <span class="text-[10px] font-mono text-stone-400 uppercase tracking-wider">
                             Class-B Sterile Suites
                         </span>
-                        <a href="#booking-form"
-                           class="inline-flex items-center space-x-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-white hover:text-emerald-400 transition group/cta rounded-none">
+                        <a href="#booking-form" onclick="openBookingModal(event)"
+                            class="inline-flex items-center space-x-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-white hover:text-emerald-400 transition group/cta rounded-none">
                             <span>Book Now</span>
-                            <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover/cta:translate-x-1"></i>
+                            <i data-lucide="arrow-right"
+                                class="w-3.5 h-3.5 transition-transform group-hover/cta:translate-x-1"></i>
                         </a>
                     </div>
 
@@ -327,6 +401,101 @@ $currentUser = Session::user();
             </div>
         </div>
 
+    </section>
+
+    <!-- About Us Section (Open Editorial Spread — Zero Cards, Pure Unboxed Photography & Canvas Typography) -->
+    <section id="about" class="relative py-28 bg-[#FAF9F5] border-b border-[#E5E1D8] overflow-hidden select-none">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+
+            <!-- 1. Top Open Manifesto Row (Directly on Canvas, Zero Cards) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+                <div class="lg:col-span-3 pt-1">
+                    <span class="text-[11px] font-mono uppercase tracking-[0.25em] font-semibold text-stone-500 block">
+                        01 / About Us
+                    </span>
+                    <div class="w-6 h-[1.5px] bg-stone-400 mt-3.5"></div>
+                </div>
+
+                <div class="lg:col-span-9">
+                    <h3 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-stone-950 tracking-tight leading-[1.08]">
+                        We believe visiting the dentist should feel calm, unhurried, and reassuring—where gentle care meets modern dentistry<span class="font-serif italic font-normal text-stone-500">.</span>
+                    </h3>
+                </div>
+            </div>
+
+            <!-- 2. Middle Open Editorial Split (Single Hairline Rule, Pure Unboxed Picture + Open Canvas Copy) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start pt-14 mt-14 border-t border-[#DCD7CC]">
+
+                <!-- Left: Pure Unboxed Vertical Photograph (Zero Card, Zero Text, Zero Overlays) -->
+                <div class="lg:col-span-5">
+                    <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1000&q=85"
+                         alt="SDC Dental Care Patient Experience"
+                         class="w-full aspect-[4/5] object-cover filter grayscale contrast-110 hover:grayscale-0 transition-all duration-700 rounded-none">
+                </div>
+
+                <!-- Right: Open Editorial Narrative & Hairline Ledger (Directly on Canvas, Zero Cards) -->
+                <div class="lg:col-span-7 flex flex-col justify-between space-y-12">
+
+                    <!-- Narrative Text Directly on Canvas -->
+                    <div class="space-y-5 max-w-2xl">
+                        <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-stone-500 font-bold block">
+                            SDC DENTAL CARE · ZAMBOANGA CITY
+                        </span>
+                        <h4 class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight uppercase leading-tight">
+                            Dentistry designed around your comfort, clarity, and lasting oral health.
+                        </h4>
+                        <p class="text-sm sm:text-base text-stone-700 leading-relaxed font-normal">
+                            Serving individuals and families across Zamboanga City from our Downtown and Tugbungan branches, SDC Dental Care was built to replace dental anxiety with genuine warmth. Every visit begins with listening—walking you through clear findings and conservative options that put your natural teeth first.
+                        </p>
+                        <p class="text-xs sm:text-sm text-stone-500 leading-relaxed font-normal">
+                            From routine preventive cleanings and tooth-colored restorations to orthodontic braces and oral surgery, our attending dentists combine modern clinical techniques with an attentive, unhurried chairside approach.
+                        </p>
+                    </div>
+
+                    <!-- Open Hairline Principles List (Divided Only by Thin Lines, No Cards) -->
+                    <div class="border-t border-[#DCD7CC] divide-y divide-[#DCD7CC]">
+                        <div class="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-baseline">
+                            <span class="sm:col-span-2 text-xs font-mono font-bold text-stone-400 tracking-widest">
+                                01
+                            </span>
+                            <h5 class="sm:col-span-4 text-sm font-black text-stone-950 uppercase tracking-tight">
+                                Gentle Chairside Care
+                            </h5>
+                            <p class="sm:col-span-6 text-xs text-stone-600 leading-relaxed">
+                                Calm, unhurried appointments tailored to your comfort and pace.
+                            </p>
+                        </div>
+
+                        <div class="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-baseline">
+                            <span class="sm:col-span-2 text-xs font-mono font-bold text-stone-400 tracking-widest">
+                                02
+                            </span>
+                            <h5 class="sm:col-span-4 text-sm font-black text-stone-950 uppercase tracking-tight">
+                                Tooth Preservation
+                            </h5>
+                            <p class="sm:col-span-6 text-xs text-stone-600 leading-relaxed">
+                                Conservative diagnostics and honest treatment plans focused on lasting oral health.
+                            </p>
+                        </div>
+
+                        <div class="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-baseline">
+                            <span class="sm:col-span-2 text-xs font-mono font-bold text-stone-400 tracking-widest">
+                                03
+                            </span>
+                            <h5 class="sm:col-span-4 text-sm font-black text-stone-950 uppercase tracking-tight">
+                                Two Zamboanga Clinics
+                            </h5>
+                            <p class="sm:col-span-6 text-xs text-stone-600 leading-relaxed">
+                                Conveniently accessible operatories in Downtown (Centro Capital Bldg.) and Tugbungan.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
     </section>
 
     <!-- Services & Treatments Section (Awwwards Contiguous Diagonal Slices) -->
@@ -416,217 +585,25 @@ $currentUser = Session::user();
         ],
     ];
 
-
-    $trtClinicalDetails = [
-        'TRT-001' => [
-            'overview' => 'A comprehensive visual, tactile, and radiographic assessment of your entire oral cavity to detect early decay, periodontal status, and bite alignment before discomfort occurs.',
-            'steps' => [
-                'Digital radiographic imaging (bitewing and periapical X-rays)',
-                'Intraoral soft tissue, palate, and tongue oral cancer screening',
-                'Periodontal probing to evaluate gum health and pocket depth',
-                'One-on-one consultation with your attending dentist to review diagnostic findings'
-            ],
-            'indications' => 'Essential for all new patients, annual routine checkups, or patients experiencing oral discomfort.',
-            'care_tips' => 'Schedule preventive oral examinations every 6 months to maintain peak oral health.'
-        ],
-        'TRT-002' => [
-            'overview' => 'Professional preventive dental cleaning to remove hardened supragingival tartar, bacterial plaque, and surface food stains that standard brushing and flossing cannot reach.',
-            'steps' => [
-                'Gentle ultrasonic scaling to break down hardened calculus deposits',
-                'Manual fine curette instrumentation around contact points',
-                'Polishing with fine prophy paste for a smooth, high-gloss enamel surface',
-                'Protective fluoride therapy application to strengthen tooth enamel'
-            ],
-            'indications' => 'Recommended every 6 months for individuals with healthy or mildly inflamed gums.',
-            'care_tips' => 'Avoid dark staining beverages (coffee, tea, soda) for 2 hours following fluoride application.'
-        ],
-        'TRT-003' => [
-            'overview' => 'A therapeutic periodontal treatment designed to clean deeply beneath the gumline, eradicating pathogenic bacteria and deep tartar from tooth root surfaces to stop bone loss.',
-            'steps' => [
-                'Gentle local anesthesia to ensure complete comfort throughout',
-                'Ultrasonic and specialized Gracey curette subgingival debridement',
-                'Root planing to smooth rough root areas and encourage gum reattachment',
-                'Antiseptic pocket irrigation to reduce localized inflammation'
-            ],
-            'indications' => 'Recommended for patients with persistent gum bleeding, swollen gums, deep periodontal pockets, or periodontitis.',
-            'care_tips' => 'Rinse with warm saltwater for 48 hours and use an ultra-soft toothbrush while gums recover.'
-        ],
-        'TRT-004' => [
-            'overview' => 'Direct tooth restoration using biomimetic composite resin that matches the natural shade, translucency, and anatomical contours of your natural tooth.',
-            'steps' => [
-                'Conservative removal of decayed and undermined enamel/dentin',
-                'Application of phosphoric acid etchant and high-strength bonding adhesive',
-                'Layer-by-layer anatomical sculpting of tooth-colored composite resin',
-                'Blue LED light polymerisation and high-precision occlusion polishing'
-            ],
-            'indications' => 'Used for restoring active dental cavities, replacing old dark amalgam fillings, or repairing chipped enamel.',
-            'care_tips' => 'You may eat immediately after light-curing, but avoid chewing extremely hard items on newly restored surfaces.'
-        ],
-        'TRT-005' => [
-            'overview' => 'A gentle, atraumatic procedure to safely remove an erupted tooth that cannot be saved due to severe decay, non-restorable fracture, or advanced periodontal looseness.',
-            'steps' => [
-                'Profound local anesthesia ensuring total numbness around the treatment site',
-                'Careful luxation of the tooth within its socket using precision elevators',
-                'Atraumatic delivery with surgical forceps preserving surrounding jawbone',
-                'Placement of sterile gauze pressure packs and post-op care instruction'
-            ],
-            'indications' => 'Necessary for non-restorable teeth, severe root fractures, or to relieve localized chronic infection.',
-            'care_tips' => 'Bite firmly on gauze for 45 minutes. Do not rinse vigorously, drink through a straw, or smoke for 24 hours.'
-        ],
-        'TRT-006' => [
-            'overview' => 'Specialized oral surgery to remove an impacted or partially erupted third molar (wisdom tooth) embedded within jawbone or soft tissue.',
-            'steps' => [
-                'Comprehensive panoramic/CBCT review to locate adjacent nerve structures',
-                'Profound local anesthesia for a painless surgical experience',
-                'Small conservative flap incision and precise tooth sectioning',
-                'Gentle removal in controlled fragments followed by sterile suturing'
-            ],
-            'indications' => 'Recommended for painful, swollen, crowded, or mesioangular impacted wisdom teeth that cause pericoronitis.',
-            'care_tips' => 'Apply cold compress for 15-minute intervals during the first 24 hours. Eat soft, cool foods and rest.'
-        ],
-        'TRT-007' => [
-            'overview' => 'A tooth-saving endodontic treatment that eliminates deep infection from the inner pulp chamber and seals the root canal space against reinfection.',
-            'steps' => [
-                'Complete isolation under sterile rubber dam to maintain a dry field',
-                'Access cavity preparation and removal of inflamed/necrotic pulpal tissue',
-                'Biomechanical shaping of canal with rotary files and antibacterial irrigation',
-                'Hermetic 3D obturation using biocompatible gutta-percha and dental sealer'
-            ],
-            'indications' => 'For teeth with irreversible pulpitis, severe lingering hot/cold pain, trauma, or apical abscesses.',
-            'care_tips' => 'Avoid biting hard items on the treated tooth until the final permanent restorative crown is placed.'
-        ],
-        'TRT-008' => [
-            'overview' => 'Fixed orthodontic appliance using precision medical-grade stainless steel brackets and smart memory archwires to gradually align crooked teeth and correct your bite.',
-            'steps' => [
-                'Full cephalometric X-ray analysis, facial photography, and study models',
-                'Precision direct bonding of upper and lower bracket appliances',
-                'Placement of initial super-elastic Nickel-Titanium alignment archwires',
-                'Monthly wire adjustments, ligature color changes, and vector elastics'
-            ],
-            'indications' => 'For crowded teeth, gaps/spacing, overbites, underbites, crossbites, and aesthetic smile enhancement.',
-            'care_tips' => 'Brush after every meal using orthodontic toothbrushes and interdental brushes. Avoid sticky and hard foods.'
-        ],
-        'TRT-009' => [
-            'overview' => 'Advanced in-office cosmetic laser bleaching that lifts deep enamel stains and brightens your smile by multiple shades in a single clinical visit.',
-            'steps' => [
-                'Shade guide measurement to document starting tooth baseline',
-                'Protective light-cured gingival barrier placement over gum margins',
-                'Application of professional-strength hydrogen peroxide whitening gel',
-                'Three 15-minute photo-activation cycles under specialized laser light'
-            ],
-            'indications' => 'For extrinsic and intrinsic enamel discoloration caused by aging, coffee, tea, red wine, or tobacco.',
-            'care_tips' => 'Follow a "white diet" (no dark liquids, sauces, or smoking) for 48 hours while enamel pores re-mineralize.'
-        ],
-    ];
-
     $treatmentsData = [];
     foreach ($treatments as $idx => $t) {
-        $code = $t['treatment_code'] ?? '';
+        $code = $t['treatment_code'];
         $gallery = $trtGalleries[$code] ?? [$trtPhotos[$code] ?? 'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85'];
-        $clinical = $trtClinicalDetails[$code] ?? [];
         $treatmentsData[] = [
-            'id' => $t['id'] ?? $idx + 1,
+            'id' => $t['id'],
             'index' => str_pad($idx + 1, 2, '0', STR_PAD_LEFT),
             'code' => $code,
             'name' => $t['treatment_name'],
             'category' => $t['category'],
-            'description' => $clinical['overview'] ?? ($t['description'] ?: 'Comprehensive procedure conducted by certified attending dental clinicians.'),
+            'price' => APP_CURRENCY . number_format($t['standard_price'], 2),
+            'description' => $t['description'] ?: 'Comprehensive procedure conducted by certified attending dental clinicians.',
             'image' => $gallery[0],
             'gallery' => $gallery,
             'duration' => $trtDetails[$code]['duration'] ?? '45 mins',
             'comfort' => $trtDetails[$code]['comfort'] ?? 'Clinical Grade',
-            'inclusions' => $trtDetails[$code]['inclusions'] ?? 'Consultation Included',
-            'steps' => $clinical['steps'] ?? [
-                'Initial oral evaluation and localized clinical diagnosis',
-                'Procedure conducted under hospital-grade infection control standards',
-                'Attending clinician guidance and post-treatment recommendations'
-            ],
-            'indications' => $clinical['indications'] ?? 'Recommended according to personalized dentist clinical evaluation.',
-            'care_tips' => $clinical['care_tips'] ?? 'Maintain daily brushing, flossing, and follow clinician home care recommendations.'
+            'inclusions' => $trtDetails[$code]['inclusions'] ?? 'Consultation Included'
         ];
     }
-    
-    // Curated Attending Dentists Showcase (Limited to 2-3 specialists, with temporary high-res placeholder photography)
-$dentistProfilesMap = [
-    [
-        'id' => 1,
-        'dentist_id' => 1,
-        'index' => '01',
-        'name' => 'Dr. Maria Santos, DMD',
-        'title' => 'Chief Orthodontist & Aesthetic Specialist',
-        'department' => 'Orthodontics & Aesthetics',
-        'license' => 'PRC-0089211',
-        'education' => 'UP College of Dentistry · Fellow, World Federation of Orthodontists',
-        'experience' => '12+ Years Clinical Practice',
-        'schedule' => 'Makati Suite: Mon / Wed / Fri (09:00 - 18:00)',
-        'photo' => 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&q=85',
-        'gallery' => [
-            'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85'
-        ],
-        'bio' => 'Dr. Maria Santos leads our orthodontic and aesthetic smile architecture practice. Trained at the UP College of Dentistry with advanced orthodontic fellowships, she specializes in custom metal and ceramic bracket systems, clear aligners, and harmonic facial smile makeovers.',
-        'specialties' => [
-            'Fixed Orthodontic Braces (Metal & Ceramic Systems)',
-            'Digital Clear Aligner Treatment Planning',
-            'Biomimetic Direct Composite Veneers',
-            'Pediatric & Adult Interceptive Orthodontics'
-        ],
-        'branches' => 'Makati Executive Suite · Pasig Dental Atelier'
-    ],
-    [
-        'id' => 2,
-        'dentist_id' => 2,
-        'index' => '02',
-        'name' => 'Dr. James Cruz, DMD, MSD',
-        'title' => 'Oral & Maxillofacial Surgeon / Endodontist',
-        'department' => 'Oral Surgery & Endodontics',
-        'license' => 'PRC-0091442',
-        'education' => 'UST Faculty of Medicine & Surgery · Master of Science in Dentistry',
-        'experience' => '10+ Years Surgical Practice',
-        'schedule' => 'Pasig Atelier: Tue / Thu / Sat (09:00 - 18:00)',
-        'photo' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=1200&q=85',
-        'gallery' => [
-            'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85'
-        ],
-        'bio' => 'Dr. James Cruz is our surgical and endodontic director. With a Master of Science in Dentistry, he specializes in painless micro-endodontic root canal therapy, complex odontectomies for impacted third molars, and bone-preserving atraumatic surgical extractions under profound local comfort.',
-        'specialties' => [
-            'Surgical Extraction / Odontectomy (Impacted Molars)',
-            'Rotary Root Canal Therapy & Retreatment',
-            'Atraumatic Surgical Extractions & Bone Grafts',
-            'Profound Anesthesia & Gentle Pain Management'
-        ],
-        'branches' => 'Pasig City Dental Atelier · Makati Suite'
-    ],
-    [
-        'id' => 3,
-        'dentist_id' => 1,
-        'index' => '03',
-        'name' => 'Dr. Eleanor Vance, DMD',
-        'title' => 'Periodontics & Conservative Restorative Director',
-        'department' => 'Periodontics & Restorative',
-        'license' => 'PRC-0094833',
-        'education' => 'CEU School of Dentistry · Fellow, International College of Dentists',
-        'experience' => '9+ Years Clinical Practice',
-        'schedule' => 'Makati Suite: Mon / Thu · Pasig: Wed / Sat',
-        'photo' => 'https://images.unsplash.com/photo-1594824813637-e54e4df5e206?auto=format&fit=crop&w=1200&q=85',
-        'gallery' => [
-            'https://images.unsplash.com/photo-1594824813637-e54e4df5e206?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85'
-        ],
-        'bio' => 'Dr. Eleanor Vance champions a tooth-preservation philosophy, leading our periodontal health and comprehensive diagnosis services. She specializes in deep ultrasonic scaling, root planing, and aesthetic biomimetic tooth restorations that seamlessly match natural enamel contours.',
-        'specialties' => [
-            'Therapeutic Deep Scaling & Periodontal Root Planing',
-            'Aesthetic Composite Resin Tooth Restorations',
-            'Comprehensive Oral Diagnostic Roadmaps',
-            'Long-Term Preventive Enamel & Gingival Care'
-        ],
-        'branches' => 'Makati Executive Suite · Pasig Atelier'
-    ]
-];
     ?>
     <section id="services" class="py-24 bg-[#EFECE6] text-stone-900 overflow-hidden border-b border-[#E5E1D8] relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
@@ -741,22 +718,25 @@ $dentistProfilesMap = [
                             </h3>
                         </div>
 
-                        <!-- Certified Clinical Badge (No Prices Displayed) -->
-                        <div class="inline-flex items-center space-x-2 my-3 py-1.5 px-3 bg-stone-200/80 text-stone-800 text-[11px] font-mono font-bold uppercase tracking-wider rounded-md">
-                            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-stone-700"></i>
-                            <span>Hospital-Grade Sterilization · Certified Materials</span>
+                        <!-- Upfront Fee -->
+                        <div class="flex items-baseline space-x-3 my-4">
+                            <span id="modalPrice"
+                                class="text-3xl sm:text-4xl font-mono font-bold text-stone-950 tracking-tight">
+                                ₱6,500.00
+                            </span>
+                            <span class="text-xs font-mono text-stone-500">standard clinical rate</span>
                         </div>
 
                         <!-- Clinical Overview Description -->
                         <p id="modalDescription"
-                            class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-xl font-light mb-4">
+                            class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-xl font-light mb-6">
                             Professional in-clinic clinical bleaching engineered to gently lift deep enamel
                             discoloration by up to 6–8 shades in a single sitting.
                         </p>
 
                         <!-- Editorial Specifications Bar -->
                         <div
-                            class="grid grid-cols-3 gap-3 border-t border-b border-stone-300/80 py-3 mb-4 text-xs max-w-xl">
+                            class="grid grid-cols-3 gap-3 border-t border-b border-stone-300/80 py-4 mb-2 text-xs max-w-xl">
                             <div>
                                 <span
                                     class="block text-[9px] uppercase tracking-widest text-stone-400 mb-0.5">Session</span>
@@ -773,39 +753,6 @@ $dentistProfilesMap = [
                                 <span id="modalInclusions" class="font-bold text-stone-900 text-sm truncate block">Blue
                                     LED Laser</span>
                             </div>
-                        </div>
-
-                        <!-- Step-by-Step Procedure Guide -->
-                        <div class="p-4 bg-white/75 rounded-2xl border border-stone-300/80 max-w-xl mb-3">
-                            <h4 class="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-2 flex items-center space-x-1.5">
-                                <i data-lucide="stethoscope" class="w-3.5 h-3.5 text-stone-700"></i>
-                                <span>What to Expect During Your Visit</span>
-                            </h4>
-                            <ul id="modalStepsList" class="space-y-1.5 text-xs text-stone-700">
-                                <!-- Populated dynamically via JavaScript -->
-                            </ul>
-                        </div>
-
-                        <!-- Clinical Indications & Post-Care Guidance -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl text-xs mb-4">
-                            <div class="p-3 bg-white/60 rounded-xl border border-stone-200">
-                                <span class="text-[9px] font-mono font-bold text-stone-400 uppercase tracking-widest block mb-1">Recommended For</span>
-                                <p id="modalIndications" class="text-stone-700 leading-relaxed"></p>
-                            </div>
-                            <div class="p-3 bg-white/60 rounded-xl border border-stone-200">
-                                <span class="text-[9px] font-mono font-bold text-stone-400 uppercase tracking-widest block mb-1">Post-Care Guidance</span>
-                                <p id="modalCareTips" class="text-stone-700 leading-relaxed"></p>
-                            </div>
-                        </div>
-
-                        <!-- Direct CTA Row -->
-                        <div class="pt-3 border-t border-stone-300/80 max-w-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                            <span class="text-xs text-stone-500 font-mono">Book consultation with our dentists:</span>
-                            <button type="button" onclick="bookCurrentTreatment()"
-                                class="px-5 py-2.5 bg-stone-950 hover:bg-black text-white text-xs font-bold uppercase tracking-wider rounded-none shadow-sm transition inline-flex items-center space-x-2 cursor-pointer">
-                                <span>Book This Treatment</span>
-                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -846,6 +793,7 @@ $dentistProfilesMap = [
             const title = document.getElementById('modalTitle');
             const category = document.getElementById('modalCategory');
             const topCode = document.getElementById('modalTopCode');
+            const price = document.getElementById('modalPrice');
             const desc = document.getElementById('modalDescription');
             const duration = document.getElementById('modalDuration');
             const comfort = document.getElementById('modalComfort');
@@ -854,30 +802,11 @@ $dentistProfilesMap = [
             if (title) title.innerText = t.name;
             if (category) category.innerText = `${t.index} / ${t.category.toUpperCase()}`;
             if (topCode) topCode.innerText = `${t.code} // ${t.category.toUpperCase()}`;
+            if (price) price.innerText = t.price;
             if (desc) desc.innerText = t.description;
             if (duration) duration.innerText = t.duration;
             if (comfort) comfort.innerText = t.comfort;
             if (inclusions) inclusions.innerText = t.inclusions;
-
-            // Populate procedural steps
-            const stepsList = document.getElementById('modalStepsList');
-            if (stepsList) {
-                stepsList.innerHTML = '';
-                if (t.steps && t.steps.length) {
-                    t.steps.forEach(function(step) {
-                        const li = document.createElement('li');
-                        li.className = 'flex items-start space-x-2';
-                        li.innerHTML = '<span class="text-stone-900 font-bold text-[10px] mt-0.5">✦</span><span>' + step + '</span>';
-                        stepsList.appendChild(li);
-                    });
-                }
-            }
-
-            // Populate indications and care tips
-            const ind = document.getElementById('modalIndications');
-            const care = document.getElementById('modalCareTips');
-            if (ind) ind.innerText = t.indications || 'Recommended according to personalized dentist clinical evaluation.';
-            if (care) care.innerText = t.care_tips || 'Maintain daily brushing, flossing, and follow clinician home care recommendations.';
 
             // Set the big image to the first photo of this procedure
             setBigImage(t.gallery[0], 0, t.gallery.length);
@@ -951,18 +880,6 @@ $dentistProfilesMap = [
             });
         }
 
-        // Book currently active modal treatment
-        function bookCurrentTreatment() {
-            if (!currentTreatment) return;
-            const name = currentTreatment.name;
-            closeProcedureModal();
-            prefillConcern(name);
-            const target = document.getElementById('booking-form');
-            if (target) {
-                target.scrollIntoView({ behavior: 'smooth' });
-            }
-        }
-
         // Close Modal
         function closeProcedureModal() {
             const modal = document.getElementById('procedureModal');
@@ -980,196 +897,7 @@ $dentistProfilesMap = [
 
         // Close on ESC key or clicking outside container
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeProcedureModal();
-                closeDoctorModal();
-            }
-        });
-
-        // ==========================================
-        // Attending Clinicians Exhibition Modal & Slider
-        // ==========================================
-        const allDoctors = <?= json_encode($dentistProfilesMap) ?>;
-        let currentDoctor = null;
-
-        function openDoctorModal(index) {
-            const doc = allDoctors[index];
-            if (!doc) return;
-            currentDoctor = doc;
-
-            const title = document.getElementById('docModalTitle');
-            const category = document.getElementById('docModalCategory');
-            const topCode = document.getElementById('docModalTopCode');
-            const license = document.getElementById('docModalLicense');
-            const bio = document.getElementById('docModalBio');
-            const exp = document.getElementById('docModalExperience');
-            const branch = document.getElementById('docModalBranch');
-            const edu = document.getElementById('docModalEducation');
-            const sched = document.getElementById('docModalSchedule');
-
-            if (title) title.innerText = doc.name;
-            if (category) category.innerText = `${doc.index} / ${doc.department.toUpperCase()}`;
-            if (topCode) topCode.innerText = `CLINICIAN // ${doc.index}`;
-            if (license) license.innerText = `${doc.license} · ${doc.education.split('·')[0].trim()}`;
-            if (bio) bio.innerText = doc.bio;
-            if (exp) exp.innerText = doc.experience;
-            if (branch) branch.innerText = doc.branches.split('·')[0].trim();
-            if (edu) edu.innerText = doc.education;
-            if (sched) sched.innerText = doc.schedule;
-
-            // Specialties list
-            const list = document.getElementById('docModalSpecialtiesList');
-            if (list) {
-                list.innerHTML = '';
-                if (doc.specialties && doc.specialties.length) {
-                    doc.specialties.forEach(function(item) {
-                        const li = document.createElement('li');
-                        li.className = 'flex items-start space-x-2';
-                        li.innerHTML = '<span class="text-stone-900 font-bold text-[10px] mt-0.5">✦</span><span>' + item + '</span>';
-                        list.appendChild(li);
-                    });
-                }
-            }
-
-            // Big Image
-            setDoctorBigImage(doc.gallery[0], 0, doc.gallery.length);
-
-            // Filmstrip
-            const filmstrip = document.getElementById('docModalGalleryFilmstrip');
-            if (filmstrip) {
-                filmstrip.innerHTML = '';
-                doc.gallery.forEach((photoUrl, pIdx) => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = `doc-modal-thumb group relative h-28 sm:h-32 w-20 sm:w-24 rounded-xl overflow-hidden border-2 ${pIdx === 0 ? 'border-stone-950 ring-2 ring-stone-950/20' : 'border-stone-300/80 hover:border-stone-800'} transition-all flex-shrink-0 cursor-pointer shadow-sm`;
-                    btn.innerHTML = `<img src="${photoUrl}" alt="${doc.name} view ${pIdx + 1}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">`;
-                    btn.onclick = () => {
-                        setDoctorBigImage(photoUrl, pIdx, doc.gallery.length);
-                        highlightDoctorThumb(pIdx);
-                    };
-                    btn.onmouseenter = () => {
-                        setDoctorBigImage(photoUrl, pIdx, doc.gallery.length);
-                        highlightDoctorThumb(pIdx);
-                    };
-                    filmstrip.appendChild(btn);
-                });
-            }
-
-            const modal = document.getElementById('doctorModal');
-            const container = document.getElementById('doctorModalContainer');
-            if (modal && container) {
-                modal.classList.remove('hidden');
-                setTimeout(() => {
-                    modal.classList.remove('opacity-0');
-                    container.classList.remove('scale-95');
-                    container.classList.add('scale-100');
-                }, 10);
-                document.body.style.overflow = 'hidden';
-            }
-
-            if (window.lucide) {
-                lucide.createIcons();
-            }
-        }
-
-        function setDoctorBigImage(url, index, total) {
-            const bigImg = document.getElementById('docModalBigImage');
-            const counter = document.getElementById('docModalActiveCounter');
-            if (bigImg) {
-                bigImg.style.opacity = '0.35';
-                setTimeout(() => {
-                    bigImg.src = url;
-                    bigImg.style.opacity = '1';
-                }, 120);
-            }
-            if (counter) {
-                counter.innerText = `VIEW 0${index + 1} / 0${total}`;
-            }
-        }
-
-        function highlightDoctorThumb(index) {
-            const thumbs = document.querySelectorAll('.doc-modal-thumb');
-            thumbs.forEach((th, i) => {
-                if (i === index) {
-                    th.classList.add('border-stone-950', 'ring-2', 'ring-stone-950/20');
-                    th.classList.remove('border-stone-300/80');
-                } else {
-                    th.classList.remove('border-stone-950', 'ring-2', 'ring-stone-950/20');
-                    th.classList.add('border-stone-300/80');
-                }
-            });
-        }
-
-        function closeDoctorModal() {
-            const modal = document.getElementById('doctorModal');
-            const container = document.getElementById('doctorModalContainer');
-            if (modal && container) {
-                modal.classList.add('opacity-0');
-                container.classList.remove('scale-100');
-                container.classList.add('scale-95');
-                setTimeout(() => {
-                    modal.classList.add('hidden');
-                    document.body.style.overflow = '';
-                }, 300);
-            }
-        }
-
-        function bookWithCurrentDoctor() {
-            if (!currentDoctor) return;
-            const docId = currentDoctor.dentist_id;
-            closeDoctorModal();
-            const sel = document.getElementById('selPreferredDentist');
-            if (sel && docId) {
-                sel.value = docId;
-            }
-            const target = document.getElementById('booking-form');
-            if (target) {
-                target.scrollIntoView({ behavior: 'smooth' });
-            }
-        }
-
-        document.getElementById('doctorModal')?.addEventListener('click', (e) => {
-            if (e.target === document.getElementById('doctorModal')) {
-                closeDoctorModal();
-            }
-        });
-
-        // Prev/Next buttons for dentists track
-        document.addEventListener('DOMContentLoaded', function () {
-            const dTrack = document.getElementById('dentistsTrack');
-            const dPrev = document.getElementById('docPrevBtn');
-            const dNext = document.getElementById('docNextBtn');
-            if (dTrack) {
-                const step = 320;
-                if (dPrev) dPrev.addEventListener('click', () => dTrack.scrollBy({ left: -step, behavior: 'smooth' }));
-                if (dNext) dNext.addEventListener('click', () => dTrack.scrollBy({ left: step, behavior: 'smooth' }));
-
-                dTrack.addEventListener('wheel', (e) => {
-                    if (e.deltaY !== 0) {
-                        e.preventDefault();
-                        dTrack.scrollBy({ left: e.deltaY * 1.5, behavior: 'auto' });
-                    }
-                }, { passive: false });
-
-                let isDown = false;
-                let startX;
-                let scrollLeft;
-
-                dTrack.addEventListener('mousedown', (e) => {
-                    isDown = true;
-                    startX = e.pageX - dTrack.offsetLeft;
-                    scrollLeft = dTrack.scrollLeft;
-                });
-                dTrack.addEventListener('mouseleave', () => { isDown = false; });
-                dTrack.addEventListener('mouseup', () => { isDown = false; });
-                dTrack.addEventListener('mousemove', (e) => {
-                    if (!isDown) return;
-                    e.preventDefault();
-                    const x = e.pageX - dTrack.offsetLeft;
-                    const walk = (x - startX) * 1.6;
-                    dTrack.scrollLeft = scrollLeft - walk;
-                });
-            }
+            if (e.key === 'Escape') closeProcedureModal();
         });
 
         document.getElementById('procedureModal')?.addEventListener('click', (e) => {
@@ -1226,449 +954,435 @@ $dentistProfilesMap = [
         });
     </script>
 
-    <!-- Clinical Standards & What to Expect (Refined Warm Editorial Layout) -->
-    <section id="standards" class="py-24 bg-[#FAF9F5] border-b border-[#E5E1D8]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-xl mb-14">
-                <span class="text-[11px] uppercase tracking-[0.25em] font-semibold text-stone-400 block mb-2">Practice
-                    Standard</span>
-                <h3 class="text-3xl sm:text-4xl font-extrabold text-stone-950 tracking-tight">
-                    Our Clinical Principles<span class="font-serif italic font-normal text-stone-500">.</span>
-                </h3>
-                <p class="text-sm text-stone-600 mt-3 leading-relaxed">
-                    Conservative diagnostics, hospital-grade instrument reprocessing, and an ethical doctor-patient
-                    relationship.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <!-- Principle 01 -->
-                <div
-                    class="p-8 rounded-3xl bg-white border border-[#E5E1D8] flex flex-col justify-between hover:border-stone-400/80 shadow-xs transition">
-                    <div>
-                        <span class="font-mono text-xs font-bold text-stone-400 tracking-widest uppercase block mb-6">01
-                            / STERILIZATION</span>
-                        <h4 class="text-lg font-bold text-stone-950 mb-3">Class-B Steam Autoclave</h4>
-                        <p class="text-xs text-stone-600 leading-relaxed font-normal">
-                            All surgical handpieces, burs, and diagnostic sets undergo enzymatic ultrasonic cleaning and
-                            Class-B vacuum autoclave steam sterilization, sealed in individual medical indicator
-                            pouches.
-                        </p>
-                    </div>
-                    <div
-                        class="pt-6 mt-6 border-t border-[#EFECE6] flex items-center space-x-2 text-[11px] text-stone-500 font-medium">
-                        <i data-lucide="shield-check" class="w-4 h-4 text-teal-600"></i>
-                        <span>Zero reuse on single-use items</span>
-                    </div>
-                </div>
-
-                <!-- Principle 02 -->
-                <div
-                    class="p-8 rounded-3xl bg-white border border-[#E5E1D8] flex flex-col justify-between hover:border-stone-400/80 shadow-xs transition">
-                    <div>
-                        <span class="font-mono text-xs font-bold text-stone-400 tracking-widest uppercase block mb-6">02
-                            / DIAGNOSIS</span>
-                        <h4 class="text-lg font-bold text-stone-950 mb-3">Conservative Treatment Planning</h4>
-                        <p class="text-xs text-stone-600 leading-relaxed font-normal">
-                            We advocate tooth preservation first. Every finding is backed by clinical diagnostics and
-                            detailed explanation before any procedure begins—no forced or unnecessary dental work.
-                        </p>
-                    </div>
-                    <div
-                        class="pt-6 mt-6 border-t border-[#EFECE6] flex items-center space-x-2 text-[11px] text-stone-500 font-medium">
-                        <i data-lucide="user-check" class="w-4 h-4 text-teal-600"></i>
-                        <span>Attending clinician consultation</span>
-                    </div>
-                </div>
-
-                <!-- Principle 03 -->
-                <div
-                    class="p-8 rounded-3xl bg-white border border-[#E5E1D8] flex flex-col justify-between hover:border-stone-400/80 shadow-xs transition">
-                    <div>
-                        <span class="font-mono text-xs font-bold text-stone-400 tracking-widest uppercase block mb-6">03
-                            / BILLING</span>
-                        <h4 class="text-lg font-bold text-stone-950 mb-3">Transparent Itemized Receipts</h4>
-                        <p class="text-xs text-stone-600 leading-relaxed font-normal">
-                            You receive a complete itemized POS breakdown before leaving the chair. Payments accepted
-                            via Cash, GCash, Maya, and major debit/credit cards with zero arbitrary surcharges.
-                        </p>
-                    </div>
-                    <div
-                        class="pt-6 mt-6 border-t border-[#EFECE6] flex items-center space-x-2 text-[11px] text-stone-500 font-medium">
-                        <i data-lucide="receipt" class="w-4 h-4 text-teal-600"></i>
-                        <span>Full fee transparency</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Our Attending Dentists (Signature Treatments Inspo: Contiguous Photographic Strips) -->
-    <section id="dentists" class="py-24 bg-[#EFECE6] text-stone-900 overflow-hidden border-b border-[#E5E1D8] relative">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <!-- Our Attending Dentists (Minimalist Vertical Portrait Cards — Only Name & Dentist) -->
+    <?php
+    $docPortraits = [
+        0 => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=900&q=85',
+        1 => 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=900&q=85',
+        2 => 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=900&q=85',
+        3 => 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=900&q=85',
+    ];
+    ?>
+    <section id="dentists" class="relative py-24 bg-white border-b border-[#E5E1D8] overflow-hidden select-none">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <!-- Section Header -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
                 <div>
                     <span class="text-[11px] uppercase tracking-[0.25em] font-semibold text-stone-500 block mb-2">
-                        Clinical Faculty
+                        Clinical Team
                     </span>
                     <h3 class="text-3xl sm:text-5xl font-extrabold text-stone-950 tracking-tight">
                         Our Attending Dentists<span class="font-serif italic font-normal text-stone-500">.</span>
                     </h3>
-                    <p class="text-stone-600 text-xs sm:text-sm mt-3 max-w-xl leading-relaxed">
-                        Three dedicated dental specialists leading diagnostics, surgery, orthodontics, and smile aesthetics across our Makati and Pasig clinics. Hover across each clinician to expand, or click to explore their credentials.
+                    <div class="w-6 h-[1.5px] bg-stone-400 mt-4 mb-2.5"></div>
+                    <p class="text-stone-600 text-xs sm:text-sm max-w-xl leading-relaxed">
+                        Experienced dentists dedicated to gentle chairside care, natural tooth preservation, and confident smiles across our Makati and Pasig clinics.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Vertical Portrait Cards Grid (Only Portrait Image, Name, and Dentist) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl">
+                <?php foreach ($dentists as $dIdx => $doc):
+                    $portraitUrl = $docPortraits[$dIdx % count($docPortraits)];
+                ?>
+                    <article class="bg-white border border-[#E5E1D8] hover:border-stone-950 transition-colors duration-300 shadow-[0_18px_40px_rgba(0,0,0,0.04)] rounded-none group flex flex-col">
+                        
+                        <!-- 1. Pure Vertical Portrait Picture (Zero Text or Overlays on Image) -->
+                        <div class="w-full aspect-[3/4] bg-stone-900 overflow-hidden border-b border-[#E5E1D8] rounded-none">
+                            <img src="<?= htmlspecialchars($portraitUrl) ?>"
+                                 alt="<?= htmlspecialchars($doc['full_name']) ?>"
+                                 class="w-full h-full object-cover object-top filter grayscale contrast-110 group-hover:grayscale-0 transition-all duration-700 rounded-none">
+                        </div>
+
+                        <!-- 2. Minimalist Caption Block: Only Name & Dentist -->
+                        <div class="p-6 bg-white">
+                            <h4 class="text-lg sm:text-xl font-black text-stone-950 tracking-tight uppercase leading-tight">
+                                <?= htmlspecialchars($doc['full_name']) ?>
+                            </h4>
+                            <p class="text-xs font-mono uppercase tracking-[0.2em] text-stone-500 mt-1.5">
+                                Dentist
+                            </p>
+                        </div>
+
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+
+    <!-- Clinic Hours & Branch Locations (Architectural Showcase with Pure Suite Photo & Live Map Toggle — Zero Round Borders) -->
+    <section id="locations" class="relative py-24 bg-[#FAF9F5] border-b border-[#E5E1D8] overflow-hidden select-none">
+        <!-- Subtle Background Watermark Typography -->
+        <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-0 overflow-hidden">
+            <span class="text-[11.5vw] font-black uppercase tracking-tighter leading-none text-stone-950/[0.025] whitespace-nowrap">
+                ZAMBOANGA&nbsp;CITY
+            </span>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <!-- Section Header -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+                <div>
+                    <span class="text-[11px] uppercase tracking-[0.25em] font-semibold text-stone-500 block mb-2">
+                        Visit Us
+                    </span>
+                    <h3 class="text-3xl sm:text-5xl font-extrabold text-stone-950 tracking-tight">
+                        Clinic Hours &amp; Branch Locations<span class="font-serif italic font-normal text-stone-500">.</span>
+                    </h3>
+                    <div class="w-6 h-[1.5px] bg-stone-400 mt-4 mb-2.5"></div>
+                    <p class="text-stone-600 text-xs sm:text-sm max-w-xl leading-relaxed">
+                        Two conveniently accessible dental clinics in Zamboanga City equipped with modern clinical operatories and welcoming patient reception lounges.
                     </p>
                 </div>
 
-                <!-- Minimalist Navigation Controls -->
-                <div class="flex items-center space-x-5">
-                    <span class="hidden sm:inline-block text-[11px] uppercase tracking-widest text-stone-500 font-mono">
-                        [ 01 — 03 ]
+                <!-- Right Header Operating Schedule Badge -->
+                <div class="flex items-center space-x-3 bg-white border border-[#E5E1D8] px-4 py-2.5 shadow-2xs rounded-none">
+                    <span class="w-2 h-2 bg-emerald-500"></span>
+                    <span class="text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-stone-800">
+                        MON – SAT · 9:00 AM – 6:00 PM
                     </span>
-                    <div class="flex items-center space-x-2">
-                        <button id="docPrevBtn" aria-label="Previous clinician"
-                            class="w-12 h-12 rounded-full border border-[#D5CFC3] hover:border-stone-950 hover:bg-stone-950 hover:text-white text-stone-800 bg-white/70 backdrop-blur-sm flex items-center justify-center transition shadow-xs cursor-pointer">
-                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
-                        </button>
-                        <button id="docNextBtn" aria-label="Next clinician"
-                            class="w-12 h-12 rounded-full border border-[#D5CFC3] hover:border-stone-950 hover:bg-stone-950 hover:text-white text-stone-800 bg-white/70 backdrop-blur-sm flex items-center justify-center transition shadow-xs cursor-pointer">
-                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
-                        </button>
-                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Seamless Edge-to-Edge Straight Slideshow (Expands on Hover, Clicks to Open Modal) -->
-        <div class="w-full relative overflow-hidden py-4">
-            <div class="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-[#EFECE6] to-transparent z-20 pointer-events-none"></div>
-            <div class="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-[#EFECE6] to-transparent z-20 pointer-events-none"></div>
+            <!-- 2-Column Architectural Branch Showcase Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
 
-            <div id="dentistsTrack"
-                class="flex items-stretch space-x-0 py-6 px-4 sm:px-8 lg:px-16 overflow-x-auto no-scrollbar scroll-smooth cursor-grab active:cursor-grabbing select-none max-w-7xl mx-auto">
-                <?php foreach ($dentistProfilesMap as $idx => $doc): ?>
-                    <!-- Pure Photographic Strip with Sleek Expanding Bottom Card -->
-                    <button type="button" onclick="openDoctorModal(<?= $idx ?>)"
-                        title="Click to view full credentials for <?= htmlspecialchars($doc['name']) ?>"
-                        class="doctor-strip group relative h-[560px] sm:h-[600px] flex-1 min-w-[240px] md:min-w-[280px] hover:flex-[2.4] -ml-[1px] first:ml-0 overflow-hidden border-r border-t border-b border-[#D5CFC3] first:border-l bg-stone-900 block cursor-pointer text-left focus:outline-none shadow-sm">
+                <!-- CLINIC 1: DOWNTOWN BRANCH -->
+                <article class="bg-white border border-[#E5E1D8] hover:border-stone-950 transition-colors duration-300 shadow-[0_18px_40px_rgba(0,0,0,0.05)] rounded-none flex flex-col justify-between group">
+                    <div>
+                        <!-- 1. Top Bar with Photo / Live Map Switcher -->
+                        <div class="border-b border-[#E5E1D8] bg-[#F7F6F2] px-6 sm:px-7 py-3.5 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <span class="px-2.5 py-1 bg-black text-white font-mono text-[10px] font-black uppercase tracking-[0.2em] rounded-none">
+                                    CLINIC 1
+                                </span>
+                                <span class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-stone-500">
+                                    01 // ZAMBOANGA CITY
+                                </span>
+                            </div>
 
-                        <!-- Background Photo -->
-                        <div class="absolute inset-0 w-full h-full overflow-hidden">
-                            <img src="<?= htmlspecialchars($doc['photo']) ?>" alt="<?= htmlspecialchars($doc['name']) ?>"
-                                 class="absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out filter brightness-95 contrast-105 group-hover:scale-105">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/10"></div>
+                            <!-- View Toggle Buttons -->
+                            <div class="inline-flex border border-[#D5CFC3] bg-white rounded-none">
+                                <button type="button"
+                                    id="btnPhotoClinic1"
+                                    onclick="toggleClinicMedia(1, 'photo')"
+                                    class="px-2.5 py-1 text-[9px] font-mono font-bold uppercase tracking-widest bg-stone-950 text-white transition rounded-none">
+                                    Suite
+                                </button>
+                                <button type="button"
+                                    id="btnMapClinic1"
+                                    onclick="toggleClinicMedia(1, 'map')"
+                                    class="px-2.5 py-1 text-[9px] font-mono font-bold uppercase tracking-widest bg-white text-stone-600 hover:text-black transition rounded-none">
+                                    Live Map
+                                </button>
+                            </div>
                         </div>
 
-                        <!-- Top Minimalist Index & Department Tag -->
-                        <div class="absolute top-6 left-6 right-6 flex items-center justify-between text-white z-10 pointer-events-none">
-                            <span class="font-mono text-xs uppercase tracking-widest px-2.5 py-1 bg-black/60 backdrop-blur-md border border-white/15">
-                                [ <?= $doc['index'] ?> ]
-                            </span>
-                            <span class="text-[10px] uppercase font-mono font-bold tracking-[0.2em] text-stone-300 hidden sm:inline-block">
-                                <?= htmlspecialchars($doc['department']) ?>
-                            </span>
+                        <!-- 2. Pure Visual / Interactive Map Panel (Zero Text Overlaid on Photo) -->
+                        <div class="relative h-[240px] sm:h-[260px] w-full bg-stone-900 overflow-hidden border-b border-[#E5E1D8] rounded-none">
+                            <!-- Pure Suite Photo -->
+                            <div id="panelPhotoClinic1" class="w-full h-full">
+                                <img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85"
+                                     alt="SDC Dental Clinic 1 - Downtown Branch"
+                                     class="w-full h-full object-cover filter grayscale contrast-110 group-hover:grayscale-0 transition-all duration-700 rounded-none">
+                            </div>
+                            <!-- Interactive Google Map Embed -->
+                            <div id="panelMapClinic1" class="w-full h-full hidden">
+                                <iframe
+                                    title="Downtown Branch Map - Centro Capital Bldg, Campaner St., Zamboanga City"
+                                    src="https://maps.google.com/maps?q=Centro+Capital+Building,+Campaner+Street,+Zamboanga+City&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                                    class="w-full h-full border-0 filter grayscale contrast-115 hover:grayscale-0 transition duration-500"
+                                    loading="lazy"
+                                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                            </div>
                         </div>
 
-                        <!-- Bottom Stationary & Expanding Info Overlay -->
-                        <div class="absolute bottom-0 inset-x-0 p-6 sm:p-8 z-10 text-white flex flex-col justify-end">
-                            <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-stone-300 mb-1.5 block">
-                                <?= htmlspecialchars($doc['license']) ?> · <?= htmlspecialchars($doc['experience']) ?>
-                            </span>
-                            <h4 class="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-white mb-1 group-hover:text-emerald-300 transition-colors">
-                                <?= htmlspecialchars($doc['name']) ?>
-                            </h4>
-                            <p class="text-xs text-stone-300 font-sans font-medium line-clamp-1 mb-2">
-                                <?= htmlspecialchars($doc['title']) ?>
-                            </p>
-
-                            <!-- Expanded Details (Reveals on Hover) -->
-                            <div class="opacity-0 max-h-0 group-hover:opacity-100 group-hover:max-h-40 overflow-hidden transition-all duration-500 ease-out space-y-3 pt-2 border-t border-white/20">
-                                <p class="text-xs text-stone-200 line-clamp-2 leading-relaxed font-light">
-                                    <?= htmlspecialchars($doc['bio']) ?>
-                                </p>
-                                <div class="flex items-center justify-between pt-1">
-                                    <span class="text-[10px] font-mono text-stone-300 uppercase tracking-wider">
-                                        <?= htmlspecialchars($doc['branches']) ?>
+                        <!-- 3. Editorial Branch Details -->
+                        <div class="p-7 sm:p-9 space-y-6">
+                            <div class="flex items-start justify-between gap-4">
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-stone-400 font-bold block mb-1">
+                                        CLINIC 1 · CITY PROPER
                                     </span>
-                                    <span class="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-white group-hover:text-emerald-300">
-                                        <span>View Credentials</span>
-                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                    <h4 class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight uppercase leading-none">
+                                        DOWNTOWN BRANCH
+                                    </h4>
+                                    <div class="w-6 h-[1.5px] bg-stone-400 mt-4"></div>
+                                </div>
+                                <span class="text-3xl sm:text-4xl font-black font-mono text-stone-200 leading-none select-none">
+                                    01
+                                </span>
+                            </div>
+
+                            <!-- 2-Column Split Address & Direct Phone -->
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 pt-5 border-t border-stone-200/80">
+                                <!-- Address & Landmark -->
+                                <div class="sm:col-span-7 space-y-1.5">
+                                    <span class="text-[9px] font-mono uppercase tracking-[0.2em] text-stone-400 font-bold flex items-center space-x-1.5">
+                                        <i data-lucide="map-pin" class="w-3 h-3 text-stone-700"></i>
+                                        <span>LOCATION &amp; LANDMARK</span>
+                                    </span>
+                                    <p class="text-sm font-bold text-stone-950 leading-snug">
+                                        3/f, Unit 4, Centro Capital Bldg, Campaner St., Zamboanga City
+                                    </p>
+                                    <p class="inline-block px-2 py-0.5 bg-[#F7F6F2] border border-[#E5E1D8] text-[11px] font-medium text-stone-600 rounded-none">
+                                        (fronting Pasonanca Jeep Terminal)
+                                    </p>
+                                </div>
+
+                                <!-- Contact Phone -->
+                                <div class="sm:col-span-5 sm:border-l sm:border-stone-200/80 sm:pl-6 flex flex-col justify-between">
+                                    <div>
+                                        <span class="text-[9px] font-mono uppercase tracking-[0.2em] text-stone-400 font-bold block mb-1.5">
+                                            DIRECT CONTACT
+                                        </span>
+                                        <a href="tel:09658355595" class="inline-flex items-center space-x-2 text-lg sm:text-xl font-mono font-black text-stone-950 tracking-wider hover:text-stone-600 transition">
+                                            <i data-lucide="phone" class="w-4 h-4 text-stone-900 flex-shrink-0"></i>
+                                            <span>09658355595</span>
+                                        </a>
+                                    </div>
+                                    <span class="text-[10px] font-mono text-stone-400 uppercase tracking-wider mt-2 block">
+                                        Call or SMS Inquiry
                                     </span>
                                 </div>
                             </div>
                         </div>
-                    </button>
-                <?php endforeach; ?>
+                    </div>
+
+                    <!-- 4. Bottom Solid Black Action & Directions Bar -->
+                    <div class="bg-stone-950 text-white px-6 sm:px-7 py-4 border-t border-black flex flex-wrap items-center justify-between gap-3 rounded-none">
+                        <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-stone-400">
+                            Mon – Sat · 9:00 AM – 6:00 PM
+                        </span>
+                        <div class="flex items-center space-x-5">
+                            <a href="https://www.google.com/maps/search/?api=1&query=Centro+Capital+Bldg+Campaner+St+Zamboanga+City"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="inline-flex items-center space-x-1 text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-300 hover:text-white transition">
+                                <span>Directions</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                            </a>
+                            <a href="tel:09658355595"
+                               class="inline-flex items-center space-x-1 text-[10px] font-mono font-black uppercase tracking-[0.18em] text-white hover:text-emerald-400 transition">
+                                <span>Call Branch</span>
+                                <i data-lucide="phone-call" class="w-3 h-3"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- CLINIC 2: TUGBUNGAN BRANCH -->
+                <article class="bg-white border border-[#E5E1D8] hover:border-stone-950 transition-colors duration-300 shadow-[0_18px_40px_rgba(0,0,0,0.05)] rounded-none flex flex-col justify-between group">
+                    <div>
+                        <!-- 1. Top Bar with Photo / Live Map Switcher -->
+                        <div class="border-b border-[#E5E1D8] bg-[#F7F6F2] px-6 sm:px-7 py-3.5 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <span class="px-2.5 py-1 bg-black text-white font-mono text-[10px] font-black uppercase tracking-[0.2em] rounded-none">
+                                    CLINIC 2
+                                </span>
+                                <span class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-stone-500">
+                                    02 // ZAMBOANGA CITY
+                                </span>
+                            </div>
+
+                            <!-- View Toggle Buttons -->
+                            <div class="inline-flex border border-[#D5CFC3] bg-white rounded-none">
+                                <button type="button"
+                                    id="btnPhotoClinic2"
+                                    onclick="toggleClinicMedia(2, 'photo')"
+                                    class="px-2.5 py-1 text-[9px] font-mono font-bold uppercase tracking-widest bg-stone-950 text-white transition rounded-none">
+                                    Suite
+                                </button>
+                                <button type="button"
+                                    id="btnMapClinic2"
+                                    onclick="toggleClinicMedia(2, 'map')"
+                                    class="px-2.5 py-1 text-[9px] font-mono font-bold uppercase tracking-widest bg-white text-stone-600 hover:text-black transition rounded-none">
+                                    Live Map
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2. Pure Visual / Interactive Map Panel (Zero Text Overlaid on Photo) -->
+                        <div class="relative h-[240px] sm:h-[260px] w-full bg-stone-900 overflow-hidden border-b border-[#E5E1D8] rounded-none">
+                            <!-- Pure Suite Photo -->
+                            <div id="panelPhotoClinic2" class="w-full h-full">
+                                <img src="https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85"
+                                     alt="SDC Dental Clinic 2 - Tugbungan Branch"
+                                     class="w-full h-full object-cover filter grayscale contrast-110 group-hover:grayscale-0 transition-all duration-700 rounded-none">
+                            </div>
+                            <!-- Interactive Google Map Embed -->
+                            <div id="panelMapClinic2" class="w-full h-full hidden">
+                                <iframe
+                                    title="Tugbungan Branch Map - Corner Tugbungan Rd. and Morning Breeze, Zamboanga City"
+                                    src="https://maps.google.com/maps?q=Tugbungan+Road+Morning+Breeze+Zamboanga+City&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                                    class="w-full h-full border-0 filter grayscale contrast-115 hover:grayscale-0 transition duration-500"
+                                    loading="lazy"
+                                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                            </div>
+                        </div>
+
+                        <!-- 3. Editorial Branch Details -->
+                        <div class="p-7 sm:p-9 space-y-6">
+                            <div class="flex items-start justify-between gap-4">
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-stone-400 font-bold block mb-1">
+                                        CLINIC 2 · EAST COAST CORRIDOR
+                                    </span>
+                                    <h4 class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight uppercase leading-none">
+                                        TUGBUNGAN BRANCH
+                                    </h4>
+                                    <div class="w-6 h-[1.5px] bg-stone-400 mt-4"></div>
+                                </div>
+                                <span class="text-3xl sm:text-4xl font-black font-mono text-stone-200 leading-none select-none">
+                                    02
+                                </span>
+                            </div>
+
+                            <!-- 2-Column Split Address & Direct Phone -->
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 pt-5 border-t border-stone-200/80">
+                                <!-- Address & Landmark -->
+                                <div class="sm:col-span-7 space-y-1.5">
+                                    <span class="text-[9px] font-mono uppercase tracking-[0.2em] text-stone-400 font-bold flex items-center space-x-1.5">
+                                        <i data-lucide="map-pin" class="w-3 h-3 text-stone-700"></i>
+                                        <span>LOCATION &amp; LANDMARK</span>
+                                    </span>
+                                    <p class="text-sm font-bold text-stone-950 leading-snug">
+                                        Corner Tugbungan Rd. and Morning Breeze, Zamboanga City
+                                    </p>
+                                    <p class="inline-block px-2 py-0.5 bg-[#F7F6F2] border border-[#E5E1D8] text-[11px] font-medium text-stone-600 rounded-none">
+                                        (fronting Joan's Pharmacy)
+                                    </p>
+                                </div>
+
+                                <!-- Contact Phone -->
+                                <div class="sm:col-span-5 sm:border-l sm:border-stone-200/80 sm:pl-6 flex flex-col justify-between">
+                                    <div>
+                                        <span class="text-[9px] font-mono uppercase tracking-[0.2em] text-stone-400 font-bold block mb-1.5">
+                                            DIRECT CONTACT
+                                        </span>
+                                        <a href="tel:09976303973" class="inline-flex items-center space-x-2 text-lg sm:text-xl font-mono font-black text-stone-950 tracking-wider hover:text-stone-600 transition">
+                                            <i data-lucide="phone" class="w-4 h-4 text-stone-900 flex-shrink-0"></i>
+                                            <span>09976303973</span>
+                                        </a>
+                                    </div>
+                                    <span class="text-[10px] font-mono text-stone-400 uppercase tracking-wider mt-2 block">
+                                        Call or SMS Inquiry
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Bottom Solid Black Action & Directions Bar -->
+                    <div class="bg-stone-950 text-white px-6 sm:px-7 py-4 border-t border-black flex flex-wrap items-center justify-between gap-3 rounded-none">
+                        <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-stone-400">
+                            Mon – Sat · 9:00 AM – 6:00 PM
+                        </span>
+                        <div class="flex items-center space-x-5">
+                            <a href="https://www.google.com/maps/search/?api=1&query=Corner+Tugbungan+Rd+and+Morning+Breeze+Zamboanga+City"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="inline-flex items-center space-x-1 text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-300 hover:text-white transition">
+                                <span>Directions</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                            </a>
+                            <a href="tel:09976303973"
+                               class="inline-flex items-center space-x-1 text-[10px] font-mono font-black uppercase tracking-[0.18em] text-white hover:text-emerald-400 transition">
+                                <span>Call Branch</span>
+                                <i data-lucide="phone-call" class="w-3 h-3"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
             </div>
         </div>
     </section>
 
-    <!-- Editorial Attending Clinician Exhibition Modal (Mirrors Signature Treatments Aesthetic) -->
-    <div id="doctorModal"
-        class="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6 md:p-8 hidden opacity-0 transition-opacity duration-300">
+    <!-- Online Appointment Booking Pop-Up Modal (Architectural Editorial Design — Zero Round Borders) -->
+    <?php $portalError = Session::flash('portal_error'); ?>
+    <div id="bookingModal"
+        onclick="if(event.target === this) closeBookingModal()"
+        class="fixed inset-0 z-[75] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6 hidden opacity-0 transition-opacity duration-300 select-none">
 
-        <!-- Modal Container (Warm Linen Luxury Aesthetic from Reference Screenshot) -->
-        <div class="bg-[#f4efe8] text-stone-900 rounded-3xl overflow-hidden shadow-2xl max-w-6xl w-full max-h-[92vh] flex flex-col border border-stone-300 transform scale-95 transition-transform duration-300"
-            id="doctorModalContainer">
+        <div id="bookingModalContainer"
+            class="bg-white text-stone-900 rounded-none overflow-hidden shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col border border-stone-950 transform scale-95 transition-transform duration-300">
 
-            <!-- Top Minimalist Catalogue Bar -->
-            <div
-                class="flex items-center justify-between border-b border-stone-300/80 px-6 sm:px-8 py-4 text-[11px] uppercase tracking-[0.22em] font-mono text-stone-500 bg-[#f4efe8]">
-                <span id="docModalTopCode">CLINICIAN // SPECIFICATION</span>
-                <span class="font-serif italic font-normal text-stone-800 text-sm normal-case hidden sm:inline">SDC
-                    Dental Atelier · Faculty</span>
-                <div class="flex items-center space-x-4">
-                    <span id="docModalActiveCounter" class="font-semibold text-stone-800">VIEW 01 / 03</span>
-                    <button type="button" onclick="closeDoctorModal()"
-                        class="text-stone-500 hover:text-stone-950 font-bold uppercase tracking-wider text-xs flex items-center space-x-1 transition cursor-pointer">
-                        <span>Close [✕]</span>
-                    </button>
+            <!-- Top Architectural Modal Bar -->
+            <div class="flex items-center justify-between border-b border-[#E5E1D8] px-6 sm:px-8 py-4 bg-[#F7F6F2] flex-shrink-0">
+                <div class="flex items-center space-x-2.5">
+                    <span class="px-2 py-0.5 bg-black text-white font-mono text-[9px] font-black uppercase tracking-[0.2em] rounded-none">
+                        DIRECT SCHEDULING
+                    </span>
+                    <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-stone-500 font-bold hidden sm:inline">
+                        // ONLINE APPOINTMENT
+                    </span>
                 </div>
+                <button type="button" onclick="closeBookingModal()"
+                    class="text-stone-500 hover:text-stone-950 font-mono font-bold uppercase tracking-widest text-xs flex items-center space-x-1 transition cursor-pointer">
+                    <span>Close [✕]</span>
+                </button>
             </div>
 
-            <!-- Middle Stage: Left Big Picture / Right Large Editorial Headline & Details -->
-            <div class="flex-1 overflow-y-auto no-scrollbar p-6 sm:p-10">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-
-                    <!-- Left: Big Portrait Display Frame -->
-                    <div class="lg:col-span-5 relative">
-                        <div
-                            class="relative w-full aspect-[3/4] sm:h-[460px] rounded-2xl overflow-hidden shadow-xl bg-stone-900 border border-stone-300/80 group">
-                            <img id="docModalBigImage" src="" alt="Attending Clinician"
-                                class="w-full h-full object-cover transition-all duration-500 ease-out filter brightness-95">
-                        </div>
-                    </div>
-
-                    <!-- Right: Large Editorial Headline & Clinician Details -->
-                    <div class="lg:col-span-7 flex flex-col justify-center">
-                        <div class="mb-3">
-                            <span id="docModalCategory"
-                                class="text-xs uppercase tracking-[0.25em] font-mono text-stone-500 block mb-2">
-                                01 / ORTHODONTICS & AESTHETICS
-                            </span>
-
-                            <h3 id="docModalTitle"
-                                class="text-3xl sm:text-5xl lg:text-5xl font-serif font-bold text-stone-950 tracking-tight leading-[1.08]">
-                                Dr. Maria Santos, DMD
-                            </h3>
-                        </div>
-
-                        <!-- Certification Badge -->
-                        <div class="inline-flex items-center space-x-2 my-2 py-1.5 px-3 bg-stone-200/80 text-stone-800 text-[11px] font-mono font-bold uppercase tracking-wider rounded-md max-w-fit">
-                            <i data-lucide="badge-check" class="w-3.5 h-3.5 text-stone-700"></i>
-                            <span id="docModalLicense">PRC License #0089211 · Board Certified</span>
-                        </div>
-
-                        <!-- Clinical Overview Bio -->
-                        <p id="docModalBio"
-                            class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-xl font-light mb-4">
-                        </p>
-
-                        <!-- Editorial Specifications Bar -->
-                        <div
-                            class="grid grid-cols-3 gap-3 border-t border-b border-stone-300/80 py-3 mb-4 text-xs max-w-xl">
-                            <div>
-                                <span class="block text-[9px] uppercase tracking-widest text-stone-400 mb-0.5">Experience</span>
-                                <span id="docModalExperience" class="font-bold text-stone-900 text-sm">12+ Years</span>
-                            </div>
-                            <div>
-                                <span class="block text-[9px] uppercase tracking-widest text-stone-400 mb-0.5">Primary Suite</span>
-                                <span id="docModalBranch" class="font-bold text-stone-900 text-sm">Makati</span>
-                            </div>
-                            <div>
-                                <span class="block text-[9px] uppercase tracking-widest text-stone-400 mb-0.5">Credentials</span>
-                                <span id="docModalEducation" class="font-bold text-stone-900 text-xs truncate block">UP Dentistry</span>
-                            </div>
-                        </div>
-
-                        <!-- Scope of Practice & Key Procedures -->
-                        <div class="p-4 bg-white/75 rounded-2xl border border-stone-300/80 max-w-xl mb-3">
-                            <h4 class="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-2 flex items-center space-x-1.5">
-                                <i data-lucide="award" class="w-3.5 h-3.5 text-stone-700"></i>
-                                <span>Clinical Focus & Scope of Practice</span>
-                            </h4>
-                            <ul id="docModalSpecialtiesList" class="space-y-1.5 text-xs text-stone-700">
-                                <!-- Populated dynamically -->
-                            </ul>
-                        </div>
-
-                        <!-- Schedule & Locations -->
-                        <div class="p-3 bg-white/60 rounded-xl border border-stone-200 max-w-xl text-xs mb-4">
-                            <span class="text-[9px] font-mono font-bold text-stone-400 uppercase tracking-widest block mb-0.5">Consultation Hours</span>
-                            <p id="docModalSchedule" class="text-stone-700 font-mono text-[11px] leading-relaxed"></p>
-                        </div>
-
-                        <!-- Direct CTA Row -->
-                        <div class="pt-3 border-t border-stone-300/80 max-w-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                            <span class="text-xs text-stone-500 font-mono">Book direct consultation with clinician:</span>
-                            <button type="button" onclick="bookWithCurrentDoctor()"
-                                class="px-5 py-2.5 bg-stone-950 hover:bg-black text-white text-xs font-bold uppercase tracking-wider rounded-none shadow-sm transition inline-flex items-center space-x-2 cursor-pointer">
-                                <span>Book With This Doctor</span>
-                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    </div>
+            <!-- Scrollable Form Body -->
+            <div class="p-6 sm:p-10 overflow-y-auto flex-1 bg-white">
+                <div class="mb-7">
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-stone-950 tracking-tight">
+                        Request an Appointment Online<span class="font-serif italic font-normal text-stone-500">.</span>
+                    </h3>
+                    <div class="w-6 h-[1.5px] bg-stone-400 mt-3 mb-2.5"></div>
+                    <p class="text-xs text-stone-600 leading-relaxed max-w-xl">
+                        Fill out the form below with your preferred schedule and dental concern. Our reception desk will review availability and confirm your booking right away.
+                    </p>
                 </div>
 
-                <!-- Bottom: Gallery of THIS Specific Clinician (Clicking transfers to the Big Picture) -->
-                <div class="mt-8 pt-6 border-t border-stone-300">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-[11px] uppercase tracking-widest font-mono text-stone-500">
-                            Clinical Practice & Operatory Views (Click thumbnail to view):
-                        </span>
-                        <span class="text-xs text-stone-400 hidden sm:inline font-mono">
-                            Editorial Lookbook
-                        </span>
+                <?php if ($portalError): ?>
+                    <div class="mb-6 p-4 rounded-none bg-rose-50 border border-rose-300 text-rose-700 text-xs font-semibold flex items-center space-x-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 text-rose-500 flex-shrink-0"></i>
+                        <span><?= htmlspecialchars($portalError) ?></span>
                     </div>
+                <?php endif; ?>
 
-                    <!-- Filmstrip of Photos for THIS Doctor Only -->
-                    <div id="docModalGalleryFilmstrip"
-                        class="flex items-center space-x-3 sm:space-x-4 overflow-x-auto no-scrollbar py-2 select-none">
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- Clinic Hours & Branch Locations -->
-    <section id="locations" class="py-16 bg-[#FAF9F5] border-b border-[#E5E1D8]">
-        <div class="max-w-6xl mx-auto px-4">
-            <div class="mb-10">
-                <span class="text-xs uppercase font-bold tracking-wider text-stone-500 block mb-1">Visit Us</span>
-                <h3 class="text-2xl font-extrabold text-stone-950 tracking-tight">Clinic Hours & Branch Locations</h3>
-                <p class="text-xs text-stone-600 mt-1">Conveniently accessible clinic branches with clean clinical
-                    operatories.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-stone-700">
-                <?php foreach ($branches as $br): ?>
-                    <div class="p-6 rounded-2xl bg-white border border-[#E5E1D8] shadow-2xs space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h4 class="font-bold text-stone-950 text-sm flex items-center space-x-2">
-                                <i data-lucide="map-pin" class="w-4 h-4 text-stone-900"></i>
-                                <span><?= htmlspecialchars($br['branch_name']) ?></span>
-                            </h4>
-                            <span
-                                class="font-mono text-[11px] font-bold text-stone-700 px-2 py-0.5 rounded bg-[#EFECE6] border border-[#E5E1D8]">
-                                <?= htmlspecialchars($br['branch_code']) ?>
-                            </span>
-                        </div>
-                        <p class="text-stone-600"><?= htmlspecialchars($br['address'] ?: 'Clinic address on file.') ?></p>
-                        <p class="flex items-center space-x-1.5 text-stone-600">
-                            <i data-lucide="phone" class="w-3.5 h-3.5 text-stone-400"></i>
-                            <span><?= htmlspecialchars($br['contact_number'] ?: '+63 917 111 2233') ?></span>
-                        </p>
-                        <div class="pt-2 border-t border-[#EFECE6] text-stone-500 flex justify-between items-center">
-                            <span>Regular Operating Hours:</span>
-                            <span class="font-semibold text-stone-900">Mon - Sat: 9:00 AM – 6:00 PM</span>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        </div>
-    </section>
-
-    <!-- Online Appointment Booking Form (Warm Linen Surface) -->
-    <section id="booking-form" class="py-20 bg-[#F0ECE4] border-b border-[#E5E1D8]">
-        <div class="max-w-4xl mx-auto px-4">
-            <div class="text-center mb-8">
-                <span class="text-xs uppercase font-bold tracking-wider text-stone-500 block mb-1">Direct
-                    Scheduling</span>
-                <h3 class="text-2xl md:text-3xl font-extrabold text-stone-950 tracking-tight">Request an Appointment
-                    Online</h3>
-                <p class="text-xs text-stone-600 mt-1 max-w-lg mx-auto">
-                    Fill out the form below with your preferred schedule. Our reception desk will
-                    review availability and confirm your booking right away.
-                </p>
-            </div>
-
-            <?php if ($portalError = Session::flash('portal_error')): ?>
-                <div
-                    class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center space-x-2 shadow-2xs">
-                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-500 flex-shrink-0"></i>
-                    <span><?= htmlspecialchars($portalError) ?></span>
-                </div>
-            <?php endif; ?>
-
-            <div class="bg-white rounded-3xl p-6 md:p-10 border border-[#E5E1D8] shadow-xl text-stone-800">
-                <form action="<?= BASE_URL ?>/index.php?page=portal_submit" method="POST" class="space-y-6">
-                    <!-- Hidden treatment tracker for procedure modal bookings -->
-                    <input type="hidden" name="dental_concern" id="inpHiddenConcern" value="">
-
-                    <!-- Patient Name (First Name, Middle Initial Optional, Last Name) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
-                        <!-- First Name -->
-                        <div class="sm:col-span-5">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-                                First Name <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="text" name="first_name" required placeholder="e.g. Maria"
-                                class="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-[#E5E1D8] rounded-xl text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900 focus:border-stone-900 transition">
-                        </div>
-
-                        <!-- Middle Initial (Optional) -->
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-                                M.I. <span class="text-stone-400 font-normal text-[10px] lowercase">(optional)</span>
-                            </label>
-                            <input type="text" name="middle_initial" maxlength="5" placeholder="e.g. D."
-                                class="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-[#E5E1D8] rounded-xl text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900 focus:border-stone-900 transition uppercase text-center">
-                        </div>
-
-                        <!-- Last Name -->
-                        <div class="sm:col-span-5">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-                                Last Name <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="text" name="last_name" required placeholder="e.g. Santos"
-                                class="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-[#E5E1D8] rounded-xl text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900 focus:border-stone-900 transition">
-                        </div>
-                    </div>
-
+                <form action="<?= BASE_URL ?>/index.php?page=portal_submit" method="POST" class="space-y-5">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Patient Full Name -->
+                        <div>
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
+                                Your Full Name <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" name="name" id="inpBookingName" required placeholder="e.g. Maria Santos"
+                                class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
+                        </div>
+
                         <!-- Phone Number -->
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
                                 Contact Phone Number <span class="text-rose-500">*</span>
                             </label>
                             <input type="tel" name="phone" required placeholder="e.g. 0917 123 4567"
-                                class="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-[#E5E1D8] rounded-xl text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900 focus:border-stone-900 transition">
-                        </div>
-
-                        <!-- Branch Selection -->
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-                                Clinic Branch
-                            </label>
-                            <select name="branch_id"
-                                class="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-[#E5E1D8] rounded-xl text-sm text-stone-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900 focus:border-stone-900 transition">
-                                <?php foreach ($branches as $branch): ?>
-                                    <option value="<?= $branch['id'] ?>">
-                                        <?= htmlspecialchars($branch['branch_name']) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
+                                class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <!-- Preferred Date -->
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
                                 Preferred Date <span class="text-rose-500">*</span>
                             </label>
                             <input type="date" name="preferred_date" required min="<?= date('Y-m-d') ?>"
                                 value="<?= date('Y-m-d', strtotime('+1 day')) ?>"
-                                class="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-[#E5E1D8] rounded-xl text-sm text-stone-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900 focus:border-stone-900 transition">
+                                class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-stone-950 transition">
                         </div>
 
                         <!-- Preferred Time Slot -->
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
                                 Preferred Time <span class="text-rose-500">*</span>
                             </label>
                             <select name="preferred_time" required
-                                class="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-[#E5E1D8] rounded-xl text-sm text-stone-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900 focus:border-stone-900 transition">
+                                class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-stone-950 transition">
                                 <option value="09:00:00">09:00 AM - Morning Slot</option>
                                 <option value="10:00:00">10:00 AM - Morning Slot</option>
                                 <option value="11:00:00">11:00 AM - Morning Slot</option>
@@ -1680,50 +1394,64 @@ $dentistProfilesMap = [
                         </div>
                     </div>
 
-                    <!-- Preferred Dentist Selection -->
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-                            Preferred Dentist (Optional)
-                        </label>
-                        <select name="preferred_dentist_id" id="selPreferredDentist"
-                            class="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-[#E5E1D8] rounded-xl text-sm text-stone-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900 focus:border-stone-900 transition">
-                            <option value="">Any Available Attending Dentist</option>
-                            <?php foreach ($dentists as $d): ?>
-                                <option value="<?= $d['dentist_id'] ?>">
-                                    <?= htmlspecialchars($d['full_name']) ?>
-                                    (<?= htmlspecialchars($d['specialization']) ?>)
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Branch Selection -->
+                        <div>
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
+                                Clinic Branch
+                            </label>
+                            <select name="branch_id"
+                                class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-stone-950 transition">
+                                <?php foreach ($branches as $branch): ?>
+                                    <option value="<?= $branch['id'] ?>">
+                                        <?= htmlspecialchars($branch['branch_name']) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <!-- Preferred Dentist Selection -->
+                        <div>
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
+                                Preferred Dentist (Optional)
+                            </label>
+                            <select name="preferred_dentist_id"
+                                class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-stone-950 transition">
+                                <option value="">Any Available Attending Dentist</option>
+                                <?php foreach ($dentists as $d): ?>
+                                    <option value="<?= $d['dentist_id'] ?>">
+                                        <?= htmlspecialchars($d['full_name']) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
                     </div>
 
-                    <!-- Selected Treatment Indicator (Populated when booked via modal) -->
-                    <div id="selectedTreatmentBanner" class="hidden p-3.5 bg-stone-100 rounded-xl border border-stone-200 text-xs flex items-center justify-between">
-                        <div class="flex items-center space-x-2 text-stone-700">
-                            <i data-lucide="sparkles" class="w-4 h-4 text-stone-900"></i>
-                            <span>Selected Treatment: <strong id="selectedTreatmentText" class="text-stone-950 font-bold"></strong></span>
-                        </div>
-                        <button type="button" onclick="clearSelectedTreatment()" class="text-[11px] text-stone-400 hover:text-stone-700 font-mono underline cursor-pointer">
-                            Clear
-                        </button>
+                    <!-- Dental Concern -->
+                    <div>
+                        <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
+                            Dental Concern / Reason for Visit <span class="text-rose-500">*</span>
+                        </label>
+                        <textarea name="dental_concern" id="inpDentalConcern" rows="3" required
+                            placeholder="Please describe what you are experiencing (e.g. Toothache, routine dental cleaning, filling replacement, wisdom tooth extraction, braces consultation)..."
+                            class="w-full p-3.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition"></textarea>
                     </div>
 
                     <!-- Submit Button -->
                     <div class="pt-2">
                         <button type="submit"
-                            class="w-full py-3.5 px-6 bg-stone-950 hover:bg-stone-800 text-white font-bold rounded-2xl shadow-xs transition flex items-center justify-center space-x-2 text-sm cursor-pointer">
+                            class="w-full py-4 px-6 bg-stone-950 hover:bg-stone-800 text-white font-mono text-xs font-black uppercase tracking-[0.2em] rounded-none shadow-xs transition flex items-center justify-center space-x-2 cursor-pointer">
                             <i data-lucide="check-circle" class="w-4 h-4"></i>
                             <span>Submit Appointment Request</span>
                         </button>
                         <p class="text-center text-[11px] text-stone-500 mt-2.5">
-                            No upfront payment required. Our front desk staff will verify clinic availability and
-                            contact you directly.
+                            No upfront payment required. Our front desk staff will verify clinic availability and contact you directly.
                         </p>
                     </div>
                 </form>
             </div>
         </div>
-    </section>
+    </div>
 
     <!-- Clinic Footer with Logo (Warm Linen Tone) -->
     <footer class="bg-[#EFECE6] text-stone-600 text-xs py-14 border-t border-[#E5E1D8]">
@@ -1731,7 +1459,7 @@ $dentistProfilesMap = [
             <div class="flex items-center space-x-3.5 cursor-pointer select-none" onclick="handleBrandClick(event)"
                 title="Return to top">
                 <div
-                    class="w-10 h-10 rounded-xl bg-stone-950 flex items-center justify-center p-1.5 shadow-xs flex-shrink-0">
+                    class="w-10 h-10 rounded-none bg-stone-950 flex items-center justify-center p-1.5 shadow-xs flex-shrink-0">
                     <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Logo"
                         class="w-full h-full object-contain">
                 </div>
@@ -1744,10 +1472,11 @@ $dentistProfilesMap = [
             </div>
 
             <div class="flex items-center space-x-6 text-stone-600 font-medium">
+                <a href="#about" class="hover:text-stone-950 transition">About Us</a>
                 <a href="#services" class="hover:text-stone-950 transition">Services</a>
-                <a href="#standards" class="hover:text-stone-950 transition">Clinical Standards</a>
                 <a href="#dentists" class="hover:text-stone-950 transition">Dentists</a>
-                <a href="#booking-form" class="hover:text-stone-950 transition">Book Visit</a>
+                <a href="#locations" class="hover:text-stone-950 transition">Branches</a>
+                <a href="#booking-form" onclick="openBookingModal(event)" class="hover:text-stone-950 transition">Book Visit</a>
                 <a href="<?= BASE_URL ?>/index.php?page=login"
                     class="text-stone-950 hover:underline font-bold transition">Staff Login &rarr;</a>
             </div>
@@ -1767,25 +1496,57 @@ $dentistProfilesMap = [
             });
         }
 
-        function prefillConcern(serviceName) {
-            const hidden = document.getElementById('inpHiddenConcern');
-            if (hidden) {
-                hidden.value = 'Inquiry / Treatment request for: ' + serviceName;
-            }
-            const banner = document.getElementById('selectedTreatmentBanner');
-            const text = document.getElementById('selectedTreatmentText');
-            if (banner && text) {
-                text.innerText = serviceName;
-                banner.classList.remove('hidden');
-                lucide.createIcons();
-            }
+        function openBookingModal(event) {
+            if (event) event.preventDefault();
+            const modal = document.getElementById('bookingModal');
+            const container = document.getElementById('bookingModalContainer');
+            if (!modal || !container) return;
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                container.classList.remove('scale-95');
+                container.classList.add('scale-100');
+            });
         }
 
-        function clearSelectedTreatment() {
-            const hidden = document.getElementById('inpHiddenConcern');
-            if (hidden) hidden.value = '';
-            const banner = document.getElementById('selectedTreatmentBanner');
-            if (banner) banner.classList.add('hidden');
+        function closeBookingModal() {
+            const modal = document.getElementById('bookingModal');
+            const container = document.getElementById('bookingModalContainer');
+            if (!modal || !container) return;
+
+            modal.classList.add('opacity-0');
+            container.classList.remove('scale-100');
+            container.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 250);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('bookingModal');
+                if (modal && !modal.classList.contains('hidden')) {
+                    closeBookingModal();
+                }
+            }
+        });
+
+        <?php if (!empty($portalError)): ?>
+        document.addEventListener('DOMContentLoaded', () => {
+            openBookingModal();
+        });
+        <?php endif; ?>
+
+        function prefillConcern(serviceName) {
+            openBookingModal();
+            const el = document.getElementById('inpDentalConcern');
+            if (el) {
+                el.value = 'Inquiry / Treatment request for: ' + serviceName;
+                setTimeout(() => el.focus(), 260);
+            }
         }
 
         // Rotating Hero Headline Word
@@ -1807,6 +1568,27 @@ $dentistProfilesMap = [
                 }, 250);
             }, 3200);
         })();
+
+        // Toggle between Pure Suite Photo and Live Google Map in Visit Us Section
+        function toggleClinicMedia(clinicNum, mode) {
+            const photoPanel = document.getElementById('panelPhotoClinic' + clinicNum);
+            const mapPanel = document.getElementById('panelMapClinic' + clinicNum);
+            const btnPhoto = document.getElementById('btnPhotoClinic' + clinicNum);
+            const btnMap = document.getElementById('btnMapClinic' + clinicNum);
+            if (!photoPanel || !mapPanel || !btnPhoto || !btnMap) return;
+
+            if (mode === 'map') {
+                photoPanel.classList.add('hidden');
+                mapPanel.classList.remove('hidden');
+                btnMap.className = 'px-2.5 py-1 text-[9px] font-mono font-bold uppercase tracking-widest bg-stone-950 text-white transition rounded-none';
+                btnPhoto.className = 'px-2.5 py-1 text-[9px] font-mono font-bold uppercase tracking-widest bg-white text-stone-600 hover:text-black transition rounded-none';
+            } else {
+                mapPanel.classList.add('hidden');
+                photoPanel.classList.remove('hidden');
+                btnPhoto.className = 'px-2.5 py-1 text-[9px] font-mono font-bold uppercase tracking-widest bg-stone-950 text-white transition rounded-none';
+                btnMap.className = 'px-2.5 py-1 text-[9px] font-mono font-bold uppercase tracking-widest bg-white text-stone-600 hover:text-black transition rounded-none';
+            }
+        }
 
         // Sticky Navbar Scroll Elevation (Solid opaque white, clean border)
         (function initStickyNavShadow() {
