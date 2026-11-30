@@ -153,7 +153,7 @@ class Invoice {
      */
     public static function getReceiptDetails(int $paymentId): ?array {
         $sql = "SELECT p.*, 
-                       i.invoice_number, i.subtotal, i.discount_amount, i.total_amount, i.paid_amount as total_invoice_paid, i.balance_amount as remaining_balance,
+                       i.appointment_id, i.invoice_number, i.subtotal, i.discount_amount, i.total_amount, i.paid_amount as total_invoice_paid, i.balance_amount as remaining_balance,
                        pt.patient_code, pt.first_name, pt.middle_initial, pt.last_name, pt.phone as patient_phone, pt.occupation,
                        a.guest_name, a.guest_phone,
                        COALESCE(TRIM(CONCAT(pt.first_name, ' ', COALESCE(pt.middle_initial, ''), ' ', pt.last_name)), a.guest_name, 'Guest Patient') as display_patient_name,
@@ -173,7 +173,7 @@ class Invoice {
         $receipt = Database::fetch($sql, [$paymentId]);
         if ($receipt) {
             // Also fetch treatments performed in this session
-            $receipt['treatments'] = Treatment::getByAppointment($receipt['appointment_id']);
+            $receipt['treatments'] = Treatment::getByAppointment((int)$receipt['appointment_id']);
         }
         return $receipt;
     }

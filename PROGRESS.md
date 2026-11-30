@@ -211,6 +211,7 @@
 - [x] Invoice guest name fallback for online bookings without patient registration
 - [x] Report SQL fix — `branch_id` ambiguous column in multi-join queries
 - [x] `Database::fetchOne()` alias added for consistent query API across controllers
+- [x] `Invoice::getReceiptDetails()` `appointment_id` fix — resolved fatal `TypeError` on printable receipt generation
 
 ---
 
@@ -226,6 +227,8 @@
 ### ✅ 15. Automated Testing
 - [x] `tests/test_workflow_fixes.php` — 37 assertions: RBAC, name parsing, supply guard, invoicing, SQL audit (all passing ✅)
 - [x] `tests/test_notifications.php` — 12 assertions: table, role delivery, user delivery, unread count, timeAgo, markAsRead, markAllAsRead (all passing ✅)
+- [x] `tests/test_system_e2e.php` — 17 assertions: 42 routes, all view/JS buttons & `onclick` handlers, and live end-to-end DB workflow execution (all passing ✅)
+- [x] `TESTING_REPORT.md` — full testing report & step-by-step manual browser walkthrough
 
 ---
 
@@ -249,7 +252,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Nov 30, 2026 | *(merge)* | Merge: `origin/rhon` landing page redesign (modal booking, About Us, Visit Us, mirror hero) preserving First/M.I./Last booking fields |
+| Nov 30, 2026 | *(current)* | Test & Fix: full E2E button/route/workflow audit (`tests/test_system_e2e.php` 17/17), `Invoice::getReceiptDetails()` fix, & `TESTING_REPORT.md` |
+| Nov 30, 2026 | `b2ae587` | Merge: `origin/rhon` landing page redesign (modal booking, About Us, Visit Us, mirror hero) preserving First/M.I./Last booking fields |
 | Nov 30, 2026 | `a9fe7a3` | Docs: verified test suites (12/12, 37/37) & marked Dashboard Trend Chart complete in `PROGRESS.md` |
 | Nov 28, 2026 | `18ac989` | Fix: UI inconsistencies — no_show filter, billing button shrink, topbar RBAC quick-action guards |
 | Nov 25, 2026 | `54743ea` | Fix: server-render notification badge, pre-render drawer, cache-busting |

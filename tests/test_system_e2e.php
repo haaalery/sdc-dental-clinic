@@ -1,0 +1,350 @@
+<?php
+/**
+ * SDC Dental Care Management System
+ * Comprehensive End-to-End Button, Route, JS Handler & Workflow Execution Test
+ *
+ * Usage: php tests/test_system_e2e.php
+ * Cleans up all temporary test records after execution.
+ */
+
+require_once __DIR__ . '/../config/constants.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/session.php';
+require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../models/Patient.php';
+require_once __DIR__ . '/../models/Appointment.php';
+require_once __DIR__ . '/../models/Treatment.php';
+require_once __DIR__ . '/../models/Invoice.php';
+require_once __DIR__ . '/../models/Expense.php';
+require_once __DIR__ . '/../models/Supply.php';
+require_once __DIR__ . '/../models/Report.php';
+require_once __DIR__ . '/../models/Notification.php';
+
+$passed = 0;
+$failed = 0;
+$auditDetails = [];
+
+function check(bool $condition, string $label, string $category = 'E2E'): void {
+    global $passed, $failed, $auditDetails;
+    if ($condition) {
+        $passed++;
+        echo " [PASS] [$category] $label\n";
+    } else {
+        $failed++;
+        echo " [FAIL] [$category] $label\n";
+    }
+    $auditDetails[] = [
+        'category' => $category,
+        'label'    => $label,
+        'status'   => $condition ? 'PASS' : 'FAIL',
+    ];
+}
+
+echo "=================================================================\n";
+echo "SDC DENTAL CARE - FINAL SYSTEM E2E, BUTTON & WORKFLOW AUDIT\n";
+echo "=================================================================\n\n";
+
+// -----------------------------------------------------------------
+// PART 1: STATIC ROUTE, BUTTON & JS HANDLER AUDIT
+// -----------------------------------------------------------------
+echo "--- PART 1: Routes, Buttons & JS Handler Integrity ---\n";
+
+$indexContent = file_get_contents(__DIR__ . '/../index.php');
+preg_match_all("/case\s+'([a-z0-9_]+)'\s*:/i", $indexContent, $routeMatches);
+$registeredRoutes = array_unique($routeMatches[1] ?? []);
+check(count($registeredRoutes) >= 30, 'index.php registers all application routes (' . count($registeredRoutes) . ' routes found)', 'Routes');
+
+// Collect all view files and JS files
+$viewFiles = [];
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../views'));
+foreach ($it as $file) {
+    if ($file->isFile() && $file->getExtension() === 'php') {
+        $viewFiles[] = $file->getPathname();
+    }
+}
+$jsContent = file_get_contents(__DIR__ . '/../assets/js/app.js') . "\n";
+$allViewContent = '';
+foreach ($viewFiles as $vf) {
+    $allViewContent .= file_get_contents($vf) . "\n";
+}
+
+// 1a. Check every ?page=... reference in views & app.js
+$brokenLinks = [];
+foreach ($viewFiles as $vf) {
+    $content = file_get_contents($vf);
+    if (preg_match_all('/\?page=([a-z0-9_]+)/i', $content, $m)) {
+        foreach ($m[1] as $targetPage) {
+            if (!in_array($targetPage, $registeredRoutes, true)) {
+                $brokenLinks[] = basename(dirname($vf)) . '/' . basename($vf) . " -> ?page=$targetPage";
+            }
+        }
+    }
+    // Also check hidden <input type="hidden" name="page" value="...">
+    if (preg_match_all('/name=["\']page["\']\s+value=["\']([a-z0-9_]+)["\']/i', $content, $m2)) {
+        foreach ($m2[1] as $targetPage) {
+            if (!in_array($targetPage, $registeredRoutes, true)) {
+                $brokenLinks[] = basename(dirname($vf)) . '/' . basename($vf) . " -> hidden page=$targetPage";
+            }
+        }
+    }
+}
+if (preg_match_all('/\?page=([a-z0-9_]+)/i', $jsContent, $jm)) {
+    foreach ($jm[1] as $targetPage) {
+        if (!in_array($targetPage, $registeredRoutes, true)) {
+            $brokenLinks[] = "assets/js/app.js -> ?page=$targetPage";
+        }
+    }
+}
+check(empty($brokenLinks), 'All view & JS ?page= links/forms resolve to registered index.php routes' . (empty($brokenLinks) ? '' : ' (' . implode(', ', $brokenLinks) . ')'), 'Buttons');
+
+// 1b. Check every onclick="fnName(...)" in views maps to a defined JS function
+$combinedJsAndViews = $jsContent . "\n" . $allViewContent;
+$missingJsFuncs = [];
+$ignoredBuiltins = ['return', 'this', 'if', 'window', 'document', 'event', 'confirm', 'alert', 'history'];
+foreach ($viewFiles as $vf) {
+    $content = file_get_contents($vf);
+    if (preg_match_all('/onclick=["\']([^"\']+)["\']/i', $content, $om)) {
+        foreach ($om[1] as $expr) {
+            // Skip PHP expressions inside onclick before evaluating simple function calls
+            if (preg_match('/^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/', $expr, $fm)) {
+                $fn = $fm[1];
+                if (in_array($fn, $ignoredBuiltins, true)) continue;
+                $hasDef = preg_match('/function\s+' . preg_quote($fn, '/') . '\s*\(/', $combinedJsAndViews)
+                       || preg_match('/window\.' . preg_quote($fn, '/') . '\s*=/', $combinedJsAndViews);
+                if (!$hasDef) {
+                    $missingJsFuncs[] = basename(dirname($vf)) . '/' . basename($vf) . " -> $fn()";
+                }
+            }
+        }
+    }
+}
+$missingJsFuncs = array_unique($missingJsFuncs);
+check(empty($missingJsFuncs), 'All button onclick handlers map to defined JS functions' . (empty($missingJsFuncs) ? '' : ' (Missing: ' . implode(', ', $missingJsFuncs) . ')'), 'Buttons');
+
+// -----------------------------------------------------------------
+// PART 2: LIVE E2E WORKFLOW EXECUTION (DATABASE + MODELS)
+// -----------------------------------------------------------------
+echo "\n--- PART 2: Live End-to-End Clinical & Financial Workflow Execution ---\n";
+
+$createdIds = [
+    'patient_id'      => null,
+    'online_apt_id'   => null,
+    'clinic_apt_id'   => null,
+    'performed_id'    => null,
+    'invoice_id'      => null,
+    'payment_ids'     => [],
+    'expense_id'      => null,
+    'usage_id'        => null,
+    'supply_id'       => null,
+    'supply_orig'     => null,
+    'notif_ids'       => [],
+];
+
+try {
+    // Seed preconditions
+    $branch = Database::fetchOne("SELECT id FROM branches ORDER BY id ASC LIMIT 1");
+    $branchId = (int)($branch['id'] ?? 1);
+    $dentist = Database::fetchOne("SELECT id, user_id FROM dentists ORDER BY id ASC LIMIT 1");
+    $dentistId = (int)($dentist['id'] ?? 1);
+    $dentist2 = Database::fetchOne("SELECT id FROM dentists WHERE id != ? ORDER BY id ASC LIMIT 1", [$dentistId]);
+    $dentist2Id = (int)($dentist2['id'] ?? $dentistId);
+    $adminUser = Database::fetchOne("SELECT id FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1");
+    $adminId = (int)($adminUser['id'] ?? 1);
+    $treatment = Database::fetchOne("SELECT id, standard_price FROM treatments WHERE is_active = 1 ORDER BY id ASC LIMIT 1");
+    $treatmentId = (int)$treatment['id'];
+    $supply = Database::fetchOne("SELECT id, current_stock FROM supplies WHERE current_stock >= 2 ORDER BY id ASC LIMIT 1");
+    $createdIds['supply_id'] = (int)$supply['id'];
+    $createdIds['supply_orig'] = (int)$supply['current_stock'];
+
+    // 1. Public Online Portal Booking
+    $onlineAptId = Appointment::createOnlineBooking([
+        'name'                 => 'E2E Test M. Patient',
+        'phone'                => '09170001111',
+        'preferred_date'       => date('Y-m-d'),
+        'preferred_time'       => '10:00:00',
+        'dental_concern'       => 'E2E automated checkup',
+        'branch_id'            => $branchId,
+        'preferred_dentist_id' => $dentistId,
+        'notes'                => 'E2E test online booking',
+    ]);
+    $createdIds['online_apt_id'] = $onlineAptId;
+    $onlineApt = Appointment::findById($onlineAptId);
+    check($onlineApt && $onlineApt['source'] === 'online_portal' && $onlineApt['status'] === 'pending_confirmation', 'Online portal creates pending_confirmation guest appointment (' . ($onlineApt['appointment_code'] ?? '') . ')', 'Portal');
+
+    // 2. Patient Registration & Update (EMR)
+    $patientId = Patient::create([
+        'first_name'     => 'E2EJuan',
+        'middle_initial' => 'T.',
+        'last_name'      => 'DelaCruzTest',
+        'occupation'     => 'Engineer',
+        'phone'          => '09179998888',
+        'email'          => 'e2e@example.test',
+        'date_of_birth'  => '1995-05-10',
+        'gender'         => 'Male',
+        'address'        => 'Zamboanga City',
+        'medical_alerts' => 'None',
+    ]);
+    $createdIds['patient_id'] = $patientId;
+    $patient = Patient::findById($patientId);
+    check($patient && strpos($patient['patient_code'], 'PAT-') === 0 && $patient['middle_initial'] === 'T.', 'Patient EMR registration generates PAT code & stores First/M.I./Last (' . ($patient['patient_code'] ?? '') . ')', 'EMR');
+
+    $updated = Patient::update($patientId, [
+        'first_name'     => 'E2EJuan',
+        'middle_initial' => 'T.',
+        'last_name'      => 'DelaCruzTest',
+        'occupation'     => 'Senior Engineer',
+        'phone'          => '09179998888',
+        'email'          => 'e2e@example.test',
+        'date_of_birth'  => '1995-05-10',
+        'gender'         => 'Male',
+        'address'        => 'Zamboanga City',
+        'medical_alerts' => 'None',
+    ]);
+    $patientAfter = Patient::findById($patientId);
+    check($updated && $patientAfter['occupation'] === 'Senior Engineer', 'Patient EMR profile update persists changes', 'EMR');
+
+    // 3. Appointment Creation, Reassignment & Status Transitions
+    $clinicAptId = Appointment::create([
+        'branch_id'            => $branchId,
+        'patient_id'           => $patientId,
+        'preferred_dentist_id' => $dentistId,
+        'assigned_dentist_id'  => $dentistId,
+        'appointment_date'     => date('Y-m-d'),
+        'appointment_time'     => '14:00:00',
+        'dental_concern'       => 'E2E Routine Prophylaxis',
+        'source'               => 'walk_in',
+        'status'               => 'confirmed',
+        'created_by'           => $adminId,
+    ]);
+    $createdIds['clinic_apt_id'] = $clinicAptId;
+    check($clinicAptId > 0, 'Clinic appointment created in confirmed status', 'Appointments');
+
+    Appointment::reassignDentist($clinicAptId, $dentist2Id, 'E2E schedule balancing');
+    $aptReassigned = Appointment::findById($clinicAptId);
+    check((int)$aptReassigned['assigned_dentist_id'] === $dentist2Id && $aptReassigned['reassignment_reason'] === 'E2E schedule balancing', 'Dentist reassignment logs new dentist and reason', 'Appointments');
+
+    Appointment::updateStatus($clinicAptId, 'in_progress');
+    $aptInProg = Appointment::findById($clinicAptId);
+    check($aptInProg['status'] === 'in_progress', 'Appointment transitions to in_progress', 'Appointments');
+
+    // 4. Clinical Treatment Recording & Commission Split Confirmation
+    $performedId = Treatment::recordPerformedTreatment(
+        $clinicAptId,
+        $treatmentId,
+        $dentist2Id,
+        2000.00,
+        null,
+        'E2E performed procedure',
+        'pending',
+        null
+    );
+    $createdIds['performed_id'] = $performedId;
+    $performedList = Treatment::getByAppointment($clinicAptId);
+    check(count($performedList) === 1 && $performedList[0]['commission_status'] === 'pending', 'Performed treatment recorded with pending commission split', 'Treatments');
+
+    Treatment::confirmCommissionSplit($performedId, 40.00, $adminId);
+    $performedConfirmed = Treatment::getByAppointment($clinicAptId)[0];
+    check($performedConfirmed['commission_status'] === 'confirmed'
+        && (float)$performedConfirmed['commission_rate'] === 40.00
+        && (float)$performedConfirmed['dentist_commission_amount'] === 800.00
+        && (float)$performedConfirmed['clinic_share_amount'] === 1200.00,
+        'Admin commission split confirmation calculates 40% split (₱800 dentist / ₱1,200 clinic)', 'Commissions');
+
+    // 5. Billing Invoice Sync, Partial Payment, Full Payment & Receipt
+    Appointment::updateStatus($clinicAptId, 'completed');
+    $invoiceId = Invoice::syncFromAppointment($clinicAptId);
+    $createdIds['invoice_id'] = $invoiceId;
+    $invoice = Invoice::findById($invoiceId);
+    check($invoice && (float)$invoice['total_amount'] === 2000.00 && $invoice['payment_status'] === 'unpaid', 'Billing invoice auto-synced with total ₱2,000.00 (unpaid)', 'Billing');
+
+    $pay1Id = Invoice::recordPayment($invoiceId, 500.00, 'Cash', null, $adminId, 'E2E partial');
+    $createdIds['payment_ids'][] = $pay1Id;
+    $invAfterPartial = Invoice::findById($invoiceId);
+    check($invAfterPartial['payment_status'] === 'partially_paid' && (float)$invAfterPartial['balance_amount'] === 1500.00, 'Partial Cash payment updates status to partially_paid (balance ₱1,500.00)', 'Billing');
+
+    $pay2Id = Invoice::recordPayment($invoiceId, 1500.00, 'Online', 'GCASH-E2E-123', $adminId, 'E2E balance');
+    $createdIds['payment_ids'][] = $pay2Id;
+    $invAfterFull = Invoice::findById($invoiceId);
+    $receipt = Invoice::getReceiptDetails($pay2Id);
+    check($invAfterFull['payment_status'] === 'paid' && (float)$invAfterFull['balance_amount'] === 0.00 && $receipt && $receipt['reference_number'] === 'GCASH-E2E-123', 'Full Online payment marks invoice paid (balance ₱0.00) & generates receipt', 'Billing');
+
+    // 6. Daily Expense & Financial Reports
+    $expenseId = Expense::create([
+        'branch_id'      => $branchId,
+        'title'          => 'E2E Test Gloves Restock',
+        'category'       => 'Dental Supplies',
+        'amount'         => 250.00,
+        'payment_method' => 'Cash',
+        'notes'          => 'E2E test expense',
+        'expense_date'   => date('Y-m-d'),
+        'recorded_by'    => $adminId,
+    ]);
+    $createdIds['expense_id'] = $expenseId;
+    $summary = Report::getIncomeSummary($branchId);
+    $methodBreakdown = Report::getPaymentMethodBreakdown(date('Y-m-d'), $branchId);
+    $monthlyTrend = Report::getMonthlyTrend((int)date('Y'), $branchId);
+    $audit = Report::getTransparentCalculationAudit('daily_net', date('Y-m-d'), $branchId);
+    check($summary['today_income'] >= 2000.00 && $summary['today_expenses'] >= 250.00
+        && isset($methodBreakdown['methods']['Cash'], $methodBreakdown['methods']['Online'], $methodBreakdown['methods']['Card'])
+        && count($monthlyTrend['labels']) === 12
+        && isset($audit['net_income']),
+        'Reports compute daily income, expenses, method breakdown, 12-month trend & audit math', 'Reports');
+
+    // 7. Inventory & Supply Usage Logging
+    $usageId = Supply::recordPatientUsage($clinicAptId, $patientId, $createdIds['supply_id'], 1, $adminId, 'E2E usage');
+    $createdIds['usage_id'] = $usageId;
+    $supplyAfter = Supply::findById($createdIds['supply_id']);
+    check((int)$supplyAfter['current_stock'] === ($createdIds['supply_orig'] - 1), 'Supply usage logging decrements stock atomically (' . $createdIds['supply_orig'] . ' -> ' . $supplyAfter['current_stock'] . ')', 'Inventory');
+
+    // 8. In-App Notification Lifecycle
+    $notifId = Notification::sendToRole('front_desk', 'appointment', 'E2E Notification Check', 'Automated E2E test notification', BASE_URL . '/index.php?page=appointments', $branchId);
+    $createdIds['notif_ids'][] = $notifId;
+    $fdUser = Database::fetchOne("SELECT id, role, branch_id FROM users WHERE role = 'front_desk' LIMIT 1");
+    $unreadBefore = Notification::getUnreadCount((int)$fdUser['id'], 'front_desk', (int)$fdUser['branch_id']);
+    Notification::markAsRead($notifId);
+    $unreadAfter = Notification::getUnreadCount((int)$fdUser['id'], 'front_desk', (int)$fdUser['branch_id']);
+    check($notifId > 0 && $unreadAfter < $unreadBefore, 'Notification delivery and markAsRead update unread counter accurately', 'Notifications');
+
+} catch (Throwable $e) {
+    check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
+} finally {
+    // Cleanup temporary E2E records
+    if (!empty($createdIds['notif_ids'])) {
+        foreach ($createdIds['notif_ids'] as $nid) {
+            Database::query("DELETE FROM notifications WHERE id = ?", [$nid]);
+        }
+    }
+    if (!empty($createdIds['usage_id'])) {
+        Database::query("DELETE FROM patient_supply_usage WHERE id = ?", [$createdIds['usage_id']]);
+    }
+    if (!empty($createdIds['supply_id']) && $createdIds['supply_orig'] !== null) {
+        Database::query("UPDATE supplies SET current_stock = ? WHERE id = ?", [$createdIds['supply_orig'], $createdIds['supply_id']]);
+    }
+    if (!empty($createdIds['expense_id'])) {
+        Expense::delete($createdIds['expense_id']);
+    }
+    foreach ($createdIds['payment_ids'] as $pid) {
+        Database::query("DELETE FROM payments WHERE id = ?", [$pid]);
+    }
+    if (!empty($createdIds['invoice_id'])) {
+        Database::query("DELETE FROM billing_invoices WHERE id = ?", [$createdIds['invoice_id']]);
+    }
+    if (!empty($createdIds['performed_id'])) {
+        Database::query("DELETE FROM appointment_treatments WHERE id = ?", [$createdIds['performed_id']]);
+    }
+    if (!empty($createdIds['clinic_apt_id'])) {
+        Database::query("DELETE FROM appointments WHERE id = ?", [$createdIds['clinic_apt_id']]);
+    }
+    if (!empty($createdIds['online_apt_id'])) {
+        Database::query("DELETE FROM appointments WHERE id = ?", [$createdIds['online_apt_id']]);
+    }
+    if (!empty($createdIds['patient_id'])) {
+        Database::query("DELETE FROM patients WHERE id = ?", [$createdIds['patient_id']]);
+    }
+}
+
+echo "\n=================================================================\n";
+echo "FINAL E2E SUMMARY: $passed Passed, $failed Failed\n";
+echo "=================================================================\n";
+
+exit($failed > 0 ? 1 : 0);
