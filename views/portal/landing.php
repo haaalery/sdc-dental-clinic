@@ -263,17 +263,17 @@ $currentUser = Session::user();
                 <span class="w-1.5 h-1.5 rounded-full bg-stone-800"></span>
             </div>
 
-            <!-- LAYER 1 (z-10): 3D Porcelain Molar Tooth Base & Glossy Studio Floor Reflection (Sits Behind SDC DENTAL CARE across all viewports) -->
+            <!-- LAYER 1 (z-10): 3D Porcelain Molar Tooth Base & Glossy Studio Floor Reflection (Centered in middle band on Mobile/Tablet, Full-Height on Desktop) -->
             <div
-                class="absolute inset-x-0 bottom-0 top-12 sm:top-6 lg:inset-y-0 lg:inset-x-auto lg:left-[46%] lg:-translate-x-1/2 z-10 flex items-end justify-center pointer-events-none select-none">
+                class="absolute inset-x-0 top-24 bottom-36 sm:top-16 sm:bottom-24 lg:inset-y-0 lg:inset-x-auto lg:left-[46%] lg:-translate-x-1/2 z-10 flex items-center lg:items-end justify-center pointer-events-none select-none px-2 lg:px-0">
                 <img src="<?= BASE_URL ?>/assets/images/dental_tooth_mirror_base.png"
                     alt="SDC 3D Porcelain Molar Tooth and Dental Mirror"
-                    class="h-[82%] sm:h-[90%] lg:h-[97%] w-auto max-w-[130vw] sm:max-w-none object-contain rounded-none">
+                    class="w-full max-w-[500px] sm:max-w-[580px] max-h-full lg:max-w-none lg:w-auto lg:h-[97%] h-auto object-contain rounded-none">
             </div>
 
             <!-- LAYER 2 (z-20): Giant Monumental Full-Width Typography (Centered over Tooth on all viewports) -->
             <div
-                class="absolute inset-x-0 top-[54%] sm:top-[52%] lg:top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-2 sm:px-4 overflow-hidden">
+                class="absolute inset-x-0 top-[48%] sm:top-[49%] lg:top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-2 sm:px-4 overflow-hidden">
                 <h2
                     class="text-[9.6vw] sm:text-[10vw] lg:text-[10.4vw] font-black uppercase tracking-tighter leading-none text-stone-950 whitespace-nowrap text-center">
                     SDC&nbsp;DENTAL&nbsp;CARE
@@ -282,16 +282,16 @@ $currentUser = Session::user();
 
             <!-- LAYER 3 (z-[25]): Foreground Chrome Dental Mirror Stem & Head (Slices Diagonally In Front of SDC DENTAL CARE on all viewports) -->
             <div
-                class="absolute inset-x-0 bottom-0 top-12 sm:top-6 lg:inset-y-0 lg:inset-x-auto lg:left-[46%] lg:-translate-x-1/2 z-[25] flex items-end justify-center pointer-events-none select-none">
+                class="absolute inset-x-0 top-24 bottom-36 sm:top-16 sm:bottom-24 lg:inset-y-0 lg:inset-x-auto lg:left-[46%] lg:-translate-x-1/2 z-[25] flex items-center lg:items-end justify-center pointer-events-none select-none px-2 lg:px-0">
                 <img src="<?= BASE_URL ?>/assets/images/dental_mirror_foreground.png"
                     alt=""
                     aria-hidden="true"
-                    class="h-[82%] sm:h-[90%] lg:h-[97%] w-auto max-w-[130vw] sm:max-w-none object-contain filter drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] rounded-none">
+                    class="w-full max-w-[500px] sm:max-w-[580px] max-h-full lg:max-w-none lg:w-auto lg:h-[97%] h-auto object-contain filter drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] rounded-none">
             </div>
 
             <!-- LAYER 3A (z-30): TOP ROW (Top-Left Display Headline + Subcopy & Top-Right 01 / OUR APPROACH Card) -->
             <div
-                class="relative z-30 flex flex-col lg:flex-row items-start justify-between gap-6 lg:pl-10 xl:pl-16 pt-1 lg:pt-3">
+                class="relative z-30 flex flex-row items-start justify-between gap-4 lg:pl-10 xl:pl-16 pt-1 lg:pt-3">
 
                 <!-- Top-Left: Large 3-Line Staggered Display Headline + Editorial Subcopy -->
                 <div class="bg-transparent p-0 rounded-none">
@@ -320,9 +320,9 @@ $currentUser = Session::user();
                     </div>
                 </div>
 
-                <!-- Top-Right: 01 / OUR APPROACH Floating Callout Card (Cloned from Reference) -->
+                <!-- Top-Right: 01 / OUR APPROACH Floating Callout Card (Shown on Tablet md+ and Laptop) -->
                 <a href="#about"
-                    class="hidden lg:block w-[235px] xl:w-[248px] bg-white border border-stone-200/80 shadow-[0_18px_40px_rgba(0,0,0,0.06)] p-5 lg:mr-2 xl:mr-6 lg:mt-3 hover:border-stone-400 transition group/approach">
+                    class="hidden md:block w-[210px] lg:w-[235px] xl:w-[248px] bg-white border border-stone-200/80 shadow-[0_18px_40px_rgba(0,0,0,0.06)] p-4 lg:p-5 lg:mr-2 xl:mr-6 lg:mt-3 hover:border-stone-400 transition group/approach flex-shrink-0">
                     <div class="flex items-center justify-between text-[9px] font-mono tracking-[0.2em] uppercase text-stone-500 font-semibold">
                         <span>01 / OUR APPROACH</span>
                         <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-700 transition-transform group-hover/approach:translate-x-0.5 group-hover/approach:-translate-y-0.5"></i>
@@ -364,7 +364,7 @@ $currentUser = Session::user();
 
                 <!-- Bottom-Right: Sleek Solid Black Status & Booking Card (Inspo: Bottom-Right Dark Match Card, Zero Round Borders) -->
                 <div
-                    class="w-full sm:w-[340px] bg-stone-950 text-white border border-black p-5 shadow-xl rounded-none flex flex-col justify-between space-y-4">
+                    class="w-full sm:w-[340px] sm:ml-auto lg:ml-0 bg-stone-950 text-white border border-black p-4 sm:p-5 shadow-xl rounded-none flex flex-col justify-between space-y-3.5 sm:space-y-4">
 
                     <!-- Card Top Row: Badge + Clinic Hours -->
                     <div class="flex items-center justify-between">
