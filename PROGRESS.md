@@ -171,9 +171,11 @@
 - [x] Booking success confirmation page
 - [x] Booked appointment appears in clinic appointment management system
 - [x] Guest booking (no registered patient account required)
-- [x] Landing page hero section redesign (Awwwards-style aesthetic)
+- [x] Landing page hero section redesign (3-layer 3D porcelain molar & chrome mirror cutout)
 - [x] Interactive treatment exhibition modal with photo filmstrip
-- [x] "Our Attending Dentists" section with expanding accordion cards
+- [x] "About Us" editorial spread & "Visit Us" branches (Downtown & Tugbungan) with Suite Photo / Live Map switcher
+- [x] "Our Attending Dentists" section with pure portrait cards
+- [x] Architectural pop-up online booking modal (preserving First Name, M.I., Last Name split)
 
 ---
 
@@ -247,7 +249,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Nov 30, 2026 | *(current)* | Docs: verified test suites (12/12, 37/37) & marked Dashboard Trend Chart complete in `PROGRESS.md` |
+| Nov 30, 2026 | *(merge)* | Merge: `origin/rhon` landing page redesign (modal booking, About Us, Visit Us, mirror hero) preserving First/M.I./Last booking fields |
+| Nov 30, 2026 | `a9fe7a3` | Docs: verified test suites (12/12, 37/37) & marked Dashboard Trend Chart complete in `PROGRESS.md` |
 | Nov 28, 2026 | `18ac989` | Fix: UI inconsistencies — no_show filter, billing button shrink, topbar RBAC quick-action guards |
 | Nov 25, 2026 | `54743ea` | Fix: server-render notification badge, pre-render drawer, cache-busting |
 | Nov 25, 2026 | `efc5d52` | Feat: in-app notification system (bell, drawer, unread counter, role triggers, billing UI fix) |
