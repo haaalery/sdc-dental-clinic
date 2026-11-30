@@ -377,29 +377,29 @@ $currentUser = Session::user();
                         </span>
                     </div>
 
-                    <!-- Card Middle Row: Branches / Chief Clinician Matchup -->
-                    <div class="flex items-center justify-between py-2 border-y border-stone-800">
-                        <div class="flex items-center space-x-2.5">
+                    <!-- Card Middle Row: Downtown & Tugbungan Branches -->
+                    <div class="flex items-center justify-between gap-2 py-2 border-y border-stone-800">
+                        <div class="flex items-center space-x-2.5 min-w-0">
                             <div
                                 class="w-8 h-8 bg-stone-800 border border-stone-700 overflow-hidden flex-shrink-0 rounded-none">
                                 <img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=200&q=80"
-                                    alt="Dr. Eleanor Vance"
+                                    alt="SDC Dental Care - Downtown Branch"
                                     class="w-full h-full object-cover filter grayscale contrast-125 rounded-none">
                             </div>
-                            <div>
-                                <div class="text-xs font-extrabold uppercase tracking-tight text-white">Makati Suite
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold uppercase tracking-tight text-white truncate">Downtown Branch
                                 </div>
-                                <div class="text-[9px] font-mono text-stone-400 uppercase">Dr. E. Vance, DMD</div>
+                                <div class="text-[9px] font-mono text-stone-400 uppercase truncate">Campaner St., Zamboanga City</div>
                             </div>
                         </div>
 
                         <div
-                            class="px-2 py-1 border border-stone-700 text-[9px] font-mono font-bold text-stone-400 uppercase rounded-none">
+                            class="px-2 py-1 border border-stone-700 text-[9px] font-mono font-bold text-stone-400 uppercase rounded-none flex-shrink-0">
                             &amp;
                         </div>
 
-                        <div class="text-right">
-                            <div class="text-xs font-extrabold uppercase tracking-tight text-white">Pasig Suite</div>
+                        <div class="text-right flex-shrink-0">
+                            <div class="text-xs font-extrabold uppercase tracking-tight text-white">Tugbungan</div>
                             <div class="text-[9px] font-mono text-emerald-400 uppercase">Slots Open</div>
                         </div>
                     </div>
@@ -1509,7 +1509,7 @@ $currentUser = Session::user();
 
     <!-- Clinic Footer with Logo (Warm Linen Tone) -->
     <footer class="bg-[#EFECE6] text-stone-600 text-xs py-14 border-t border-[#E5E1D8]">
-        <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col items-center justify-center text-center md:text-left md:flex-row md:justify-between gap-6">
             <div class="flex items-center space-x-3.5 cursor-pointer select-none" onclick="handleBrandClick(event)"
                 title="Return to top">
                 <div
@@ -1517,22 +1517,12 @@ $currentUser = Session::user();
                     <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Logo"
                         class="w-full h-full object-contain">
                 </div>
-                <div>
+                <div class="text-left">
                     <p class="font-extrabold text-stone-950 text-sm tracking-tight"><?= APP_NAME ?></p>
                     <p class="text-[11px] text-stone-500 mt-0.5">Professional Healthcare & Clinical Dental Services</p>
                     <p class="text-[11px] text-stone-400 mt-1">&copy; <?= date('Y') ?> <?= APP_NAME ?>. All rights
                         reserved.</p>
                 </div>
-            </div>
-
-            <div class="flex items-center space-x-6 text-stone-600 font-medium">
-                <a href="#about" class="hover:text-stone-950 transition">About Us</a>
-                <a href="#services" class="hover:text-stone-950 transition">Services</a>
-                <a href="#dentists" class="hover:text-stone-950 transition">Dentists</a>
-                <a href="#locations" class="hover:text-stone-950 transition">Branches</a>
-                <a href="#booking-form" onclick="openBookingModal(event)" class="hover:text-stone-950 transition">Book Visit</a>
-                <a href="<?= BASE_URL ?>/index.php?page=login"
-                    class="text-stone-950 hover:underline font-bold transition">Staff Login &rarr;</a>
             </div>
         </div>
     </footer>

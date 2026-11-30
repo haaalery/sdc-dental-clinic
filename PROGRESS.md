@@ -255,7 +255,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Nov 30, 2026 | *(current)* | Fix: mobile hero `SDC DENTAL CARE` overlap resolved while preserving desktop layered hero |
+| Nov 30, 2026 | *(current)* | Fix: removed landing footer nav links & updated hero booking card to Downtown / Tugbungan Zamboanga City |
+| Nov 30, 2026 | `2001967` | Fix: mobile hero `SDC DENTAL CARE` overlap resolved while preserving desktop layered hero |
 | Nov 30, 2026 | `51b1967` | Fix: mobile responsive navigation drawer, topbar quick-action icons, notification drawer width, & landing page mobile menu |
 | Nov 30, 2026 | `5b91cb2` | Docs: added `CLIENT_DEMO_GUIDE.md` for client walkthrough |
 | Nov 30, 2026 | `142e86e` | Test & Fix: full E2E button/route/workflow audit (`tests/test_system_e2e.php` 17/17), `Invoice::getReceiptDetails()` fix, & `TESTING_REPORT.md` |
