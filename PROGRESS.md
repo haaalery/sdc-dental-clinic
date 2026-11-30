@@ -243,7 +243,6 @@
 - [ ] Patient retention report (returning vs. new patients per period)
 - [ ] Appointment no-show rate tracking
 - [ ] SMS or email notification integration for patient appointment reminders
-- [ ] Patient portal login (patient account to view own appointment history and invoices)
 - [ ] Export reports to PDF or Excel (financial summary, commission report)
 - [ ] Audit log / activity trail (who performed what action and when)
 - [ ] Two-factor authentication (2FA) for admin accounts
@@ -255,7 +254,9 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Nov 30, 2026 | *(current)* | Fix: removed landing footer nav links & updated hero booking card to Downtown / Tugbungan Zamboanga City |
+| Nov 30, 2026 | *(current)* | Docs: removed out-of-scope Patient portal login from Section 16 of `PROGRESS.md` |
+| Nov 30, 2026 | `9c77aaa` | Chore: added InfinityFree-compatible `database/test-schema.sql` |
+| Nov 30, 2026 | `da02b07` | Fix: removed landing footer nav links & updated hero booking card to Downtown / Tugbungan Zamboanga City |
 | Nov 30, 2026 | `2001967` | Fix: mobile hero `SDC DENTAL CARE` overlap resolved while preserving desktop layered hero |
 | Nov 30, 2026 | `51b1967` | Fix: mobile responsive navigation drawer, topbar quick-action icons, notification drawer width, & landing page mobile menu |
 | Nov 30, 2026 | `5b91cb2` | Docs: added `CLIENT_DEMO_GUIDE.md` for client walkthrough |
