@@ -171,9 +171,11 @@
 - [x] Booking success confirmation page
 - [x] Booked appointment appears in clinic appointment management system
 - [x] Guest booking (no registered patient account required)
-- [x] Landing page hero section redesign (Awwwards-style aesthetic)
+- [x] Landing page hero section redesign (3-layer 3D porcelain molar & chrome mirror cutout)
 - [x] Interactive treatment exhibition modal with photo filmstrip
-- [x] "Our Attending Dentists" section with expanding accordion cards
+- [x] "About Us" editorial spread & "Visit Us" branches (Downtown & Tugbungan) with Suite Photo / Live Map switcher
+- [x] "Our Attending Dentists" section with pure portrait cards
+- [x] Architectural pop-up online booking modal (preserving First Name, M.I., Last Name split)
 
 ---
 
@@ -209,6 +211,9 @@
 - [x] Invoice guest name fallback for online bookings without patient registration
 - [x] Report SQL fix — `branch_id` ambiguous column in multi-join queries
 - [x] `Database::fetchOne()` alias added for consistent query API across controllers
+- [x] `Invoice::getReceiptDetails()` `appointment_id` fix — resolved fatal `TypeError` on printable receipt generation
+- [x] Mobile responsive navigation drawer (`sidebar.php`, `topbar.php`) & mobile navbar menu (`landing.php`) — ensures all navigation, Staff Login, Booking, New Appointment, Register Patient, and Notification drawer buttons are visible and usable on mobile & PC
+- [x] Mobile hero overlap fix (`landing.php`) — stacked `SDC DENTAL CARE` cleanly below the 3D molar image on mobile while preserving the layered desktop hero composition
 
 ---
 
@@ -224,6 +229,9 @@
 ### ✅ 15. Automated Testing
 - [x] `tests/test_workflow_fixes.php` — 37 assertions: RBAC, name parsing, supply guard, invoicing, SQL audit (all passing ✅)
 - [x] `tests/test_notifications.php` — 12 assertions: table, role delivery, user delivery, unread count, timeAgo, markAsRead, markAllAsRead (all passing ✅)
+- [x] `tests/test_system_e2e.php` — 17 assertions: 42 routes, all view/JS buttons & `onclick` handlers, and live end-to-end DB workflow execution (all passing ✅)
+- [x] `TESTING_REPORT.md` — full testing report & step-by-step manual browser walkthrough
+- [x] `CLIENT_DEMO_GUIDE.md` — step-by-step client demonstration script & current system state summary
 
 ---
 
@@ -247,7 +255,13 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Nov 30, 2026 | *(current)* | Docs: verified test suites (12/12, 37/37) & marked Dashboard Trend Chart complete in `PROGRESS.md` |
+| Nov 30, 2026 | *(current)* | Fix: removed landing footer nav links & updated hero booking card to Downtown / Tugbungan Zamboanga City |
+| Nov 30, 2026 | `2001967` | Fix: mobile hero `SDC DENTAL CARE` overlap resolved while preserving desktop layered hero |
+| Nov 30, 2026 | `51b1967` | Fix: mobile responsive navigation drawer, topbar quick-action icons, notification drawer width, & landing page mobile menu |
+| Nov 30, 2026 | `5b91cb2` | Docs: added `CLIENT_DEMO_GUIDE.md` for client walkthrough |
+| Nov 30, 2026 | `142e86e` | Test & Fix: full E2E button/route/workflow audit (`tests/test_system_e2e.php` 17/17), `Invoice::getReceiptDetails()` fix, & `TESTING_REPORT.md` |
+| Nov 30, 2026 | `b2ae587` | Merge: `origin/rhon` landing page redesign (modal booking, About Us, Visit Us, mirror hero) preserving First/M.I./Last booking fields |
+| Nov 30, 2026 | `a9fe7a3` | Docs: verified test suites (12/12, 37/37) & marked Dashboard Trend Chart complete in `PROGRESS.md` |
 | Nov 28, 2026 | `18ac989` | Fix: UI inconsistencies — no_show filter, billing button shrink, topbar RBAC quick-action guards |
 | Nov 25, 2026 | `54743ea` | Fix: server-render notification badge, pre-render drawer, cache-busting |
 | Nov 25, 2026 | `efc5d52` | Feat: in-app notification system (bell, drawer, unread counter, role triggers, billing UI fix) |
