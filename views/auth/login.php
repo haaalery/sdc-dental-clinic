@@ -60,8 +60,13 @@ require_once __DIR__ . '/../../config/session.php';
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                             <i data-lucide="lock" class="w-4 h-4"></i>
                         </span>
-                        <input type="password" name="password" required placeholder="••••••••" 
-                               class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition">
+                        <input type="password" name="password" id="loginPasswordInput" required placeholder="••••••••" 
+                               class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition">
+                        <button type="button" onclick="toggleLoginPassword()" aria-label="Toggle password visibility" title="Show / Hide Password"
+                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700 transition cursor-pointer">
+                            <i id="loginPasswordEye" data-lucide="eye" class="w-4 h-4"></i>
+                            <i id="loginPasswordEyeOff" data-lucide="eye-off" class="w-4 h-4 hidden"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -99,6 +104,24 @@ require_once __DIR__ . '/../../config/session.php';
             </div>
         </div>
     </div>
-    <script>lucide.createIcons();</script>
+    <script>
+        lucide.createIcons();
+
+        function toggleLoginPassword() {
+            var input = document.getElementById('loginPasswordInput');
+            var eye = document.getElementById('loginPasswordEye');
+            var eyeOff = document.getElementById('loginPasswordEyeOff');
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                if (eye) eye.classList.add('hidden');
+                if (eyeOff) eyeOff.classList.remove('hidden');
+            } else {
+                input.type = 'password';
+                if (eye) eye.classList.remove('hidden');
+                if (eyeOff) eyeOff.classList.add('hidden');
+            }
+        }
+    </script>
 </body>
 </html>
