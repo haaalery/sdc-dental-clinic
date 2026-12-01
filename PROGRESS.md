@@ -254,7 +254,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 1, 2026 | *(current)* | Merge: `origin/rhon` (`f0062fd`) mobile/tablet hero centering & Downtown/Tugbungan branch seeders |
+| Dec 1, 2026 | *(current)* | Fix: raised `#mobileLandingMenu` z-index to `z-[45]` so burger menu never renders behind hero headline |
+| Dec 1, 2026 | `bed0ff2` | Merge: `origin/rhon` (`f0062fd`) mobile/tablet hero centering & Downtown/Tugbungan branch seeders |
 | Nov 30, 2026 | `f126c7a` | Docs: removed out-of-scope Patient portal login from Section 16 of `PROGRESS.md` |
 | Nov 30, 2026 | `9c77aaa` | Chore: added InfinityFree-compatible `database/test-schema.sql` |
 | Nov 30, 2026 | `da02b07` | Fix: removed landing footer nav links & updated hero booking card to Downtown / Tugbungan Zamboanga City |

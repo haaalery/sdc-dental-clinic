@@ -211,7 +211,7 @@ $currentUser = Session::user();
         </nav>
 
         <!-- Mobile / Tablet Slide-Down Navigation Drawer (Landing Page) -->
-        <div id="mobileLandingMenu" class="hidden lg:hidden fixed top-[65px] sm:top-[73px] left-0 w-full z-30 bg-white border-b border-stone-300 shadow-lg px-5 sm:px-8 py-5 space-y-4">
+        <div id="mobileLandingMenu" class="hidden lg:hidden fixed top-[65px] sm:top-[73px] left-0 w-full z-[45] bg-white border-b border-stone-300 shadow-lg px-5 sm:px-8 py-5 space-y-4">
             <div class="grid grid-cols-2 gap-3 uppercase font-mono text-[11px] font-bold tracking-[0.16em] text-stone-700">
                 <a href="#about" onclick="toggleMobileLandingMenu(false)" class="py-2 border-b border-stone-200 hover:text-black">About Us</a>
                 <a href="#services" onclick="toggleMobileLandingMenu(false)" class="py-2 border-b border-stone-200 hover:text-black">Services</a>
