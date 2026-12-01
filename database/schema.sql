@@ -42,6 +42,7 @@ CREATE TABLE `users` (
     `full_name` VARCHAR(100) NOT NULL,
     `email` VARCHAR(100) UNIQUE,
     `phone` VARCHAR(30),
+    `avatar_path` VARCHAR(255) NULL DEFAULT NULL,
     `status` ENUM('active', 'inactive') DEFAULT 'active',
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (`branch_id`) REFERENCES `branches`(`id`) ON DELETE SET NULL

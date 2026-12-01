@@ -56,6 +56,7 @@
 - [x] Role-specific sidebar navigation (each role only sees permitted modules)
 - [x] Role-specific topbar quick actions (New Appointment, Register Patient conditionally shown)
 - [x] Session flash messages (success, error) across all workflows
+- [x] User Profile & Avatar (`?page=profile`) — every role (`admin`, `dentist`, `front_desk`, `assistant`) can upload/remove a profile photo and edit contact info, displayed in sidebar & topbar
 
 ---
 
@@ -255,7 +256,9 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 1, 2026 | *(current)* | Feat: dentist treatment proposal & Admin verification/approval workflow (`TreatmentController`, `Treatment`, `views/treatments/index.php`) |
+| Dec 1, 2026 | *(current)* | Feat: user profile & avatar upload for all roles (`admin`, `dentist`, `front_desk`, `assistant`) |
+| Dec 1, 2026 | `da01168` | Fix: order treatment proposals by `id DESC` instead of non-existent `created_at` |
+| Dec 1, 2026 | `6294562` | Feat: dentist treatment proposal & Admin verification/approval workflow (`TreatmentController`, `Treatment`, `views/treatments/index.php`) |
 | Dec 1, 2026 | `e7c034c` | Feat: added show/hide password eye toggle on login page (`views/auth/login.php`) |
 | Dec 1, 2026 | `b3faa42` | Fix: raised `#mobileLandingMenu` z-index to `z-[45]` so burger menu never renders behind hero headline |
 | Dec 1, 2026 | `bed0ff2` | Merge: `origin/rhon` (`f0062fd`) mobile/tablet hero centering & Downtown/Tugbungan branch seeders |

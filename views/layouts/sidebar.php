@@ -114,13 +114,20 @@ $userRole = Session::role();
     <!-- User Profile & Branch Card at Bottom -->
     <div class="p-3.5 border-t border-slate-200 bg-slate-50/70">
         <div class="flex items-center space-x-3">
-            <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs border border-slate-300">
-                <?= strtoupper(substr($currentUser['full_name'] ?? 'U', 0, 1)) ?>
-            </div>
-            <div class="flex-1 min-w-0">
-                <p class="text-xs font-semibold text-slate-900 truncate"><?= htmlspecialchars($currentUser['full_name'] ?? 'User') ?></p>
-                <p class="text-[10px] text-slate-500 capitalize truncate"><?= htmlspecialchars(str_replace('_', ' ', $currentUser['role'] ?? 'Staff')) ?></p>
-            </div>
+            <a href="<?= BASE_URL ?>/index.php?page=profile" title="My Profile & Avatar" class="flex items-center space-x-3 flex-1 min-w-0 group">
+                <?php if (!empty($currentUser['avatar_path'])): ?>
+                    <img src="<?= BASE_URL ?>/<?= htmlspecialchars($currentUser['avatar_path']) ?>" alt="Avatar"
+                         class="w-8 h-8 rounded-full object-cover border border-slate-300 flex-shrink-0 group-hover:ring-2 group-hover:ring-slate-400 transition">
+                <?php else: ?>
+                    <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs border border-slate-300 flex-shrink-0 group-hover:bg-slate-900 group-hover:text-white transition">
+                        <?= strtoupper(substr($currentUser['full_name'] ?? 'U', 0, 1)) ?>
+                    </div>
+                <?php endif; ?>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-semibold text-slate-900 truncate group-hover:underline"><?= htmlspecialchars($currentUser['full_name'] ?? 'User') ?></p>
+                    <p class="text-[10px] text-slate-500 capitalize truncate"><?= htmlspecialchars(str_replace('_', ' ', $currentUser['role'] ?? 'Staff')) ?></p>
+                </div>
+            </a>
             <a href="<?= BASE_URL ?>/index.php?page=logout" title="Sign Out" class="text-slate-400 hover:text-rose-600 transition p-1">
                 <i data-lucide="log-out" class="w-4 h-4"></i>
             </a>

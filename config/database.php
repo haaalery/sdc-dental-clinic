@@ -95,6 +95,12 @@ class Database {
                 self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `rejection_reason` VARCHAR(255) NULL AFTER `approved_by`");
                 self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `approved_at` TIMESTAMP NULL AFTER `rejection_reason`");
             }
+
+            // 8. Ensure users supports profile avatar
+            $avatarCol = self::$instance->query("SHOW COLUMNS FROM `users` LIKE 'avatar_path'")->fetch();
+            if (!$avatarCol) {
+                self::$instance->exec("ALTER TABLE `users` ADD COLUMN `avatar_path` VARCHAR(255) NULL DEFAULT NULL AFTER `phone`");
+            }
         } catch (Throwable $e) {
             // Gracefully ignore if tables do not exist yet or privileges restricted
         }

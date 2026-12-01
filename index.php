@@ -43,6 +43,15 @@ switch ($page) {
     case 'logout':
         (new AuthController())->logout();
         break;
+    case 'profile':
+        (new AuthController())->profile();
+        break;
+    case 'profile_avatar':
+        (new AuthController())->uploadAvatar();
+        break;
+    case 'profile_update':
+        (new AuthController())->updateProfile();
+        break;
 
     // Dashboards
     case 'dashboard':

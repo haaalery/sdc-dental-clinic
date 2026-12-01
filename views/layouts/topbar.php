@@ -187,12 +187,21 @@ if ($currentUser) {
             }
         </script>
 
-        <!-- User Role Pill -->
-        <div class="hidden sm:flex items-center space-x-2 pl-2 border-l border-slate-200 text-xs">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-medium bg-slate-100 text-slate-700 border border-slate-200 capitalize text-[11px]">
+        <!-- User Avatar & Role Link to Profile -->
+        <a href="<?= BASE_URL ?>/index.php?page=profile" title="My Profile & Avatar"
+           class="flex items-center space-x-2 pl-2 border-l border-slate-200 text-xs group">
+            <?php if (!empty($currentUser['avatar_path'])): ?>
+                <img src="<?= BASE_URL ?>/<?= htmlspecialchars($currentUser['avatar_path']) ?>" alt="Avatar"
+                     class="w-7 h-7 rounded-full object-cover border border-slate-300 group-hover:ring-2 group-hover:ring-slate-400 transition">
+            <?php else: ?>
+                <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-[11px] border border-slate-300 group-hover:bg-slate-900 group-hover:text-white transition">
+                    <?= strtoupper(substr($currentUser['full_name'] ?? 'U', 0, 1)) ?>
+                </span>
+            <?php endif; ?>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full font-medium bg-slate-100 text-slate-700 border border-slate-200 capitalize text-[11px] group-hover:bg-slate-200 transition">
                 <?= htmlspecialchars(str_replace('_', ' ', $currentUser['role'])) ?>
             </span>
-        </div>
+        </a>
     </div>
 </header>
 

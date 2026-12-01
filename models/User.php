@@ -86,5 +86,18 @@ class User {
                                   LEFT JOIN dentists d ON d.user_id = u.id 
                                   ORDER BY u.id ASC");
     }
+
+    public static function updateAvatar(int $userId, ?string $avatarPath): bool {
+        Database::query("UPDATE users SET avatar_path = ? WHERE id = ?", [$avatarPath, $userId]);
+        return true;
+    }
+
+    public static function updateProfile(int $userId, array $data): bool {
+        Database::query(
+            "UPDATE users SET full_name = ?, email = ?, phone = ? WHERE id = ?",
+            [$data['full_name'], $data['email'] ?: null, $data['phone'] ?: null, $userId]
+        );
+        return true;
+    }
 }
 
