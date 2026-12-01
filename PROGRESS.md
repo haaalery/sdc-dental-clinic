@@ -233,7 +233,7 @@
 - [x] `tests/test_notifications.php` — 12 assertions: table, role delivery, user delivery, unread count, timeAgo, markAsRead, markAllAsRead (all passing ✅)
 - [x] `tests/test_system_e2e.php` — 17 assertions: 42 routes, all view/JS buttons & `onclick` handlers, and live end-to-end DB workflow execution (all passing ✅)
 - [x] `TESTING_REPORT.md` — full testing report & step-by-step manual browser walkthrough
-- [x] `CLIENT_DEMO_GUIDE.md` — step-by-step client demonstration script & current system state summary
+- [x] `CLIENT_DEMO_GUIDE.md` — complete page-by-page functionality showcase & live client demonstration flow
 
 ---
 
@@ -256,7 +256,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 1, 2026 | *(current)* | Fix: realigned hero typography & `SDC DENTAL CARE` vertical offset across laptops, tablets, and phones |
+| Dec 1, 2026 | *(current)* | Verify & Docs: full PHP syntax lint + 68/68 automated checks passing; updated `CLIENT_DEMO_GUIDE.md` with complete page showcase & demo flow |
+| Dec 1, 2026 | `51d49bc` | Fix: realigned hero typography & `SDC DENTAL CARE` vertical offset across laptops, tablets, and phones |
 | Dec 1, 2026 | `6f2b52e` | Feat: user profile & avatar upload for all roles (`admin`, `dentist`, `front_desk`, `assistant`) |
 | Dec 1, 2026 | `da01168` | Fix: order treatment proposals by `id DESC` instead of non-existent `created_at` |
 | Dec 1, 2026 | `6294562` | Feat: dentist treatment proposal & Admin verification/approval workflow (`TreatmentController`, `Treatment`, `views/treatments/index.php`) |
