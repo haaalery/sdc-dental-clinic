@@ -9,11 +9,43 @@ require_once __DIR__ . '/User.php';
 
 class Treatment {
     public static function getAll(): array {
-        return Database::fetchAll("SELECT * FROM treatments ORDER BY category ASC, treatment_name ASC");
+        return Database::fetchAll("SELECT t.*, u.full_name as proposed_by_name 
+                                   FROM treatments t 
+                                   LEFT JOIN users u ON t.proposed_by = u.id 
+                                   ORDER BY t.category ASC, t.treatment_name ASC");
+    }
+
+    public static function getApproved(): array {
+        return Database::fetchAll("SELECT t.*, u.full_name as proposed_by_name 
+                                   FROM treatments t 
+                                   LEFT JOIN users u ON t.proposed_by = u.id 
+                                   WHERE t.approval_status = 'approved' 
+                                   ORDER BY t.category ASC, t.treatment_name ASC");
     }
 
     public static function getActive(): array {
-        return Database::fetchAll("SELECT * FROM treatments WHERE is_active = 1 ORDER BY category ASC, treatment_name ASC");
+        return Database::fetchAll("SELECT * FROM treatments WHERE is_active = 1 AND approval_status = 'approved' ORDER BY category ASC, treatment_name ASC");
+    }
+
+    public static function getPendingProposals(): array {
+        return Database::fetchAll("SELECT t.*, u.full_name as proposed_by_name 
+                                   FROM treatments t 
+                                   LEFT JOIN users u ON t.proposed_by = u.id 
+                                   WHERE t.approval_status = 'pending' 
+                                   ORDER BY t.created_at DESC, t.id DESC");
+    }
+
+    public static function getProposedByUser(int $userId): array {
+        return Database::fetchAll("SELECT * FROM treatments WHERE proposed_by = ? ORDER BY created_at DESC, id DESC", [$userId]);
+    }
+
+    public static function generateCode(): string {
+        $last = Database::fetchValue("SELECT treatment_code FROM treatments WHERE treatment_code LIKE 'TRT-%' ORDER BY id DESC LIMIT 1");
+        $nextNum = 1;
+        if ($last && preg_match('/TRT-(\d+)/', $last, $m)) {
+            $nextNum = (int)$m[1] + 1;
+        }
+        return 'TRT-' . str_pad((string)$nextNum, 3, '0', STR_PAD_LEFT);
     }
 
     public static function findById(int $id): ?array {
@@ -21,8 +53,8 @@ class Treatment {
     }
 
     public static function create(array $data): int {
-        $sql = "INSERT INTO treatments (treatment_code, treatment_name, category, standard_price, fixed_commission_rate, description, is_active) 
-                VALUES (?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO treatments (treatment_code, treatment_name, category, standard_price, fixed_commission_rate, description, is_active, approval_status) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'approved')";
         Database::query($sql, [
             $data['treatment_code'],
             $data['treatment_name'],
@@ -33,6 +65,48 @@ class Treatment {
             isset($data['is_active']) ? (int)$data['is_active'] : 1
         ]);
         return (int) Database::lastInsertId();
+    }
+
+    public static function propose(array $data, int $proposedByUserId): int {
+        $code = !empty($data['treatment_code']) ? $data['treatment_code'] : self::generateCode();
+        $sql = "INSERT INTO treatments (treatment_code, treatment_name, category, standard_price, fixed_commission_rate, description, is_active, approval_status, proposed_by) 
+                VALUES (?, ?, ?, ?, 30.00, ?, 0, 'pending', ?)";
+        Database::query($sql, [
+            $code,
+            $data['treatment_name'],
+            $data['category'] ?? 'General',
+            $data['standard_price'],
+            $data['description'] ?? null,
+            $proposedByUserId
+        ]);
+        return (int) Database::lastInsertId();
+    }
+
+    public static function approveProposal(int $id, array $data, int $adminUserId): bool {
+        $sql = "UPDATE treatments 
+                SET treatment_code = ?, treatment_name = ?, category = ?, standard_price = ?, fixed_commission_rate = ?, 
+                    description = ?, is_active = ?, approval_status = 'approved', approved_by = ?, rejection_reason = NULL, approved_at = NOW() 
+                WHERE id = ?";
+        Database::query($sql, [
+            $data['treatment_code'],
+            $data['treatment_name'],
+            $data['category'] ?? 'General',
+            $data['standard_price'],
+            $data['fixed_commission_rate'] ?? 30.00,
+            $data['description'] ?? null,
+            isset($data['is_active']) ? (int)$data['is_active'] : 1,
+            $adminUserId,
+            $id
+        ]);
+        return true;
+    }
+
+    public static function rejectProposal(int $id, ?string $reason, int $adminUserId): bool {
+        $sql = "UPDATE treatments 
+                SET is_active = 0, approval_status = 'rejected', approved_by = ?, rejection_reason = ?, approved_at = NOW() 
+                WHERE id = ?";
+        Database::query($sql, [$adminUserId, $reason ?: 'Declined by Admin', $id]);
+        return true;
     }
 
     public static function update(int $id, array $data): bool {

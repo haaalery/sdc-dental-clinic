@@ -15,7 +15,10 @@ class TreatmentController
     public function index(): void
     {
         Session::requireLogin();
-        $treatments = Treatment::getAll();
+        $user = Session::user();
+        $treatments = Treatment::getApproved();
+        $pendingProposals = ($user['role'] === 'admin') ? Treatment::getPendingProposals() : [];
+        $myProposals = ($user['role'] === 'dentist') ? Treatment::getProposedByUser((int)$user['id']) : [];
         require_once __DIR__ . '/../views/treatments/index.php';
     }
 
@@ -74,6 +77,153 @@ class TreatmentController
 
             Treatment::update($id, $data);
             Session::flash('success', 'Treatment catalog entry updated.');
+        } catch (Throwable $e) {
+            Session::flash('error', $e->getMessage());
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=treatments');
+        exit;
+    }
+
+    /**
+     * Dentist proposes a new treatment for Admin verification & approval
+     */
+    public function propose(): void
+    {
+        Session::requireRole(['dentist', 'admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=treatments');
+            exit;
+        }
+
+        $user = Session::user();
+        try {
+            $data = [
+                'treatment_code' => trim($_POST['treatment_code'] ?? ''),
+                'treatment_name' => trim($_POST['treatment_name'] ?? ''),
+                'category'       => trim($_POST['category'] ?? 'General'),
+                'standard_price' => (float) ($_POST['standard_price'] ?? 0),
+                'description'    => trim($_POST['description'] ?? ''),
+            ];
+
+            if (empty($data['treatment_name']) || $data['standard_price'] <= 0) {
+                throw new Exception("Please enter a valid treatment name and suggested price.");
+            }
+
+            $newId = Treatment::propose($data, (int)$user['id']);
+
+            try {
+                Notification::sendToRole(
+                    'admin',
+                    'treatment',
+                    'New Treatment Proposal',
+                    "{$user['full_name']} proposed \"{$data['treatment_name']}\" (" . APP_CURRENCY . number_format($data['standard_price'], 2) . ") for review.",
+                    BASE_URL . '/index.php?page=treatments',
+                    !empty($user['branch_id']) ? (int)$user['branch_id'] : null
+                );
+            } catch (Throwable $notifEx) {}
+
+            Session::flash('success', 'Treatment proposal submitted! It will appear in the catalog once verified and approved by an Admin.');
+        } catch (Throwable $e) {
+            Session::flash('error', $e->getMessage());
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=treatments');
+        exit;
+    }
+
+    /**
+     * Admin verifies, adjusts (price/commission/code), and approves a dentist's treatment proposal
+     */
+    public function approveProposal(): void
+    {
+        Session::requireRole(['admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=treatments');
+            exit;
+        }
+
+        $admin = Session::user();
+        $id = (int) ($_POST['id'] ?? 0);
+        try {
+            $existing = Treatment::findById($id);
+            if (!$existing) {
+                throw new Exception("Proposed treatment not found.");
+            }
+
+            $data = [
+                'treatment_code'        => trim($_POST['treatment_code'] ?? $existing['treatment_code']),
+                'treatment_name'        => trim($_POST['treatment_name'] ?? $existing['treatment_name']),
+                'category'              => trim($_POST['category'] ?? $existing['category']),
+                'standard_price'        => (float) ($_POST['standard_price'] ?? $existing['standard_price']),
+                'fixed_commission_rate' => (float) ($_POST['fixed_commission_rate'] ?? 30.00),
+                'description'           => trim($_POST['description'] ?? ''),
+                'is_active'             => isset($_POST['is_active']) ? 1 : 0,
+            ];
+
+            if (empty($data['treatment_code']) || empty($data['treatment_name']) || $data['standard_price'] <= 0) {
+                throw new Exception("Please verify treatment code, name, and standard price before approving.");
+            }
+
+            Treatment::approveProposal($id, $data, (int)$admin['id']);
+
+            if (!empty($existing['proposed_by'])) {
+                try {
+                    Notification::sendToUser(
+                        (int)$existing['proposed_by'],
+                        'treatment',
+                        'Treatment Proposal Approved',
+                        "Admin approved \"{$data['treatment_name']}\" ({$data['treatment_code']}) at " . APP_CURRENCY . number_format($data['standard_price'], 2) . ".",
+                        BASE_URL . '/index.php?page=treatments'
+                    );
+                } catch (Throwable $notifEx) {}
+            }
+
+            Session::flash('success', "Treatment \"{$data['treatment_name']}\" verified and approved into the catalog.");
+        } catch (Throwable $e) {
+            Session::flash('error', $e->getMessage());
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=treatments');
+        exit;
+    }
+
+    /**
+     * Admin declines a dentist's treatment proposal with optional reason
+     */
+    public function rejectProposal(): void
+    {
+        Session::requireRole(['admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=treatments');
+            exit;
+        }
+
+        $admin = Session::user();
+        $id = (int) ($_POST['id'] ?? 0);
+        $reason = trim($_POST['rejection_reason'] ?? '');
+        try {
+            $existing = Treatment::findById($id);
+            if (!$existing) {
+                throw new Exception("Proposed treatment not found.");
+            }
+
+            Treatment::rejectProposal($id, $reason, (int)$admin['id']);
+
+            if (!empty($existing['proposed_by'])) {
+                try {
+                    $msg = "Admin declined your proposal \"{$existing['treatment_name']}\"" . ($reason ? ": {$reason}" : '.');
+                    Notification::sendToUser(
+                        (int)$existing['proposed_by'],
+                        'treatment',
+                        'Treatment Proposal Declined',
+                        $msg,
+                        BASE_URL . '/index.php?page=treatments'
+                    );
+                } catch (Throwable $notifEx) {}
+            }
+
+            Session::flash('success', "Proposal \"{$existing['treatment_name']}\" was declined.");
         } catch (Throwable $e) {
             Session::flash('error', $e->getMessage());
         }

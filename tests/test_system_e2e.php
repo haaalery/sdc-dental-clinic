@@ -138,6 +138,7 @@ $createdIds = [
     'supply_id'       => null,
     'supply_orig'     => null,
     'notif_ids'       => [],
+    'proposed_trt_id' => null,
 ];
 
 try {
@@ -305,6 +306,34 @@ try {
     $unreadAfter = Notification::getUnreadCount((int)$fdUser['id'], 'front_desk', (int)$fdUser['branch_id']);
     check($notifId > 0 && $unreadAfter < $unreadBefore, 'Notification delivery and markAsRead update unread counter accurately', 'Notifications');
 
+    // 9. Dentist Treatment Proposal & Admin Verification/Approval Workflow
+    $dentistUserId = (int)($dentist['user_id'] ?? 2);
+    $proposedTrtId = Treatment::propose([
+        'treatment_name' => 'E2E Zirconia Crown Proposal',
+        'category'       => 'Prosthodontics',
+        'standard_price' => 15000.00,
+        'description'    => 'E2E proposal test',
+    ], $dentistUserId);
+    $createdIds['proposed_trt_id'] = $proposedTrtId;
+    $activeIdsBefore = array_column(Treatment::getActive(), 'id');
+    $proposedRow = Treatment::findById($proposedTrtId);
+    check($proposedRow && $proposedRow['approval_status'] === 'pending' && (int)$proposedRow['is_active'] === 0 && !in_array($proposedTrtId, $activeIdsBefore),
+        'Dentist treatment proposal stays pending & hidden from active catalog until Admin approves', 'Treatments');
+
+    Treatment::approveProposal($proposedTrtId, [
+        'treatment_code'        => $proposedRow['treatment_code'],
+        'treatment_name'        => 'E2E Zirconia Crown Approved',
+        'category'              => 'Prosthodontics',
+        'standard_price'        => 16000.00,
+        'fixed_commission_rate' => 40.00,
+        'description'           => 'Verified by Admin',
+        'is_active'             => 1,
+    ], $adminId);
+    $approvedRow = Treatment::findById($proposedTrtId);
+    $activeIdsAfter = array_column(Treatment::getActive(), 'id');
+    check($approvedRow && $approvedRow['approval_status'] === 'approved' && (float)$approvedRow['standard_price'] === 16000.00 && (float)$approvedRow['fixed_commission_rate'] === 40.00 && in_array($proposedTrtId, $activeIdsAfter),
+        'Admin verifies & approves treatment proposal into active catalog', 'Treatments');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {
@@ -340,6 +369,9 @@ try {
     }
     if (!empty($createdIds['patient_id'])) {
         Database::query("DELETE FROM patients WHERE id = ?", [$createdIds['patient_id']]);
+    }
+    if (!empty($createdIds['proposed_trt_id'])) {
+        Database::query("DELETE FROM treatments WHERE id = ?", [$createdIds['proposed_trt_id']]);
     }
 }
 

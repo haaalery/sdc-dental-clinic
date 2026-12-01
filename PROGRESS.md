@@ -88,6 +88,7 @@
 
 ### ✅ 5. Clinical Treatments & Procedures
 - [x] Treatment catalog management (admin-only create/edit)
+- [x] Dentist treatment proposal workflow — dentists can propose new treatments (`pending`), Admin verifies pricing/commission and approves or declines before activation (with bell notifications)
 - [x] Treatment categories, standard price, and fixed commission rate per treatment
 - [x] Dentist records performed treatment under appointment
 - [x] Actual price entry (can differ from standard)
@@ -254,7 +255,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 1, 2026 | *(current)* | Feat: added show/hide password eye toggle on login page (`views/auth/login.php`) |
+| Dec 1, 2026 | *(current)* | Feat: dentist treatment proposal & Admin verification/approval workflow (`TreatmentController`, `Treatment`, `views/treatments/index.php`) |
+| Dec 1, 2026 | `e7c034c` | Feat: added show/hide password eye toggle on login page (`views/auth/login.php`) |
 | Dec 1, 2026 | `b3faa42` | Fix: raised `#mobileLandingMenu` z-index to `z-[45]` so burger menu never renders behind hero headline |
 | Dec 1, 2026 | `bed0ff2` | Merge: `origin/rhon` (`f0062fd`) mobile/tablet hero centering & Downtown/Tugbungan branch seeders |
 | Nov 30, 2026 | `f126c7a` | Docs: removed out-of-scope Patient portal login from Section 16 of `PROGRESS.md` |

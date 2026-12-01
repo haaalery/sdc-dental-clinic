@@ -85,6 +85,16 @@ class Database {
                 `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 INDEX `idx_notif_user` (`user_id`, `role`, `is_read`, `created_at`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+            // 7. Ensure treatments supports dentist proposal & admin approval workflow
+            $approvalCol = self::$instance->query("SHOW COLUMNS FROM `treatments` LIKE 'approval_status'")->fetch();
+            if (!$approvalCol) {
+                self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `approval_status` ENUM('approved', 'pending', 'rejected') NOT NULL DEFAULT 'approved' AFTER `is_active`");
+                self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `proposed_by` INT NULL AFTER `approval_status`");
+                self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `approved_by` INT NULL AFTER `proposed_by`");
+                self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `rejection_reason` VARCHAR(255) NULL AFTER `approved_by`");
+                self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `approved_at` TIMESTAMP NULL AFTER `rejection_reason`");
+            }
         } catch (Throwable $e) {
             // Gracefully ignore if tables do not exist yet or privileges restricted
         }

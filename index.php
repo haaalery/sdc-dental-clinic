@@ -102,6 +102,15 @@ switch ($page) {
     case 'treatment_update':
         (new TreatmentController())->update();
         break;
+    case 'treatment_propose':
+        (new TreatmentController())->propose();
+        break;
+    case 'treatment_approve':
+        (new TreatmentController())->approveProposal();
+        break;
+    case 'treatment_reject':
+        (new TreatmentController())->rejectProposal();
+        break;
     case 'treatment_record_performed':
         (new TreatmentController())->recordPerformed();
         break;

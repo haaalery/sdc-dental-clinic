@@ -99,7 +99,13 @@ CREATE TABLE `treatments` (
     `standard_price` DECIMAL(10,2) NOT NULL,
     `fixed_commission_rate` DECIMAL(5,2) NOT NULL DEFAULT 30.00,
     `description` TEXT,
-    `is_active` TINYINT(1) DEFAULT 1
+    `is_active` TINYINT(1) DEFAULT 1,
+    `approval_status` ENUM('approved', 'pending', 'rejected') NOT NULL DEFAULT 'approved',
+    `proposed_by` INT NULL,
+    `approved_by` INT NULL,
+    `rejection_reason` VARCHAR(255) NULL,
+    `approved_at` TIMESTAMP NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 7. Appointments & Online Booking
