@@ -256,7 +256,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 1, 2026 | *(current)* | Feat: user profile & avatar upload for all roles (`admin`, `dentist`, `front_desk`, `assistant`) |
+| Dec 1, 2026 | *(current)* | Fix: realigned hero typography & `SDC DENTAL CARE` vertical offset across laptops, tablets, and phones |
+| Dec 1, 2026 | `6f2b52e` | Feat: user profile & avatar upload for all roles (`admin`, `dentist`, `front_desk`, `assistant`) |
 | Dec 1, 2026 | `da01168` | Fix: order treatment proposals by `id DESC` instead of non-existent `created_at` |
 | Dec 1, 2026 | `6294562` | Feat: dentist treatment proposal & Admin verification/approval workflow (`TreatmentController`, `Treatment`, `views/treatments/index.php`) |
 | Dec 1, 2026 | `e7c034c` | Feat: added show/hide password eye toggle on login page (`views/auth/login.php`) |

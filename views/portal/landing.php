@@ -242,7 +242,7 @@ $currentUser = Session::user();
 
         <!-- 2. Main Hero Canvas: Cloned Multi-Layer 3D Porcelain Tooth & Mirror Composition -->
         <div
-            class="w-full flex-1 min-h-0 lg:min-h-0 relative flex flex-col justify-between px-5 sm:px-8 lg:px-14 py-6 lg:py-8 overflow-hidden">
+            class="w-full flex-1 min-h-[620px] lg:min-h-[640px] relative flex flex-col justify-between px-5 sm:px-8 lg:px-14 py-4 sm:py-6 xl:py-8 overflow-hidden">
 
             <!-- Architectural Corner Crosshairs -->
             <span
@@ -271,11 +271,11 @@ $currentUser = Session::user();
                     class="w-full max-w-[500px] sm:max-w-[580px] max-h-full lg:max-w-none lg:w-auto lg:h-[97%] h-auto object-contain rounded-none">
             </div>
 
-            <!-- LAYER 2 (z-20): Giant Monumental Full-Width Typography (Centered over Tooth on all viewports) -->
+            <!-- LAYER 2 (z-20): Giant Monumental Full-Width Typography (Centered over Tooth on all viewports, clear of top copy on laptops) -->
             <div
-                class="absolute inset-x-0 top-[48%] sm:top-[49%] lg:top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-2 sm:px-4 overflow-hidden">
+                class="absolute inset-x-0 top-[52%] sm:top-[53%] lg:top-[58%] xl:top-[55%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-2 sm:px-4 overflow-hidden">
                 <h2
-                    class="text-[9.6vw] sm:text-[10vw] lg:text-[10.4vw] font-black uppercase tracking-tighter leading-none text-stone-950 whitespace-nowrap text-center">
+                    class="text-[9.4vw] sm:text-[9.8vw] lg:text-[9.4vw] xl:text-[10.2vw] font-black uppercase tracking-tighter leading-none text-stone-950 whitespace-nowrap text-center">
                     SDC&nbsp;DENTAL&nbsp;CARE
                 </h2>
             </div>
@@ -291,12 +291,12 @@ $currentUser = Session::user();
 
             <!-- LAYER 3A (z-30): TOP ROW (Top-Left Display Headline + Subcopy & Top-Right 01 / OUR APPROACH Card) -->
             <div
-                class="relative z-30 flex flex-row items-start justify-between gap-4 lg:pl-10 xl:pl-16 pt-1 lg:pt-3">
+                class="relative z-30 flex flex-row items-start justify-between gap-4 lg:pl-10 xl:pl-16 pt-1 xl:pt-3">
 
                 <!-- Top-Left: Large 3-Line Staggered Display Headline + Editorial Subcopy -->
                 <div class="bg-transparent p-0 rounded-none">
                     <h1
-                        class="text-[1.95rem] sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem] font-black tracking-tight uppercase leading-[0.92] text-black font-sans">
+                        class="text-[1.95rem] sm:text-5xl lg:text-[2.75rem] xl:text-[3.75rem] font-black tracking-tight uppercase leading-[0.92] text-black font-sans">
                         <span class="block pl-4 sm:pl-10">CRAFTING</span>
                         <span class="block">CONFIDENT</span>
                         <span class="inline-flex items-center pl-4 sm:pl-10 gap-2.5 sm:gap-4">
@@ -310,7 +310,7 @@ $currentUser = Session::user();
 
                     <!-- Short Divider Dash + Sub-Headline & Body Copy (Cloned from Reference) -->
                     <div class="max-w-[260px] sm:max-w-[295px] bg-white/80 sm:bg-transparent px-1 sm:px-0 py-0.5 sm:py-0">
-                        <div class="w-6 h-[1.5px] bg-stone-400 mt-3 sm:mt-4 mb-2 sm:mb-2.5"></div>
+                        <div class="w-6 h-[1.5px] bg-stone-400 mt-2.5 sm:mt-3 xl:mt-4 mb-1.5 sm:mb-2 xl:mb-2.5"></div>
                         <h3 class="text-[13px] sm:text-[15px] font-bold text-stone-950 tracking-tight leading-snug">
                             Dentistry, designed around you.
                         </h3>
