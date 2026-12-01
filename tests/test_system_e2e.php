@@ -316,8 +316,10 @@ try {
     ], $dentistUserId);
     $createdIds['proposed_trt_id'] = $proposedTrtId;
     $activeIdsBefore = array_column(Treatment::getActive(), 'id');
+    $pendingIds = array_column(Treatment::getPendingProposals(), 'id');
+    $myProposalIds = array_column(Treatment::getProposedByUser($dentistUserId), 'id');
     $proposedRow = Treatment::findById($proposedTrtId);
-    check($proposedRow && $proposedRow['approval_status'] === 'pending' && (int)$proposedRow['is_active'] === 0 && !in_array($proposedTrtId, $activeIdsBefore),
+    check($proposedRow && $proposedRow['approval_status'] === 'pending' && (int)$proposedRow['is_active'] === 0 && !in_array($proposedTrtId, $activeIdsBefore) && in_array($proposedTrtId, $pendingIds) && in_array($proposedTrtId, $myProposalIds),
         'Dentist treatment proposal stays pending & hidden from active catalog until Admin approves', 'Treatments');
 
     Treatment::approveProposal($proposedTrtId, [

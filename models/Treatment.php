@@ -32,11 +32,11 @@ class Treatment {
                                    FROM treatments t 
                                    LEFT JOIN users u ON t.proposed_by = u.id 
                                    WHERE t.approval_status = 'pending' 
-                                   ORDER BY t.created_at DESC, t.id DESC");
+                                   ORDER BY t.id DESC");
     }
 
     public static function getProposedByUser(int $userId): array {
-        return Database::fetchAll("SELECT * FROM treatments WHERE proposed_by = ? ORDER BY created_at DESC, id DESC", [$userId]);
+        return Database::fetchAll("SELECT * FROM treatments WHERE proposed_by = ? ORDER BY id DESC", [$userId]);
     }
 
     public static function generateCode(): string {
