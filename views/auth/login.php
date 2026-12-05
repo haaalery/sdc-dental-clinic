@@ -11,221 +11,149 @@ require_once __DIR__ . '/../../config/session.php';
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-editorial { font-family: 'Playfair Display', Georgia, serif; }
     </style>
 </head>
-<body class="bg-[#FAF9F5] text-stone-900 antialiased min-h-screen flex flex-col lg:grid lg:grid-cols-12 select-none">
+<body class="bg-[#FAF8F2] text-[#062825] antialiased min-h-screen flex flex-col lg:grid lg:grid-cols-12">
 
-    <!-- LEFT PANEL (Desktop Architectural Brand Showcase — Pure Visuals, Layered Typography & Zero Round Borders) -->
-    <aside class="hidden lg:flex lg:col-span-6 bg-white border-r border-[#E5E1D8] flex-col justify-between relative overflow-hidden">
+    <!-- LEFT PANEL: Deep Forest Teal with Porcelain Magnolia Sculpture -->
+    <aside class="relative lg:col-span-7 bg-[#062825] min-h-[220px] sm:min-h-[280px] lg:min-h-screen overflow-hidden flex flex-col justify-between">
+        <!-- Porcelain Flower Studio Visual -->
+        <img src="<?= BASE_URL ?>/assets/images/login_porcelain_flower.png"
+             alt="SDC Dental Care"
+             class="absolute inset-0 w-full h-full object-cover object-left-bottom pointer-events-none select-none">
 
-        <!-- Top Brand Bar -->
-        <div class="relative z-30 px-10 xl:px-14 pt-8 pb-6 flex items-center justify-between border-b border-[#EFECE6]">
-            <a href="<?= BASE_URL ?>/index.php" class="flex items-center space-x-3 group">
-                <div class="w-10 h-10 bg-black flex items-center justify-center p-1.5 rounded-none flex-shrink-0">
-                    <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care Logo" class="w-full h-full object-contain">
-                </div>
-                <div>
-                    <span class="text-base font-extrabold text-black tracking-tight leading-none uppercase block">SDC DENTAL</span>
-                    <span class="text-[9px] text-stone-500 font-mono tracking-[0.2em] uppercase font-bold mt-1 block">Clinical Atelier</span>
-                </div>
-            </a>
+        <!-- Subtle top gradient so brand stays crisp on any screen -->
+        <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#062825]/80 to-transparent pointer-events-none"></div>
 
-            <a href="<?= BASE_URL ?>/index.php"
-               class="inline-flex items-center space-x-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-stone-500 hover:text-black transition">
-                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                <span>Clinic Website</span>
-            </a>
-        </div>
-
-        <!-- Center Editorial Statement -->
-        <div class="relative z-20 px-10 xl:px-14 pt-10 pb-4">
-            <span class="text-[10px] font-mono uppercase tracking-[0.25em] font-bold text-stone-400 block mb-3">
-                STAFF &amp; CLINICAL PORTAL
-            </span>
-
-            <h1 class="text-4xl xl:text-[3.1rem] font-black tracking-tight uppercase leading-[0.94] text-stone-950">
-                CLINICAL CARE<br>
-                MANAGEMENT<span class="font-serif italic font-normal text-stone-400">.</span>
-            </h1>
-
-            <div class="w-6 h-[1.5px] bg-stone-400 my-5"></div>
-
-            <p class="text-xs xl:text-sm text-stone-600 leading-relaxed max-w-md font-normal">
-                Unified scheduling, patient records, treatment workflows, inventory control, and branch billing across Downtown and Tugbungan.
-            </p>
-        </div>
-
-        <!-- Lower Layered 3D Tooth & Mirror Showcase (Echoing Hero Composition) -->
-        <div class="relative flex-1 min-h-[260px] flex items-end justify-center overflow-hidden px-8 pt-2">
-            <!-- Monumental Background Wordmark -->
-            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-0">
-                <span class="text-[7.5vw] font-black uppercase tracking-tighter leading-none text-stone-950/[0.04] whitespace-nowrap">
-                    SDC&nbsp;DENTAL
+        <!-- Top-Left Brand -->
+        <div class="relative z-10 p-6 sm:p-10 lg:p-12">
+            <a href="<?= BASE_URL ?>/index.php" class="inline-flex items-center space-x-3 group">
+                <img src="<?= BASE_URL ?>/assets/images/logo.png"
+                     alt="SDC Dental Care Logo"
+                     class="w-8 h-8 sm:w-9 sm:h-9 object-contain flex-shrink-0">
+                <span class="font-editorial text-xl sm:text-2xl text-white tracking-tight font-normal">
+                    SDC Dental Care
                 </span>
-            </div>
-
-            <!-- Centered 3D Porcelain Molar Tooth & Mirror -->
-            <img src="<?= BASE_URL ?>/assets/images/dental_tooth_mirror_base.png"
-                 alt="SDC Dental Care"
-                 class="relative z-10 h-[92%] max-h-[340px] w-auto object-contain">
-        </div>
-
-        <!-- Bottom Solid Black Strip -->
-        <div class="relative z-30 bg-stone-950 text-white px-10 xl:px-14 py-4 flex items-center justify-between rounded-none">
-            <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-stone-400">
-                Downtown &amp; Tugbungan · Zamboanga City
-            </span>
-            <span class="inline-flex items-center space-x-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400">
-                <span class="w-1.5 h-1.5 bg-emerald-400"></span>
-                <span>Secure Portal</span>
-            </span>
+            </a>
         </div>
     </aside>
 
-    <!-- RIGHT PANEL (Login Form Dossier — Clean Borders, Balanced Proportions, Zero Round Borders) -->
-    <main class="flex-1 lg:col-span-6 flex flex-col justify-center items-center p-5 sm:p-10 bg-[#FAF9F5]">
-        <div class="max-w-[440px] w-full bg-white border border-[#DCD7CC] shadow-[0_24px_60px_rgba(0,0,0,0.06)] rounded-none overflow-hidden">
+    <!-- RIGHT PANEL: Minimal Warm Ivory Canvas Form -->
+    <main class="flex-1 lg:col-span-5 bg-[#FAF8F2] flex flex-col justify-center items-center px-6 py-12 sm:px-12 lg:px-14">
+        <div class="w-full max-w-[360px]">
 
-            <!-- Top Technical Header Bar -->
-            <div class="flex items-center justify-between border-b border-[#E5E1D8] bg-[#F7F6F2] px-6 sm:px-8 py-3.5">
-                <div class="flex items-center space-x-2">
-                    <span class="px-2 py-0.5 bg-black text-white font-mono text-[9px] font-black uppercase tracking-[0.2em] rounded-none">
-                        STAFF PORTAL
-                    </span>
-                    <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-stone-500 font-bold">
-                        // SIGN IN
-                    </span>
-                </div>
-                <span class="inline-flex items-center space-x-1.5 text-[9px] font-mono uppercase tracking-widest text-emerald-700 font-bold">
-                    <span class="w-1.5 h-1.5 bg-emerald-500"></span>
-                    <span>ONLINE</span>
-                </span>
-            </div>
+            <h1 class="font-editorial text-[2.35rem] sm:text-[2.75rem] font-normal text-[#062825] tracking-tight leading-none mb-7">
+                Staff sign in
+            </h1>
 
-            <!-- Mobile / Tablet Compact Brand Header -->
-            <div class="lg:hidden px-6 sm:px-8 pt-6 pb-4 border-b border-[#E5E1D8] flex items-center justify-between">
-                <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 bg-black flex items-center justify-center p-1.5 rounded-none flex-shrink-0">
-                        <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care Logo" class="w-full h-full object-contain">
-                    </div>
-                    <div>
-                        <h2 class="text-base font-extrabold tracking-tight text-stone-950 uppercase leading-none"><?= APP_NAME ?></h2>
-                        <p class="text-[9px] text-stone-500 font-mono tracking-[0.18em] uppercase font-bold mt-1">Clinical &amp; Staff Portal</p>
+            <!-- Flash Messages -->
+            <?php if ($error = Session::flash('error')): ?>
+                <div class="mb-5 p-3.5 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center space-x-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-500 flex-shrink-0"></i>
+                    <span><?= htmlspecialchars($error) ?></span>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($info = Session::flash('info')): ?>
+                <div class="mb-5 p-3.5 rounded-md bg-white border border-[#D8D5CC] text-[#062825] text-xs font-medium flex items-center space-x-2">
+                    <i data-lucide="info" class="w-4 h-4 text-[#2C423F] flex-shrink-0"></i>
+                    <span><?= htmlspecialchars($info) ?></span>
+                </div>
+            <?php endif; ?>
+
+            <form action="<?= BASE_URL ?>/index.php?page=do_login" method="POST" class="space-y-4">
+                <div>
+                    <label for="loginUsernameInput" class="block text-xs font-semibold text-[#062825] mb-1.5">
+                        Username or email
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#5A6C69] pointer-events-none">
+                            <i data-lucide="user" class="w-4 h-4" stroke-width="1.6"></i>
+                        </span>
+                        <input type="text" name="username" id="loginUsernameInput" required autofocus
+                               class="w-full pl-10 pr-3.5 py-2.5 bg-[#FAF8F2] border border-[#C7C5BD] rounded-md text-sm text-[#062825] placeholder-[#8E9997] focus:bg-white focus:outline-none focus:border-[#062825] focus:ring-1 focus:ring-[#062825] transition">
                     </div>
                 </div>
-                <a href="<?= BASE_URL ?>/index.php" class="text-[10px] font-mono uppercase tracking-wider font-bold text-stone-500 hover:text-black">
-                    &larr; Site
+
+                <div>
+                    <label for="loginPasswordInput" class="block text-xs font-semibold text-[#062825] mb-1.5">
+                        Password
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#5A6C69] pointer-events-none">
+                            <i data-lucide="lock" class="w-4 h-4" stroke-width="1.6"></i>
+                        </span>
+                        <input type="password" name="password" id="loginPasswordInput" required
+                               class="w-full pl-10 pr-10 py-2.5 bg-[#FAF8F2] border border-[#C7C5BD] rounded-md text-sm text-[#062825] placeholder-[#8E9997] focus:bg-white focus:outline-none focus:border-[#062825] focus:ring-1 focus:ring-[#062825] transition">
+                        <button type="button" onclick="toggleLoginPassword()" aria-label="Toggle password visibility" title="Show / Hide Password"
+                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#5A6C69] hover:text-[#062825] transition cursor-pointer">
+                            <i id="loginPasswordEye" data-lucide="eye" class="w-4 h-4" stroke-width="1.6"></i>
+                            <i id="loginPasswordEyeOff" data-lucide="eye-off" class="w-4 h-4 hidden" stroke-width="1.6"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <button type="submit"
+                            class="w-full py-3 bg-[#062825] hover:bg-[#0A3B37] text-white text-sm font-semibold rounded-md transition flex items-center justify-center space-x-2 cursor-pointer group">
+                        <span>Sign in</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5" stroke-width="1.75"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Back to Clinic Website -->
+            <div class="mt-5">
+                <a href="<?= BASE_URL ?>/index.php"
+                   class="inline-flex items-center space-x-2 text-xs font-medium text-[#2C423F] hover:text-[#062825] transition">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+                    <span>Back to clinic website</span>
                 </a>
             </div>
 
-            <div class="p-7 sm:p-9 bg-white">
-                <div class="mb-7">
-                    <h2 class="text-2xl sm:text-[1.85rem] font-extrabold text-stone-950 tracking-tight leading-none">
-                        Welcome Back<span class="font-serif italic font-normal text-stone-400">.</span>
-                    </h2>
-                    <div class="w-6 h-[1.5px] bg-stone-400 mt-3.5 mb-2.5"></div>
-                    <p class="text-xs text-stone-500 leading-relaxed">
-                        Enter your staff credentials to access your clinic workspace.
-                    </p>
-                </div>
+            <!-- Collapsible Demo Accounts Accordion -->
+            <div class="mt-7 pt-4 border-t border-[#E2DFD5]">
+                <button type="button" onclick="toggleDemoAccounts()"
+                        class="w-full flex items-center justify-between text-xs font-semibold text-[#062825] hover:text-[#0A3B37] transition cursor-pointer py-1">
+                    <span>Demo accounts</span>
+                    <i id="demoChevron" data-lucide="chevron-down" class="w-4 h-4 text-[#5A6C69] transition-transform duration-200"></i>
+                </button>
 
-                <!-- Flash Messages -->
-                <?php if ($error = Session::flash('error')): ?>
-                    <div class="mb-5 p-3.5 rounded-none bg-rose-50 border border-rose-300 text-rose-700 text-xs font-semibold flex items-center space-x-2">
-                        <i data-lucide="alert-circle" class="w-4 h-4 text-rose-500 flex-shrink-0"></i>
-                        <span><?= htmlspecialchars($error) ?></span>
+                <div id="demoAccountsPanel" class="hidden mt-3 space-y-2.5">
+                    <div class="flex items-center justify-between text-[11px] text-[#5A6C69]">
+                        <span>Click any role to fill credentials</span>
+                        <span>PW: <code class="font-mono font-semibold text-[#062825]">password123</code></span>
                     </div>
-                <?php endif; ?>
-
-                <?php if ($info = Session::flash('info')): ?>
-                    <div class="mb-5 p-3.5 rounded-none bg-[#F7F6F2] border border-[#DCD7CC] text-stone-700 text-xs font-semibold flex items-center space-x-2">
-                        <i data-lucide="info" class="w-4 h-4 text-stone-500 flex-shrink-0"></i>
-                        <span><?= htmlspecialchars($info) ?></span>
-                    </div>
-                <?php endif; ?>
-
-                <form action="<?= BASE_URL ?>/index.php?page=do_login" method="POST" class="space-y-5">
-                    <div>
-                        <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-2">
-                            Username or Email
-                        </label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-stone-400">
-                                <i data-lucide="user" class="w-4 h-4"></i>
-                            </span>
-                            <input type="text" name="username" id="loginUsernameInput" required autofocus placeholder="e.g. admin or dr.maria"
-                                   class="w-full pl-10 pr-3.5 py-3 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-2">
-                            Password
-                        </label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-stone-400">
-                                <i data-lucide="lock" class="w-4 h-4"></i>
-                            </span>
-                            <input type="password" name="password" id="loginPasswordInput" required placeholder="••••••••"
-                                   class="w-full pl-10 pr-10 py-3 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
-                            <button type="button" onclick="toggleLoginPassword()" aria-label="Toggle password visibility" title="Show / Hide Password"
-                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-stone-400 hover:text-stone-900 transition cursor-pointer">
-                                <i id="loginPasswordEye" data-lucide="eye" class="w-4 h-4"></i>
-                                <i id="loginPasswordEyeOff" data-lucide="eye-off" class="w-4 h-4 hidden"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <button type="submit"
-                            class="w-full py-3.5 bg-stone-950 hover:bg-stone-800 text-white font-mono text-xs font-black uppercase tracking-[0.2em] rounded-none shadow-xs transition flex items-center justify-center space-x-2 mt-1 cursor-pointer group">
-                        <span>Sign In to System</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
-                    </button>
-                </form>
-
-                <!-- Sleek Compact Demo Quick-Fill Bar -->
-                <div class="mt-7 pt-5 border-t border-[#E5E1D8]">
-                    <div class="flex items-center justify-between mb-2.5">
-                        <span class="text-[9px] font-mono font-bold text-stone-400 uppercase tracking-[0.18em]">
-                            Quick Demo Fill
-                        </span>
-                        <span class="text-[9px] font-mono text-stone-400">
-                            PW: <code class="text-stone-700 font-bold">password123</code>
-                        </span>
-                    </div>
-                    <div class="grid grid-cols-4 gap-1.5">
+                    <div class="grid grid-cols-2 gap-2 text-xs">
                         <button type="button" onclick="fillDemoCreds('admin')"
-                                class="py-2 px-1 bg-[#FAF9F5] hover:bg-stone-950 hover:text-white border border-[#DCD7CC] hover:border-stone-950 text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700 rounded-none transition cursor-pointer">
-                            Admin
+                                class="text-left p-2.5 bg-white/80 hover:bg-white border border-[#D8D5CC] hover:border-[#062825] rounded-md transition cursor-pointer">
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#5A6C69]">Admin</span>
+                            <code class="font-mono font-semibold text-[#062825]">admin</code>
                         </button>
                         <button type="button" onclick="fillDemoCreds('dr.maria')"
-                                class="py-2 px-1 bg-[#FAF9F5] hover:bg-stone-950 hover:text-white border border-[#DCD7CC] hover:border-stone-950 text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700 rounded-none transition cursor-pointer">
-                            Dentist
+                                class="text-left p-2.5 bg-white/80 hover:bg-white border border-[#D8D5CC] hover:border-[#062825] rounded-md transition cursor-pointer">
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#5A6C69]">Dentist</span>
+                            <code class="font-mono font-semibold text-[#062825]">dr.maria</code>
                         </button>
                         <button type="button" onclick="fillDemoCreds('reception')"
-                                class="py-2 px-1 bg-[#FAF9F5] hover:bg-stone-950 hover:text-white border border-[#DCD7CC] hover:border-stone-950 text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700 rounded-none transition cursor-pointer">
-                            Desk
+                                class="text-left p-2.5 bg-white/80 hover:bg-white border border-[#D8D5CC] hover:border-[#062825] rounded-md transition cursor-pointer">
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#5A6C69]">Front Desk</span>
+                            <code class="font-mono font-semibold text-[#062825]">reception</code>
                         </button>
                         <button type="button" onclick="fillDemoCreds('assistant')"
-                                class="py-2 px-1 bg-[#FAF9F5] hover:bg-stone-950 hover:text-white border border-[#DCD7CC] hover:border-stone-950 text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700 rounded-none transition cursor-pointer">
-                            Assist
+                                class="text-left p-2.5 bg-white/80 hover:bg-white border border-[#D8D5CC] hover:border-[#062825] rounded-md transition cursor-pointer">
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#5A6C69]">Assistant</span>
+                            <code class="font-mono font-semibold text-[#062825]">assistant</code>
                         </button>
                     </div>
                 </div>
-
-                <!-- Mobile Back Link -->
-                <div class="lg:hidden mt-6 pt-4 border-t border-[#E5E1D8] text-center">
-                    <a href="<?= BASE_URL ?>/index.php"
-                       class="text-[11px] font-mono uppercase tracking-[0.16em] font-bold text-stone-500 hover:text-stone-950 inline-flex items-center space-x-1.5 transition">
-                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                        <span>Back to Clinic Website</span>
-                    </a>
-                </div>
             </div>
+
         </div>
     </main>
 
@@ -245,6 +173,20 @@ require_once __DIR__ . '/../../config/session.php';
                 input.type = 'password';
                 if (eye) eye.classList.remove('hidden');
                 if (eyeOff) eyeOff.classList.add('hidden');
+            }
+        }
+
+        function toggleDemoAccounts() {
+            var panel = document.getElementById('demoAccountsPanel');
+            var chevron = document.getElementById('demoChevron');
+            if (!panel) return;
+            var isHidden = panel.classList.contains('hidden');
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                if (chevron) chevron.classList.add('rotate-180');
+            } else {
+                panel.classList.add('hidden');
+                if (chevron) chevron.classList.remove('rotate-180');
             }
         }
 
