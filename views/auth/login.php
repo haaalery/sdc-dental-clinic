@@ -18,24 +18,24 @@ require_once __DIR__ . '/../../config/session.php';
         .font-editorial { font-family: 'Playfair Display', Georgia, serif; }
     </style>
 </head>
-<body class="bg-[#FAF8F2] text-[#062825] antialiased min-h-screen flex flex-col lg:grid lg:grid-cols-12">
+<body class="bg-[#FAF8F2] text-stone-950 antialiased min-h-screen flex flex-col lg:grid lg:grid-cols-12">
 
-    <!-- LEFT PANEL: Deep Forest Teal with Porcelain Magnolia Sculpture -->
-    <aside class="relative lg:col-span-7 bg-[#062825] min-h-[220px] sm:min-h-[280px] lg:min-h-screen overflow-hidden flex flex-col justify-between">
-        <!-- Porcelain Flower Studio Visual -->
+    <!-- LEFT PANEL: Pure Black Backdrop Matching Official Logo with Porcelain Magnolia Sculpture -->
+    <aside class="relative lg:col-span-7 bg-black min-h-[220px] sm:min-h-[280px] lg:min-h-screen overflow-hidden flex flex-col justify-between">
+        <!-- Porcelain Flower Studio Visual (Pure Black Background) -->
         <img src="<?= BASE_URL ?>/assets/images/login_porcelain_flower.png"
              alt="SDC Dental Care"
              class="absolute inset-0 w-full h-full object-cover object-left-bottom pointer-events-none select-none">
 
         <!-- Subtle top gradient so brand stays crisp on any screen -->
-        <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#062825]/80 to-transparent pointer-events-none"></div>
+        <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/85 to-transparent pointer-events-none"></div>
 
-        <!-- Top-Left Brand -->
+        <!-- Top-Left Brand (Blends seamlessly into pure black backdrop) -->
         <div class="relative z-10 p-6 sm:p-10 lg:p-12">
             <a href="<?= BASE_URL ?>/index.php" class="inline-flex items-center space-x-3 group">
                 <img src="<?= BASE_URL ?>/assets/images/logo.png"
                      alt="SDC Dental Care Logo"
-                     class="w-8 h-8 sm:w-9 sm:h-9 object-contain flex-shrink-0">
+                     class="w-10 h-10 sm:w-11 sm:h-11 object-contain flex-shrink-0">
                 <span class="font-editorial text-xl sm:text-2xl text-white tracking-tight font-normal">
                     SDC Dental Care
                 </span>
@@ -47,7 +47,7 @@ require_once __DIR__ . '/../../config/session.php';
     <main class="flex-1 lg:col-span-5 bg-[#FAF8F2] flex flex-col justify-center items-center px-6 py-12 sm:px-12 lg:px-14">
         <div class="w-full max-w-[360px]">
 
-            <h1 class="font-editorial text-[2.35rem] sm:text-[2.75rem] font-normal text-[#062825] tracking-tight leading-none mb-7">
+            <h1 class="font-editorial text-[2.35rem] sm:text-[2.75rem] font-normal text-stone-950 tracking-tight leading-none mb-7">
                 Staff sign in
             </h1>
 
@@ -60,38 +60,38 @@ require_once __DIR__ . '/../../config/session.php';
             <?php endif; ?>
 
             <?php if ($info = Session::flash('info')): ?>
-                <div class="mb-5 p-3.5 rounded-md bg-white border border-[#D8D5CC] text-[#062825] text-xs font-medium flex items-center space-x-2">
-                    <i data-lucide="info" class="w-4 h-4 text-[#2C423F] flex-shrink-0"></i>
+                <div class="mb-5 p-3.5 rounded-md bg-white border border-[#D8D5CC] text-stone-950 text-xs font-medium flex items-center space-x-2">
+                    <i data-lucide="info" class="w-4 h-4 text-stone-600 flex-shrink-0"></i>
                     <span><?= htmlspecialchars($info) ?></span>
                 </div>
             <?php endif; ?>
 
             <form action="<?= BASE_URL ?>/index.php?page=do_login" method="POST" class="space-y-4">
                 <div>
-                    <label for="loginUsernameInput" class="block text-xs font-semibold text-[#062825] mb-1.5">
+                    <label for="loginUsernameInput" class="block text-xs font-semibold text-stone-950 mb-1.5">
                         Username or email
                     </label>
                     <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#5A6C69] pointer-events-none">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-stone-500 pointer-events-none">
                             <i data-lucide="user" class="w-4 h-4" stroke-width="1.6"></i>
                         </span>
                         <input type="text" name="username" id="loginUsernameInput" required autofocus
-                               class="w-full pl-10 pr-3.5 py-2.5 bg-[#FAF8F2] border border-[#C7C5BD] rounded-md text-sm text-[#062825] placeholder-[#8E9997] focus:bg-white focus:outline-none focus:border-[#062825] focus:ring-1 focus:ring-[#062825] transition">
+                               class="w-full pl-10 pr-3.5 py-2.5 bg-[#FAF8F2] border border-[#C7C5BD] rounded-md text-sm text-stone-950 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition">
                     </div>
                 </div>
 
                 <div>
-                    <label for="loginPasswordInput" class="block text-xs font-semibold text-[#062825] mb-1.5">
+                    <label for="loginPasswordInput" class="block text-xs font-semibold text-stone-950 mb-1.5">
                         Password
                     </label>
                     <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#5A6C69] pointer-events-none">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-stone-500 pointer-events-none">
                             <i data-lucide="lock" class="w-4 h-4" stroke-width="1.6"></i>
                         </span>
                         <input type="password" name="password" id="loginPasswordInput" required
-                               class="w-full pl-10 pr-10 py-2.5 bg-[#FAF8F2] border border-[#C7C5BD] rounded-md text-sm text-[#062825] placeholder-[#8E9997] focus:bg-white focus:outline-none focus:border-[#062825] focus:ring-1 focus:ring-[#062825] transition">
+                               class="w-full pl-10 pr-10 py-2.5 bg-[#FAF8F2] border border-[#C7C5BD] rounded-md text-sm text-stone-950 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition">
                         <button type="button" onclick="toggleLoginPassword()" aria-label="Toggle password visibility" title="Show / Hide Password"
-                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#5A6C69] hover:text-[#062825] transition cursor-pointer">
+                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-stone-500 hover:text-black transition cursor-pointer">
                             <i id="loginPasswordEye" data-lucide="eye" class="w-4 h-4" stroke-width="1.6"></i>
                             <i id="loginPasswordEyeOff" data-lucide="eye-off" class="w-4 h-4 hidden" stroke-width="1.6"></i>
                         </button>
@@ -100,7 +100,7 @@ require_once __DIR__ . '/../../config/session.php';
 
                 <div class="pt-1">
                     <button type="submit"
-                            class="w-full py-3 bg-[#062825] hover:bg-[#0A3B37] text-white text-sm font-semibold rounded-md transition flex items-center justify-center space-x-2 cursor-pointer group">
+                            class="w-full py-3 bg-black hover:bg-stone-800 text-white text-sm font-semibold rounded-md transition flex items-center justify-center space-x-2 cursor-pointer group">
                         <span>Sign in</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5" stroke-width="1.75"></i>
                     </button>
@@ -110,7 +110,7 @@ require_once __DIR__ . '/../../config/session.php';
             <!-- Back to Clinic Website -->
             <div class="mt-5">
                 <a href="<?= BASE_URL ?>/index.php"
-                   class="inline-flex items-center space-x-2 text-xs font-medium text-[#2C423F] hover:text-[#062825] transition">
+                   class="inline-flex items-center space-x-2 text-xs font-medium text-stone-600 hover:text-black transition">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5" stroke-width="1.75"></i>
                     <span>Back to clinic website</span>
                 </a>
@@ -119,36 +119,36 @@ require_once __DIR__ . '/../../config/session.php';
             <!-- Collapsible Demo Accounts Accordion -->
             <div class="mt-7 pt-4 border-t border-[#E2DFD5]">
                 <button type="button" onclick="toggleDemoAccounts()"
-                        class="w-full flex items-center justify-between text-xs font-semibold text-[#062825] hover:text-[#0A3B37] transition cursor-pointer py-1">
+                        class="w-full flex items-center justify-between text-xs font-semibold text-stone-950 hover:text-stone-700 transition cursor-pointer py-1">
                     <span>Demo accounts</span>
-                    <i id="demoChevron" data-lucide="chevron-down" class="w-4 h-4 text-[#5A6C69] transition-transform duration-200"></i>
+                    <i id="demoChevron" data-lucide="chevron-down" class="w-4 h-4 text-stone-500 transition-transform duration-200"></i>
                 </button>
 
                 <div id="demoAccountsPanel" class="hidden mt-3 space-y-2.5">
-                    <div class="flex items-center justify-between text-[11px] text-[#5A6C69]">
+                    <div class="flex items-center justify-between text-[11px] text-stone-500">
                         <span>Click any role to fill credentials</span>
-                        <span>PW: <code class="font-mono font-semibold text-[#062825]">password123</code></span>
+                        <span>PW: <code class="font-mono font-semibold text-stone-950">password123</code></span>
                     </div>
                     <div class="grid grid-cols-2 gap-2 text-xs">
                         <button type="button" onclick="fillDemoCreds('admin')"
-                                class="text-left p-2.5 bg-white/80 hover:bg-white border border-[#D8D5CC] hover:border-[#062825] rounded-md transition cursor-pointer">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#5A6C69]">Admin</span>
-                            <code class="font-mono font-semibold text-[#062825]">admin</code>
+                                class="text-left p-2.5 bg-white/80 hover:bg-white border border-[#D8D5CC] hover:border-black rounded-md transition cursor-pointer">
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Admin</span>
+                            <code class="font-mono font-semibold text-stone-950">admin</code>
                         </button>
                         <button type="button" onclick="fillDemoCreds('dr.maria')"
-                                class="text-left p-2.5 bg-white/80 hover:bg-white border border-[#D8D5CC] hover:border-[#062825] rounded-md transition cursor-pointer">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#5A6C69]">Dentist</span>
-                            <code class="font-mono font-semibold text-[#062825]">dr.maria</code>
+                                class="text-left p-2.5 bg-white/80 hover:bg-white border border-[#D8D5CC] hover:border-black rounded-md transition cursor-pointer">
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Dentist</span>
+                            <code class="font-mono font-semibold text-stone-950">dr.maria</code>
                         </button>
                         <button type="button" onclick="fillDemoCreds('reception')"
-                                class="text-left p-2.5 bg-white/80 hover:bg-white border border-[#D8D5CC] hover:border-[#062825] rounded-md transition cursor-pointer">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#5A6C69]">Front Desk</span>
-                            <code class="font-mono font-semibold text-[#062825]">reception</code>
+                                class="text-left p-2.5 bg-white/80 hover:bg-white border border-[#D8D5CC] hover:border-black rounded-md transition cursor-pointer">
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Front Desk</span>
+                            <code class="font-mono font-semibold text-stone-950">reception</code>
                         </button>
                         <button type="button" onclick="fillDemoCreds('assistant')"
-                                class="text-left p-2.5 bg-white/80 hover:bg-white border border-[#D8D5CC] hover:border-[#062825] rounded-md transition cursor-pointer">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#5A6C69]">Assistant</span>
-                            <code class="font-mono font-semibold text-[#062825]">assistant</code>
+                                class="text-left p-2.5 bg-white/80 hover:bg-white border border-[#D8D5CC] hover:border-black rounded-md transition cursor-pointer">
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Assistant</span>
+                            <code class="font-mono font-semibold text-stone-950">assistant</code>
                         </button>
                     </div>
                 </div>
