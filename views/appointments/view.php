@@ -166,13 +166,14 @@ if (count($guestParts) === 2) {
                 <?php endif; ?>
             </div>
 
-            <!-- Reassign Form Toggle -->
+            <!-- Assign / Reassign Form Toggle -->
             <?php if (in_array($userRole, ['admin', 'front_desk'])): ?>
+                <?php $isFirstAssignment = empty($appointment['assigned_dentist_id']); ?>
                 <div class="mt-4 pt-3 border-t border-slate-100">
                     <button onclick="document.getElementById('reassignSection').classList.toggle('hidden')" 
-                            class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center justify-center space-x-1.5">
-                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
-                        <span>Reassign Dentist</span>
+                            class="w-full py-2 <?= $isFirstAssignment ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' ?> text-xs font-semibold rounded-xl transition flex items-center justify-center space-x-1.5">
+                        <i data-lucide="<?= $isFirstAssignment ? 'user-plus' : 'user-check' ?>" class="w-3.5 h-3.5"></i>
+                        <span><?= $isFirstAssignment ? 'Assign a Dentist' : 'Reassign Dentist' ?></span>
                     </button>
 
                     <div id="reassignSection" class="hidden mt-3 p-4 bg-slate-50 border border-slate-200 rounded-xl">
@@ -180,8 +181,13 @@ if (count($guestParts) === 2) {
                             <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
 
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">New Attending Dentist</label>
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                                    <?= $isFirstAssignment ? 'Select Attending Dentist' : 'New Attending Dentist' ?>
+                                </label>
                                 <select name="new_dentist_id" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                    <?php if ($isFirstAssignment): ?>
+                                        <option value="">-- Select Dentist --</option>
+                                    <?php endif; ?>
                                     <?php foreach ($dentists as $d): ?>
                                         <option value="<?= $d['dentist_id'] ?>" <?= ($appointment['assigned_dentist_id'] == $d['dentist_id']) ? 'selected' : '' ?>>
                                             <?= htmlspecialchars($d['full_name']) ?> (<?= htmlspecialchars($d['specialization']) ?>)
@@ -191,13 +197,16 @@ if (count($guestParts) === 2) {
                             </div>
 
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Reason for Reassignment</label>
-                                <textarea name="reassignment_reason" rows="2" required placeholder="e.g. Preferred dentist on emergency leave or schedule conflict; confirmed with patient."
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                                    <?= $isFirstAssignment ? 'Assignment Note (Optional)' : 'Reason for Reassignment' ?>
+                                </label>
+                                <textarea name="reassignment_reason" rows="2" <?= $isFirstAssignment ? '' : 'required' ?>
+                                          placeholder="<?= $isFirstAssignment ? 'e.g. Initial assignment based on schedule availability or patient concern.' : 'e.g. Preferred dentist on emergency leave or schedule conflict; confirmed with patient.' ?>"
                                           class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"></textarea>
                             </div>
 
                             <button type="submit" class="w-full py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg text-xs transition">
-                                Confirm Reassignment
+                                <?= $isFirstAssignment ? 'Assign Dentist' : 'Confirm Reassignment' ?>
                             </button>
                         </form>
                     </div>

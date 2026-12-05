@@ -145,8 +145,13 @@ class AppointmentController {
         $newDentistId = (int)($_POST['new_dentist_id'] ?? 0);
         $reason = trim($_POST['reassignment_reason'] ?? '');
 
-        if (!$appointmentId || !$newDentistId || empty($reason)) {
-            Session::flash('error', 'Please provide the new dentist and reason for reassignment.');
+        $existingAppt = $appointmentId ? Appointment::findById($appointmentId) : null;
+        $isFirstAssignment = empty($existingAppt['assigned_dentist_id']);
+
+        if (!$appointmentId || !$newDentistId || (!$isFirstAssignment && empty($reason))) {
+            Session::flash('error', $isFirstAssignment
+                ? 'Please select an attending dentist to assign.'
+                : 'Please provide the new dentist and reason for reassignment.');
             header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
             exit;
         }
@@ -156,17 +161,24 @@ class AppointmentController {
         try {
             $dentistUser = Database::fetchOne("SELECT user_id FROM dentists WHERE id = ?", [$newDentistId]);
             if ($dentistUser && !empty($dentistUser['user_id'])) {
+                $notifTitle = $isFirstAssignment ? 'New Patient Assigned to You' : 'Patient Reassigned to You';
+                $notifBody  = $isFirstAssignment
+                    ? 'A patient appointment has been assigned to you.' . ($reason !== '' ? " Note: {$reason}" : '')
+                    : "A patient appointment has been reassigned to you. Reason: {$reason}";
+
                 Notification::sendToUser(
                     (int)$dentistUser['user_id'],
                     'appointment',
-                    'Patient Reassigned to You',
-                    "A patient appointment has been reassigned to you. Reason: {$reason}",
+                    $notifTitle,
+                    $notifBody,
                     BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId
                 );
             }
         } catch (Throwable $notifEx) {}
 
-        Session::flash('success', 'Dentist reassigned successfully. Reason logged for clinic audit.');
+        Session::flash('success', $isFirstAssignment
+            ? 'Dentist assigned successfully.'
+            : 'Dentist reassigned successfully. Reason logged for clinic audit.');
         header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
         exit;
     }
