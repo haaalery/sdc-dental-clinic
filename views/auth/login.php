@@ -21,7 +21,7 @@ require_once __DIR__ . '/../../config/session.php';
 <body class="bg-[#F7F6F2] text-stone-950 antialiased min-h-screen min-h-[100dvh] flex flex-col lg:grid lg:grid-cols-[52fr_48fr] xl:grid-cols-[56fr_44fr]">
 
     <!-- LEFT PANEL: Deep Obsidian with Glossy Porcelain Flower Sculpture -->
-    <aside class="relative bg-[#0C0B0A] h-[200px] sm:h-[260px] md:h-[300px] lg:h-auto lg:min-h-[100dvh] overflow-hidden flex-shrink-0">
+    <aside class="relative bg-[#0C0B0A] h-[230px] sm:h-[280px] md:h-[320px] lg:h-auto lg:min-h-[100dvh] overflow-hidden flex-shrink-0">
         <img src="<?= BASE_URL ?>/assets/images/login_porcelain_flower_dark.jpg"
              alt="Glossy white porcelain flower sculpture"
              class="absolute inset-0 w-full h-full object-cover object-[25%_65%] lg:object-left-bottom pointer-events-none select-none">
@@ -40,7 +40,7 @@ require_once __DIR__ . '/../../config/session.php';
     </aside>
 
     <!-- RIGHT PANEL: Warm Ivory Sign-In Canvas -->
-    <main class="flex-1 bg-[#F7F6F2] flex flex-col justify-center items-center px-5 py-8 sm:px-10 sm:py-12 lg:px-12 xl:px-16">
+    <main class="flex-1 bg-[#F7F6F2] flex flex-col justify-start lg:justify-center items-center px-5 pt-8 pb-10 sm:px-10 sm:pt-10 sm:pb-12 lg:px-12 lg:py-12 xl:px-16">
         <div class="w-full max-w-[400px]">
 
             <h1 class="font-editorial text-[clamp(2.35rem,7vw,3.4rem)] lg:text-[clamp(2.85rem,4vw,4.1rem)] font-normal text-stone-950 tracking-[-0.025em] leading-[1.04] mb-6 sm:mb-8 lg:mb-9">
