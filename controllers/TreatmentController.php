@@ -284,10 +284,18 @@ class TreatmentController
             // In-App Notification triggers
             try {
                 $aptUrl = BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId;
+                $trtInfo = Treatment::findById($treatmentId);
+                $trtTitle = $trtInfo['treatment_name'] ?? 'Procedure';
+                $docInfo = User::getDentistById($dentistId);
+                $docLabel = $docInfo['full_name'] ?? ($currentUser['full_name'] ?? 'Dentist');
+                $aptRow = Appointment::findById($appointmentId);
+                $bId = !empty($aptRow['branch_id']) ? (int)$aptRow['branch_id'] : null;
+
                 if (!$isAdmin) {
-                    Notification::sendToRole('admin', 'commission', 'Commission Split Pending Review', "A procedure (₱" . number_format($actualPrice, 2) . ") was recorded and requires split confirmation.", $aptUrl);
+                    Notification::sendToRole('admin', 'commission', 'Commission Split Pending Review', "A procedure (₱" . number_format($actualPrice, 2) . ") was recorded and requires split confirmation.", $aptUrl, $bId);
                 }
-                Notification::sendToRole('front_desk', 'billing', 'Invoice Updated', "New procedure recorded for appointment. Ready for invoice verification.", $aptUrl);
+                Notification::sendToRole('front_desk', 'billing', 'Invoice Updated', "New procedure recorded for appointment. Ready for invoice verification.", $aptUrl, $bId);
+                Notification::sendToRole('assistant', 'inventory', 'Log Materials for Procedure', "{$docLabel} performed \"{$trtTitle}\" — please log materials/tools used.", $aptUrl, $bId);
             } catch (Throwable $notifEx) {}
 
             $msg = $isAdmin

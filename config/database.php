@@ -184,6 +184,12 @@ class Database {
                 `commission_rate` DECIMAL(5,2) NOT NULL,
                 UNIQUE KEY `uniq_dentist_treatment` (`dentist_id`, `treatment_id`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+            // 15. Ensure patient_supply_usage supports appointment_treatment_id link
+            $psuCol = self::$instance->query("SHOW COLUMNS FROM `patient_supply_usage` LIKE 'appointment_treatment_id'")->fetch();
+            if (!$psuCol) {
+                self::$instance->exec("ALTER TABLE `patient_supply_usage` ADD COLUMN `appointment_treatment_id` INT NULL AFTER `appointment_id`");
+            }
         } catch (Throwable $e) {
             // Gracefully ignore if tables do not exist yet or privileges restricted
         }

@@ -16,6 +16,34 @@ require_once __DIR__ . '/../layouts/header.php';
     </button>
 </div>
 
+<!-- Procedures Awaiting Material / Tool Log -->
+<?php if (!empty($pendingMaterialLogs)): ?>
+    <div class="mb-6 p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sky-950 shadow-xs">
+        <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center space-x-2 font-bold text-xs uppercase tracking-wider text-sky-900">
+                <i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i>
+                <span>Procedures Awaiting Material / Tool Log (<?= count($pendingMaterialLogs) ?>)</span>
+            </div>
+            <span class="text-[11px] text-sky-700 font-medium">Dentist performed procedure — log materials used to deduct stock</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <?php foreach ($pendingMaterialLogs as $pml): ?>
+                <div class="p-3 bg-white rounded-xl border border-sky-200 text-xs flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <span class="font-bold text-slate-900 block truncate"><?= htmlspecialchars($pml['patient_name']) ?></span>
+                        <span class="text-[11px] text-sky-700 font-medium block truncate"><?= htmlspecialchars($pml['procedures_list']) ?></span>
+                        <span class="text-[10px] text-slate-400 font-mono"><?= htmlspecialchars($pml['appointment_code']) ?> • <?= date('M d', strtotime($pml['appointment_date'])) ?></span>
+                    </div>
+                    <a href="<?= BASE_URL ?>/index.php?page=appointment_view&id=<?= (int)$pml['id'] ?>"
+                       class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg whitespace-nowrap flex-shrink-0 transition">
+                        Log Materials &rarr;
+                    </a>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+<?php endif; ?>
+
 <!-- Low Stock Warning Alerts -->
 <?php if (!empty($lowStock)): ?>
     <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 shadow-xs">

@@ -519,40 +519,72 @@ if (count($guestParts) === 2) {
                 </button>
             </div>
 
-            <!-- Supply Usage Entry Form -->
+            <!-- Supply Usage Entry Form (Multi-Item Batch + Procedure Link) -->
             <div id="addSupplyUsageForm" class="hidden mb-6 p-4 bg-slate-50 border border-slate-200 rounded-xl">
                 <form action="<?= BASE_URL ?>/index.php?page=inventory_record_usage" method="POST" class="space-y-3">
                     <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
                     <input type="hidden" name="patient_id" value="<?= $appointment['patient_id'] ?? '' ?>">
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Select Supply Item</label>
-                            <select name="supply_id" id="selSupplyItem" onchange="onSupplySelected(this)" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
-                                <option value="">-- Choose Item From Clinic Inventory --</option>
-                                <?php foreach ($availableSupplies as $sup): 
-                                    $stock = (int)$sup['current_stock'];
-                                    $reorder = (int)$sup['reorder_level'];
-                                    $stockTag = ($stock <= 0) ? ' [OUT OF STOCK]' : (($stock <= $reorder) ? ' [LOW STOCK]' : '');
-                                ?>
-                                    <option value="<?= $sup['id'] ?>" data-stock="<?= $stock ?>" data-unit="<?= htmlspecialchars($sup['unit_of_measure']) ?>" <?= $stock <= 0 ? 'disabled' : '' ?>>
-                                        <?= htmlspecialchars($sup['item_name']) ?> — <?= $stock ?> <?= htmlspecialchars($sup['unit_of_measure']) ?> available<?= $stockTag ?>
+                    <?php if (!empty($performedTreatments)): ?>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">For Dentist Procedure (Optional)</label>
+                            <select name="appointment_treatment_id" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                <option value="">-- General Session Materials / Tools --</option>
+                                <?php foreach ($performedTreatments as $ptOpt): ?>
+                                    <option value="<?= (int)$ptOpt['id'] ?>">
+                                        <?= htmlspecialchars($ptOpt['treatment_name']) ?> (<?= htmlspecialchars((stripos(trim($ptOpt['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $ptOpt['dentist_name']) ?>)
                                     </option>
                                 <?php endforeach; ?>
                             </select>
-                            <div id="supplyStockNotice" class="text-[11px] font-semibold mt-1 hidden"></div>
                         </div>
+                    <?php endif; ?>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Quantity Used</label>
-                            <input type="number" min="1" name="quantity_used" id="inpSupplyQty" value="1" required 
-                                   class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                    <div id="supplyRowsContainer" class="space-y-2.5">
+                        <div class="supply-row grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
+                            <div class="sm:col-span-8">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Material / Tool Item</label>
+                                <select name="supply_ids[]" onchange="onSupplySelected(this)" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                    <option value="">-- Choose Item From Clinic Inventory --</option>
+                                    <?php foreach ($availableSupplies as $sup): 
+                                        $stock = (int)$sup['current_stock'];
+                                        $reorder = (int)$sup['reorder_level'];
+                                        $typeTag = ($sup['item_type'] ?? 'Material') === 'Tool' ? '[Tool] ' : '';
+                                        $stockTag = ($stock <= 0) ? ' [OUT OF STOCK]' : (($stock <= $reorder) ? ' [LOW STOCK]' : '');
+                                    ?>
+                                        <option value="<?= $sup['id'] ?>" data-stock="<?= $stock ?>" data-unit="<?= htmlspecialchars($sup['unit_of_measure']) ?>" <?= $stock <= 0 ? 'disabled' : '' ?>>
+                                            <?= $typeTag . htmlspecialchars($sup['item_name']) ?> — <?= $stock ?> <?= htmlspecialchars($sup['unit_of_measure']) ?> available<?= $stockTag ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <div id="supplyStockNotice" class="supply-stock-notice text-[11px] font-semibold mt-1 hidden"></div>
+                            </div>
+
+                            <div class="sm:col-span-3">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Quantity Used</label>
+                                <input type="number" min="1" name="quantities[]" value="1" required 
+                                       class="supply-qty-input w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                            </div>
+
+                            <div class="sm:col-span-1 sm:pt-6 flex justify-end">
+                                <button type="button" onclick="removeSupplyBatchRow(this)" title="Remove row"
+                                        class="hidden remove-supply-row p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
                     <div>
+                        <button type="button" onclick="addSupplyBatchRow()"
+                                class="inline-flex items-center space-x-1 text-xs font-semibold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-lg border border-teal-200 transition cursor-pointer">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Add Another Material / Tool</span>
+                        </button>
+                    </div>
+
+                    <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Usage Notes / Details</label>
-                        <input type="text" name="notes" placeholder="e.g. 2 carpules for local infiltration" 
+                        <input type="text" name="notes" placeholder="e.g. 2 carpules for local infiltration, 1 pair gloves" 
                                class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
                     </div>
 
@@ -560,8 +592,8 @@ if (count($guestParts) === 2) {
                         <button type="button" onclick="document.getElementById('addSupplyUsageForm').classList.add('hidden')" class="px-3 py-1.5 bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">
                             Cancel
                         </button>
-                        <button type="submit" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg">
-                            Log Consumption
+                        <button type="submit" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg cursor-pointer">
+                            Log &amp; Deduct Stock
                         </button>
                     </div>
                 </form>
@@ -586,7 +618,12 @@ if (count($guestParts) === 2) {
                         <?php else: ?>
                             <?php foreach ($suppliesUsed as $su): ?>
                                 <tr class="hover:bg-slate-50 transition">
-                                    <td class="py-2.5 px-3 font-semibold text-slate-800 min-w-[150px]"><?= htmlspecialchars($su['item_name']) ?></td>
+                                    <td class="py-2.5 px-3 font-semibold text-slate-800 min-w-[150px]">
+                                        <?= htmlspecialchars($su['item_name']) ?>
+                                        <?php if (!empty($su['procedure_name'])): ?>
+                                            <span class="block text-[10px] text-teal-700 font-normal">For: <?= htmlspecialchars($su['procedure_name']) ?></span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td class="py-2.5 px-3 text-center font-bold text-teal-700 whitespace-nowrap"><?= $su['quantity_used'] ?> <?= htmlspecialchars($su['unit_of_measure']) ?></td>
                                     <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap"><?= htmlspecialchars($su['recorded_by_name']) ?></td>
                                     <td class="py-2.5 px-3 text-slate-400"><?= htmlspecialchars($su['notes'] ?: '-') ?></td>
@@ -612,8 +649,10 @@ function updatePriceFromTreatment(select) {
 
 function onSupplySelected(select) {
     const opt = select.options[select.selectedIndex];
-    const notice = document.getElementById('supplyStockNotice');
-    const qtyInput = document.getElementById('inpSupplyQty');
+    const row = select.closest('.supply-row');
+    if (!row) return;
+    const notice = row.querySelector('.supply-stock-notice');
+    const qtyInput = row.querySelector('.supply-qty-input');
     if (!notice || !qtyInput) return;
 
     if (opt && opt.value && opt.dataset.stock !== undefined) {
@@ -622,17 +661,49 @@ function onSupplySelected(select) {
         qtyInput.max = stock;
         notice.classList.remove('hidden');
         if (stock <= 0) {
-            notice.className = 'text-[11px] font-semibold mt-1 text-rose-600';
+            notice.className = 'supply-stock-notice text-[11px] font-semibold mt-1 text-rose-600';
             notice.textContent = '❌ Out of stock in clinic inventory.';
         } else if (stock <= 10) {
-            notice.className = 'text-[11px] font-semibold mt-1 text-amber-600';
+            notice.className = 'supply-stock-notice text-[11px] font-semibold mt-1 text-amber-600';
             notice.textContent = `⚠️ Available in clinic inventory: ${stock} ${unit} (Low Stock)`;
         } else {
-            notice.className = 'text-[11px] font-semibold mt-1 text-emerald-600';
+            notice.className = 'supply-stock-notice text-[11px] font-semibold mt-1 text-emerald-600';
             notice.textContent = `✓ Available in clinic inventory: ${stock} ${unit}`;
         }
     } else {
         notice.classList.add('hidden');
+    }
+}
+
+function addSupplyBatchRow() {
+    const container = document.getElementById('supplyRowsContainer');
+    if (!container) return;
+    const firstRow = container.querySelector('.supply-row');
+    if (!firstRow) return;
+    const clone = firstRow.cloneNode(true);
+    const sel = clone.querySelector('select');
+    if (sel) sel.selectedIndex = 0;
+    const qty = clone.querySelector('.supply-qty-input');
+    if (qty) {
+        qty.value = 1;
+        qty.removeAttribute('max');
+    }
+    const notice = clone.querySelector('.supply-stock-notice');
+    if (notice) {
+        notice.classList.add('hidden');
+        notice.textContent = '';
+    }
+    const rmBtn = clone.querySelector('.remove-supply-row');
+    if (rmBtn) rmBtn.classList.remove('hidden');
+    container.appendChild(clone);
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function removeSupplyBatchRow(btn) {
+    const container = document.getElementById('supplyRowsContainer');
+    const row = btn.closest('.supply-row');
+    if (container && row && container.querySelectorAll('.supply-row').length > 1) {
+        row.remove();
     }
 }
 </script>

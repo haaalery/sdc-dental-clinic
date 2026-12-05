@@ -403,6 +403,29 @@ try {
         && str_contains($sidebarCode, "in_array(\$userRole, ['assistant', 'admin'])"),
         'Inventory supports Tool/Material types and strictly excludes Dentists from supply access', 'Inventory');
 
+    // 13. Assistant Batch Supply Usage & Procedure Linking + Pending Queue
+    $toolOrigStock = (int)$toolRow['current_stock'];
+    $batchLogged = Supply::recordBatchUsage(
+        $clinicAptId,
+        $patientId,
+        [
+            ['supply_id' => $createdIds['supply_id'], 'quantity_used' => 1],
+            ['supply_id' => $toolId, 'quantity_used' => 2],
+        ],
+        $adminId,
+        $labPerfId,
+        'E2E batch usage'
+    );
+    $toolAfterBatch = Supply::findById($toolId);
+    $usageRows = Supply::getUsageByAppointment($clinicAptId);
+    $hasLinkedProc = false;
+    foreach ($usageRows as $ur) {
+        if (!empty($ur['procedure_name'])) $hasLinkedProc = true;
+    }
+    Database::query("DELETE FROM patient_supply_usage WHERE appointment_id = ? AND notes = 'E2E batch usage'", [$clinicAptId]);
+    check(count($batchLogged) === 2 && (int)$toolAfterBatch['current_stock'] === ($toolOrigStock - 2) && $hasLinkedProc,
+        'Assistant batch supply logging deducts multiple items and links to dentist procedure', 'Inventory');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {

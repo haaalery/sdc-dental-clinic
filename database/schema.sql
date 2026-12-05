@@ -234,6 +234,7 @@ CREATE TABLE `supplies` (
 CREATE TABLE `patient_supply_usage` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `appointment_id` INT NOT NULL,
+    `appointment_treatment_id` INT NULL,
     `patient_id` INT NULL,
     `supply_id` INT NOT NULL,
     `quantity_used` INT NOT NULL,

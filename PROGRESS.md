@@ -116,6 +116,7 @@
 - [x] Admin **Dentists & Rates** matrix (`?page=dentist_rates`) — assign base rate & custom % per treatment for each dentist (`dentist_treatment_rates`)
 - [x] Laboratory fee (`lab_fee`) support on performed treatments with Net-of-Lab commission calculation
 - [x] Assistant-only Inventory (`Material` & `Tool` types) — Dentists excluded from Supply Tracking & appointment supply usage logging
+- [x] Assistant procedure alerts, **Procedures Awaiting Material Log** queue (`?page=inventory`), procedure-linked usage (`appointment_treatment_id`), and multi-item batch stock deduction (`?page=appointment_view`)
 
 ---
 
@@ -260,7 +261,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 5, 2026 | *(current)* | Clean: removed outdated `| Split: XX%` from procedure dropdown & catalog table, removed `Dr. Dr.` duplicates, updated Formula modal with Lab Fee |
+| Dec 5, 2026 | *(current)* | Feat: Assistant dentist-procedure alerts, pending material log queue, & multi-item batch supply deduction |
+| Dec 5, 2026 | `a3b9f7e` | Clean: removed outdated `| Split: XX%` from procedure dropdown & catalog table, removed `Dr. Dr.` duplicates, updated Formula modal with Lab Fee |
 | Dec 5, 2026 | `4e46a23` | Feat: Admin **Dentists & Rates** tab (`?page=dentist_rates`) to assign base & per-treatment % per dentist |
 | Dec 5, 2026 | `1a7273f` | Feat: post-demo client updates — per-dentist commission rules (Zack/Sison/Marwa), lab fees, PDA medical history & contracts, 3-yr purge, Assistant-only inventory/tools |
 | Dec 1, 2026 | `3537d71` | Docs: exported `CLIENT_DEMO_GUIDE.pdf` from `CLIENT_DEMO_GUIDE.md` |

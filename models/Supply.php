@@ -46,9 +46,9 @@ class Supply {
     }
 
     /**
-     * Record per-patient supply usage (Recorded by Assistant / Front Desk)
+     * Record per-patient supply usage (Recorded by Assistant / Admin)
      */
-    public static function recordPatientUsage(int $appointmentId, ?int $patientId, int $supplyId, int $quantityUsed, int $recordedBy, ?string $notes = null): int {
+    public static function recordPatientUsage(int $appointmentId, ?int $patientId, int $supplyId, int $quantityUsed, int $recordedBy, ?string $notes = null, ?int $appointmentTreatmentId = null): int {
         if ($quantityUsed <= 0) {
             throw new Exception("Quantity used must be greater than 0.");
         }
@@ -66,10 +66,11 @@ class Supply {
         Database::query("UPDATE supplies SET current_stock = GREATEST(0, current_stock - ?) WHERE id = ?", [$quantityUsed, $supplyId]);
 
         // Log patient usage (patient_id can be null for guest bookings)
-        $sql = "INSERT INTO patient_supply_usage (appointment_id, patient_id, supply_id, quantity_used, recorded_by, notes) 
-                VALUES (?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO patient_supply_usage (appointment_id, appointment_treatment_id, patient_id, supply_id, quantity_used, recorded_by, notes) 
+                VALUES (?, ?, ?, ?, ?, ?, ?)";
         Database::query($sql, [
             $appointmentId,
+            $appointmentTreatmentId ?: null,
             $patientId ?: null,
             $supplyId,
             $quantityUsed,
@@ -81,13 +82,78 @@ class Supply {
     }
 
     /**
-     * Get supplies used during a specific appointment
+     * Record multiple materials/tools in a single atomic batch submission
+     * @param array $items Each item: ['supply_id' => int, 'quantity_used' => int]
+     * @return array List of supply IDs updated
+     */
+    public static function recordBatchUsage(int $appointmentId, ?int $patientId, array $items, int $recordedBy, ?int $appointmentTreatmentId = null, ?string $notes = null): array {
+        $aggregated = [];
+        foreach ($items as $item) {
+            $sId = (int)($item['supply_id'] ?? 0);
+            $qty = (int)($item['quantity_used'] ?? 0);
+            if ($sId <= 0 || $qty <= 0) continue;
+            $aggregated[$sId] = ($aggregated[$sId] ?? 0) + $qty;
+        }
+
+        if (empty($aggregated)) {
+            throw new Exception("Please select at least one material or tool with quantity > 0.");
+        }
+
+        // Validate stock for all items before deducting any
+        foreach ($aggregated as $sId => $totalQty) {
+            $supply = self::findById($sId);
+            if (!$supply) {
+                throw new Exception("Selected supply item (ID {$sId}) was not found.");
+            }
+            if ((int)$supply['current_stock'] < $totalQty) {
+                throw new Exception("Requested quantity ({$totalQty}) for '{$supply['item_name']}' exceeds available stock ({$supply['current_stock']} {$supply['unit_of_measure']}).");
+            }
+        }
+
+        $loggedSupplyIds = [];
+        foreach ($aggregated as $sId => $totalQty) {
+            self::recordPatientUsage($appointmentId, $patientId, $sId, $totalQty, $recordedBy, $notes, $appointmentTreatmentId);
+            $loggedSupplyIds[] = $sId;
+        }
+
+        return $loggedSupplyIds;
+    }
+
+    /**
+     * Get appointments that have performed procedures but no materials/tools logged yet
+     */
+    public static function getAppointmentsNeedingMaterialLog(?int $branchId = null): array {
+        $sql = "SELECT a.id, a.appointment_code, a.appointment_date, a.appointment_time,
+                       COALESCE(TRIM(CONCAT(p.first_name, ' ', p.last_name)), a.guest_name, 'Patient') as patient_name,
+                       GROUP_CONCAT(DISTINCT t.treatment_name ORDER BY at.id SEPARATOR ', ') as procedures_list,
+                       COUNT(DISTINCT at.id) as procedure_count
+                FROM appointments a
+                JOIN appointment_treatments at ON at.appointment_id = a.id
+                JOIN treatments t ON at.treatment_id = t.id
+                LEFT JOIN patients p ON a.patient_id = p.id
+                LEFT JOIN patient_supply_usage psu ON psu.appointment_id = a.id
+                WHERE psu.id IS NULL";
+        $params = [];
+        if ($branchId) {
+            $sql .= " AND a.branch_id = ?";
+            $params[] = $branchId;
+        }
+        $sql .= " GROUP BY a.id ORDER BY a.appointment_date DESC, a.id DESC LIMIT 15";
+        return Database::fetchAll($sql, $params);
+    }
+
+    /**
+     * Get supplies used during a specific appointment (including linked procedure name)
      */
     public static function getUsageByAppointment(int $appointmentId): array {
-        $sql = "SELECT psu.*, s.item_name, s.item_code, s.unit_of_measure, u.full_name as recorded_by_name 
+        $sql = "SELECT psu.*, s.item_name, s.item_code, s.item_type, s.unit_of_measure, 
+                       u.full_name as recorded_by_name,
+                       t.treatment_name as procedure_name
                 FROM patient_supply_usage psu
                 JOIN supplies s ON psu.supply_id = s.id
                 JOIN users u ON psu.recorded_by = u.id
+                LEFT JOIN appointment_treatments at ON psu.appointment_treatment_id = at.id
+                LEFT JOIN treatments t ON at.treatment_id = t.id
                 WHERE psu.appointment_id = ?
                 ORDER BY psu.id ASC";
         return Database::fetchAll($sql, [$appointmentId]);
