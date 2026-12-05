@@ -308,7 +308,7 @@ require_once __DIR__ . '/../layouts/header.php';
                                         <?php endif; ?>
                                     </td>
                                     <td class="py-3 px-3 text-teal-800 font-semibold">
-                                        Dr. <?= htmlspecialchars($th['dentist_name']) ?>
+                                        <?= htmlspecialchars((stripos(trim($th['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $th['dentist_name']) ?>
                                     </td>
                                     <td class="py-3 px-3 text-right font-mono font-bold text-slate-900">
                                         <?= APP_CURRENCY ?><?= number_format($th['actual_price'], 2) ?>

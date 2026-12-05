@@ -116,10 +116,11 @@ $filterDate = $_GET['date'] ?? '';
                                 </p>
                             </td>
                             <td class="py-3 px-4 whitespace-nowrap">
-                                <span class="font-medium text-slate-800 block">Dr. <?= htmlspecialchars($apt['assigned_dentist_name'] ?? 'Not Assigned') ?></span>
+                                <?php $asgnName = $apt['assigned_dentist_name'] ?? 'Not Assigned'; ?>
+                                <span class="font-medium text-slate-800 block"><?= htmlspecialchars((stripos(trim($asgnName), 'Dr.') === 0 || $asgnName === 'Not Assigned' ? '' : 'Dr. ') . $asgnName) ?></span>
                                 <?php if (!empty($apt['preferred_dentist_name']) && $apt['preferred_dentist_name'] !== $apt['assigned_dentist_name']): ?>
                                     <span class="text-[10px] text-amber-600 block" title="Reassigned from preferred dentist">
-                                        (Pref: Dr. <?= htmlspecialchars($apt['preferred_dentist_name']) ?>)
+                                        (Pref: <?= htmlspecialchars((stripos(trim($apt['preferred_dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $apt['preferred_dentist_name']) ?>)
                                     </span>
                                 <?php endif; ?>
                             </td>

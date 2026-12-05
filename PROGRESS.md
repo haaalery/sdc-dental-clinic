@@ -260,7 +260,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 5, 2026 | *(current)* | Feat: Admin **Dentists & Rates** tab (`?page=dentist_rates`) to assign base & per-treatment % per dentist |
+| Dec 5, 2026 | *(current)* | Clean: removed outdated `| Split: XX%` from procedure dropdown & catalog table, removed `Dr. Dr.` duplicates, updated Formula modal with Lab Fee |
+| Dec 5, 2026 | `4e46a23` | Feat: Admin **Dentists & Rates** tab (`?page=dentist_rates`) to assign base & per-treatment % per dentist |
 | Dec 5, 2026 | `1a7273f` | Feat: post-demo client updates — per-dentist commission rules (Zack/Sison/Marwa), lab fees, PDA medical history & contracts, 3-yr purge, Assistant-only inventory/tools |
 | Dec 1, 2026 | `3537d71` | Docs: exported `CLIENT_DEMO_GUIDE.pdf` from `CLIENT_DEMO_GUIDE.md` |
 | Dec 1, 2026 | `686c67c` | Verify & Docs: full PHP syntax lint + 68/68 automated checks passing; updated `CLIENT_DEMO_GUIDE.md` with complete page showcase & demo flow |

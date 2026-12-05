@@ -140,14 +140,15 @@ if (count($guestParts) === 2) {
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                     <span class="text-[11px] text-slate-500 font-bold uppercase block">Preferred Dentist</span>
                     <span class="font-semibold text-slate-800 text-sm">
-                        <?= !empty($appointment['preferred_dentist_name']) ? 'Dr. ' . htmlspecialchars($appointment['preferred_dentist_name']) : 'No specific preference' ?>
+                        <?= !empty($appointment['preferred_dentist_name']) ? htmlspecialchars((stripos(trim($appointment['preferred_dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $appointment['preferred_dentist_name']) : 'No specific preference' ?>
                     </span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
                     <span class="text-[11px] text-teal-700 font-bold uppercase block">Attending Dentist</span>
                     <span class="font-bold text-teal-900 text-sm">
-                        Dr. <?= htmlspecialchars($appointment['assigned_dentist_name'] ?? 'Not Yet Assigned') ?>
+                        <?php $asgnDoc = $appointment['assigned_dentist_name'] ?? 'Not Yet Assigned'; ?>
+                        <?= htmlspecialchars((stripos(trim($asgnDoc), 'Dr.') === 0 || $asgnDoc === 'Not Yet Assigned' ? '' : 'Dr. ') . $asgnDoc) ?>
                     </span>
                     <?php if (!empty($appointment['assigned_license_no'])): ?>
                         <span class="text-[10px] text-teal-600 block mt-0.5">License: <?= htmlspecialchars($appointment['assigned_license_no']) ?></span>
@@ -294,8 +295,8 @@ if (count($guestParts) === 2) {
                             <select name="treatment_id" id="selTreatment" onchange="updatePriceFromTreatment(this)" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
                                 <option value="">-- Choose Procedure --</option>
                                 <?php foreach ($activeTreatments as $trt): ?>
-                                    <option value="<?= $trt['id'] ?>" data-price="<?= $trt['standard_price'] ?>" data-rate="<?= $trt['fixed_commission_rate'] ?>">
-                                        <?= htmlspecialchars($trt['treatment_name']) ?> (<?= APP_CURRENCY ?><?= number_format($trt['standard_price'], 2) ?><?= $isAdmin ? ' | Split: ' . (int)$trt['fixed_commission_rate'] . '%' : '' ?>)
+                                    <option value="<?= $trt['id'] ?>" data-price="<?= $trt['standard_price'] ?>">
+                                        <?= htmlspecialchars($trt['treatment_name']) ?> (<?= APP_CURRENCY ?><?= number_format($trt['standard_price'], 2) ?>)
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -316,7 +317,7 @@ if (count($guestParts) === 2) {
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Attending Clinician</label>
                                 <div class="p-2 bg-white border border-slate-200 rounded-lg text-xs flex items-center justify-between">
-                                    <span class="font-bold text-slate-800">Dr. <?= htmlspecialchars($defaultDentistName) ?></span>
+                                    <span class="font-bold text-slate-800"><?= htmlspecialchars((stripos(trim($defaultDentistName), 'Dr.') === 0 ? '' : 'Dr. ') . $defaultDentistName) ?></span>
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Attending Doctor</span>
                                 </div>
                                 <input type="hidden" name="dentist_id" value="<?= $defaultDentistId ?>">
@@ -416,7 +417,7 @@ if (count($guestParts) === 2) {
                                             <span class="block text-[10px] text-slate-400 font-normal"><?= htmlspecialchars($pt['notes']) ?></span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">Dr. <?= htmlspecialchars($pt['dentist_name']) ?></td>
+                                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap"><?= htmlspecialchars((stripos(trim($pt['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $pt['dentist_name']) ?></td>
                                     <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
                                         <?= APP_CURRENCY ?><?= number_format($pt['actual_price'], 2) ?>
                                         <?php if ((float)($pt['lab_fee'] ?? 0) > 0): ?>
@@ -437,10 +438,9 @@ if (count($guestParts) === 2) {
                                                     <input type="hidden" name="id" value="<?= $pt['id'] ?>">
                                                     <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
                                                     <select name="commission_rate" class="p-1 text-[10px] bg-white border border-slate-200 rounded font-bold text-teal-700">
-                                                        <option value="20" <?= (int)$pt['commission_rate'] === 20 ? 'selected' : '' ?>>20%</option>
-                                                        <option value="30" <?= (int)$pt['commission_rate'] === 30 ? 'selected' : '' ?>>30%</option>
-                                                        <option value="40" <?= (int)$pt['commission_rate'] === 40 ? 'selected' : '' ?>>40%</option>
-                                                        <option value="50" <?= (int)$pt['commission_rate'] === 50 ? 'selected' : '' ?>>50%</option>
+                                                        <?php foreach ([20, 25, 30, 35, 40, 45, 50] as $rOpt): ?>
+                                                            <option value="<?= $rOpt ?>" <?= (int)$pt['commission_rate'] === $rOpt ? 'selected' : '' ?>><?= $rOpt ?>%</option>
+                                                        <?php endforeach; ?>
                                                     </select>
                                                     <button type="submit" title="Confirm and release split" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs whitespace-nowrap transition">
                                                         Confirm
@@ -449,7 +449,7 @@ if (count($guestParts) === 2) {
                                             <?php endif; ?>
                                         </td>
                                         <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                                            <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>)" 
+                                            <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>, <?= (float)($pt['lab_fee'] ?? 0) ?>)" 
                                                     class="inline-flex items-center space-x-1 px-2 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded border border-slate-200 whitespace-nowrap transition">
                                                 <i data-lucide="calculator" class="w-3 h-3"></i>
                                                 <span>View Math</span>
@@ -476,7 +476,7 @@ if (count($guestParts) === 2) {
                                         </td>
                                         <td class="py-2.5 px-3 text-center whitespace-nowrap">
                                             <?php if ($isConfirmed): ?>
-                                                <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>)" 
+                                                <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>, <?= (float)($pt['lab_fee'] ?? 0) ?>)" 
                                                         class="inline-flex items-center space-x-1 px-2 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded border border-slate-200 whitespace-nowrap transition">
                                                     <i data-lucide="calculator" class="w-3 h-3"></i>
                                                     <span>Breakdown</span>

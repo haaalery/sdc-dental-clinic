@@ -210,7 +210,7 @@ $branchId = $_GET['branch_id'] ?? null;
                         </div>
                         <p class="text-xs text-slate-500 truncate"><?= htmlspecialchars($apt['dental_concern']) ?></p>
                         <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-                            <span>Dr. <?= htmlspecialchars($apt['assigned_dentist_name'] ?? 'TBA') ?></span>
+                            <span><?= htmlspecialchars(!empty($apt['assigned_dentist_name']) ? ((stripos(trim($apt['assigned_dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $apt['assigned_dentist_name']) : 'TBA') ?></span>
                             <span class="capitalize font-semibold text-teal-700"><?= str_replace('_', ' ', $apt['status']) ?></span>
                         </div>
                     </a>

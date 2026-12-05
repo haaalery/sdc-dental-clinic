@@ -90,7 +90,7 @@ require_once __DIR__ . '/../../config/session.php';
             <?php endif; ?>
             <div class="flex justify-between">
                 <span class="text-slate-500">Attending Dentist:</span>
-                <span class="font-semibold text-slate-800">Dr. <?= htmlspecialchars($receipt['attending_dentist_name'] ?? 'Attending Clinician') ?></span>
+                <span class="font-semibold text-slate-800"><?= htmlspecialchars(!empty($receipt['attending_dentist_name']) ? ((stripos(trim($receipt['attending_dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $receipt['attending_dentist_name']) : 'Attending Clinician') ?></span>
             </div>
             <?php if (!empty($receipt['dentist_license'])): ?>
                 <div class="flex justify-between">

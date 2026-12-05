@@ -345,8 +345,8 @@ try {
     $zackGenRate = Treatment::resolveCommissionRate((int)$zackRow['id'], 'Restorative', null, ['treatment_name' => 'Composite Filling'], $zackRow);
     $zackSurgRate = Treatment::resolveCommissionRate((int)$zackRow['id'], 'Oral Surgery', null, ['treatment_name' => 'Simple Tooth Extraction'], $zackRow);
     $marwaSurgRate = Treatment::resolveCommissionRate((int)$marwaRow['id'], 'Oral Surgery', null, ['treatment_name' => 'Simple Tooth Extraction'], $marwaRow);
-    check($zackGenRate === 30.00 && $zackSurgRate === 50.00 && $marwaSurgRate === 20.00,
-        'Dentist commission rules resolve correctly (Dr. Zack 30% / 50% Surgery-Extraction, Dr. Marwa 20%)', 'Commissions');
+    check($zackGenRate === (float)$zackRow['default_commission_rate'] && $zackSurgRate === 50.00 && $marwaSurgRate === (float)$marwaRow['default_commission_rate'],
+        'Dentist commission rules resolve correctly (Base Rate + 50% Surgery-Extraction exception)', 'Commissions');
 
     // Test per-dentist x per-treatment override matrix
     Treatment::saveDentistRates((int)$marwaRow['id'], 20.00, [$treatmentId => '45.00']);

@@ -92,7 +92,7 @@ $filterEndDate = $_GET['end_date'] ?? '';
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <span class="font-bold text-slate-900 text-sm">Dr. <?= htmlspecialchars($sum['dentist_name']) ?></span>
+                        <span class="font-bold text-slate-900 text-sm"><?= htmlspecialchars((stripos(trim($sum['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $sum['dentist_name']) ?></span>
                         <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium font-mono">
                             <?= $sum['total_cases'] ?> procedure<?= $sum['total_cases'] === 1 ? '' : 's' ?>
                         </span>
@@ -172,7 +172,7 @@ $filterEndDate = $_GET['end_date'] ?? '';
                     ?>
                         <tr class="hover:bg-slate-50 transition">
                             <td class="py-3 px-4 font-mono whitespace-nowrap"><?= date('M d, Y', strtotime($rec['appointment_date'])) ?></td>
-                            <td class="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">Dr. <?= htmlspecialchars($rec['dentist_name']) ?></td>
+                            <td class="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap"><?= htmlspecialchars((stripos(trim($rec['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $rec['dentist_name']) ?></td>
                             <td class="py-3 px-4 font-medium min-w-[130px]"><?= htmlspecialchars($rec['first_name'] . ' ' . $rec['last_name']) ?></td>
                             <td class="py-3 px-4 min-w-[150px]">
                                 <span class="font-medium text-slate-800 block"><?= htmlspecialchars($rec['treatment_name']) ?></span>

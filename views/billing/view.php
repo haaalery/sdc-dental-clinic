@@ -135,7 +135,7 @@ $balance = (float)$invoice['balance_amount'];
                                         <span class="text-[10px] text-slate-400 block"><?= htmlspecialchars($t['notes']) ?></span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="py-2.5 px-3 text-slate-600">Dr. <?= htmlspecialchars($t['dentist_name']) ?></td>
+                                <td class="py-2.5 px-3 text-slate-600"><?= htmlspecialchars((stripos(trim($t['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $t['dentist_name']) ?></td>
                                 <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900"><?= APP_CURRENCY ?><?= number_format($t['actual_price'], 2) ?></td>
                             </tr>
                         <?php endforeach; ?>

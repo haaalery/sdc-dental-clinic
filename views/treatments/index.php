@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Treatments & Commission Rates Catalog';
+$pageTitle = 'Clinical Treatments Catalog';
 require_once __DIR__ . '/../layouts/header.php';
 $isAdmin = Session::hasRole(['admin']);
 $isDentist = Session::hasRole(['dentist']);
@@ -8,15 +8,22 @@ $isDentist = Session::hasRole(['dentist']);
 <!-- Header -->
 <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
     <div>
-        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Clinical Treatments & Commission Split Catalog</h2>
-        <p class="text-xs text-slate-500 mt-1">Configure standard treatment fees and fixed commission rates per treatment (20%, 30%, 40%, 50%).</p>
+        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Clinical Treatments Catalog</h2>
+        <p class="text-xs text-slate-500 mt-1">Manage clinic procedures and standard fees. Per-dentist commission rates are configured in <strong>Dentists &amp; Rates</strong>.</p>
     </div>
     <?php if ($isAdmin): ?>
-        <button onclick="document.getElementById('addTreatmentModal').classList.remove('hidden')" 
-                class="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Add New Treatment</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="<?= BASE_URL ?>/index.php?page=dentist_rates"
+               class="inline-flex items-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 transition">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                <span>Dentists &amp; Rates</span>
+            </a>
+            <button onclick="document.getElementById('addTreatmentModal').classList.remove('hidden')" 
+                    class="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add New Treatment</span>
+            </button>
+        </div>
     <?php elseif ($isDentist): ?>
         <button onclick="document.getElementById('proposeTreatmentModal').classList.remove('hidden')" 
                 class="inline-flex items-center space-x-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
@@ -129,8 +136,6 @@ $isDentist = Session::hasRole(['dentist']);
                     <th class="py-3 px-4 whitespace-nowrap">Treatment Name</th>
                     <th class="py-3 px-4 whitespace-nowrap">Category</th>
                     <th class="py-3 px-4 text-right whitespace-nowrap">Standard Fee</th>
-                    <th class="py-3 px-4 text-center whitespace-nowrap">Dentist Split</th>
-                    <th class="py-3 px-4 text-center whitespace-nowrap">Clinic Split</th>
                     <th class="py-3 px-4 text-center whitespace-nowrap">Status</th>
                     <?php if ($isAdmin): ?>
                         <th class="py-3 px-4 text-center whitespace-nowrap">Action</th>
@@ -138,10 +143,7 @@ $isDentist = Session::hasRole(['dentist']);
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
-                <?php foreach ($treatments as $t): 
-                    $dentistSplit = (int)$t['fixed_commission_rate'];
-                    $clinicSplit = 100 - $dentistSplit;
-                ?>
+                <?php foreach ($treatments as $t): ?>
                     <tr class="hover:bg-slate-50 transition">
                         <td class="py-3 px-4 font-mono font-bold text-teal-700 whitespace-nowrap"><?= htmlspecialchars($t['treatment_code']) ?></td>
                         <td class="py-3 px-4 min-w-[160px]">
@@ -155,16 +157,6 @@ $isDentist = Session::hasRole(['dentist']);
                         </td>
                         <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
                             <?= APP_CURRENCY ?><?= number_format($t['standard_price'], 2) ?>
-                        </td>
-                        <td class="py-3 px-4 text-center whitespace-nowrap">
-                            <span class="font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200 whitespace-nowrap">
-                                <?= $dentistSplit ?>%
-                            </span>
-                        </td>
-                        <td class="py-3 px-4 text-center whitespace-nowrap">
-                            <span class="font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full whitespace-nowrap">
-                                <?= $clinicSplit ?>%
-                            </span>
                         </td>
                         <td class="py-3 px-4 text-center whitespace-nowrap">
                             <span class="inline-block w-2 h-2 rounded-full <?= $t['is_active'] ? 'bg-emerald-500' : 'bg-slate-300' ?>"></span>
