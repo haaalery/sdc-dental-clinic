@@ -9,6 +9,7 @@ require_once __DIR__ . '/../models/Treatment.php';
 require_once __DIR__ . '/../models/Invoice.php';
 require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/Notification.php';
+require_once __DIR__ . '/../models/Supply.php';
 
 class TreatmentController
 {
@@ -269,6 +270,22 @@ class TreatmentController
 
         $notes = trim($_POST['notes'] ?? '');
 
+        // Parse optional materials/tools used submitted alongside the procedure
+        $rawSupplyIds = $_POST['supply_ids'] ?? [];
+        $rawQuantities = $_POST['quantities'] ?? [];
+        $usedMaterials = [];
+        $aggregatedQty = [];
+        if (is_array($rawSupplyIds) && is_array($rawQuantities)) {
+            foreach ($rawSupplyIds as $idx => $sIdRaw) {
+                $sId = (int)$sIdRaw;
+                $qty = (int)($rawQuantities[$idx] ?? 0);
+                if ($sId > 0 && $qty > 0) {
+                    $usedMaterials[] = ['supply_id' => $sId, 'quantity_used' => $qty];
+                    $aggregatedQty[$sId] = ($aggregatedQty[$sId] ?? 0) + $qty;
+                }
+            }
+        }
+
         if (!$appointmentId || !$treatmentId || !$dentistId || $actualPrice <= 0) {
             Session::flash('error', 'Please fill in all treatment details.');
             header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
@@ -276,10 +293,55 @@ class TreatmentController
         }
 
         try {
-            Treatment::recordPerformedTreatment($appointmentId, $treatmentId, $dentistId, $actualPrice, $customRate, $notes, $commissionStatus, $confirmedBy, $labFee);
+            // Pre-validate requested material quantities against available stock before saving procedure
+            $materialLabels = [];
+            foreach ($aggregatedQty as $sId => $totalQty) {
+                $sup = Supply::findById($sId);
+                if (!$sup) {
+                    throw new Exception("Selected material (ID {$sId}) was not found in inventory.");
+                }
+                if ((int)$sup['current_stock'] < $totalQty) {
+                    throw new Exception("Requested quantity ({$totalQty}) for '{$sup['item_name']}' exceeds available stock ({$sup['current_stock']} {$sup['unit_of_measure']}).");
+                }
+                $materialLabels[] = "{$totalQty}x {$sup['item_name']} ({$sup['unit_of_measure']})";
+            }
+
+            $aptTreatmentId = Treatment::recordPerformedTreatment($appointmentId, $treatmentId, $dentistId, $actualPrice, $customRate, $notes, $commissionStatus, $confirmedBy, $labFee);
 
             // Automatically update or generate invoice draft for this appointment
             Invoice::syncFromAppointment($appointmentId);
+
+            // Fetch appointment once for patient_id, branch_id, and notifications
+            $aptRow = Appointment::findById($appointmentId);
+            $patientId = !empty($aptRow['patient_id']) ? (int)$aptRow['patient_id'] : null;
+            $bId = !empty($aptRow['branch_id']) ? (int)$aptRow['branch_id'] : null;
+
+            // Automatically deduct clinic inventory if materials/tools were listed
+            $materialsSummary = '';
+            if (!empty($usedMaterials)) {
+                $loggedSupplyIds = Supply::recordBatchUsage(
+                    $appointmentId,
+                    $patientId,
+                    $usedMaterials,
+                    (int)$currentUser['id'],
+                    $aptTreatmentId,
+                    $notes !== '' ? $notes : null
+                );
+                $materialsSummary = implode(', ', $materialLabels);
+
+                // Trigger low-stock alerts if any deducted item reached reorder threshold
+                try {
+                    foreach ($loggedSupplyIds as $sId) {
+                        $supAfter = Supply::findById($sId);
+                        if ($supAfter && (int)$supAfter['current_stock'] <= (int)$supAfter['reorder_level']) {
+                            $stockMsg = "Low stock alert: {$supAfter['item_name']} has only {$supAfter['current_stock']} {$supAfter['unit_of_measure']} left.";
+                            $invUrl = BASE_URL . '/index.php?page=inventory';
+                            Notification::sendToRole('assistant', 'inventory', 'Low Stock Warning', $stockMsg, $invUrl, $bId);
+                            Notification::sendToRole('admin', 'inventory', 'Low Stock Warning', $stockMsg, $invUrl, $bId);
+                        }
+                    }
+                } catch (Throwable $lowEx) {}
+            }
 
             // In-App Notification triggers
             try {
@@ -288,19 +350,25 @@ class TreatmentController
                 $trtTitle = $trtInfo['treatment_name'] ?? 'Procedure';
                 $docInfo = User::getDentistById($dentistId);
                 $docLabel = $docInfo['full_name'] ?? ($currentUser['full_name'] ?? 'Dentist');
-                $aptRow = Appointment::findById($appointmentId);
-                $bId = !empty($aptRow['branch_id']) ? (int)$aptRow['branch_id'] : null;
 
                 if (!$isAdmin) {
                     Notification::sendToRole('admin', 'commission', 'Commission Split Pending Review', "A procedure (₱" . number_format($actualPrice, 2) . ") was recorded and requires split confirmation.", $aptUrl, $bId);
                 }
                 Notification::sendToRole('front_desk', 'billing', 'Invoice Updated', "New procedure recorded for appointment. Ready for invoice verification.", $aptUrl, $bId);
-                Notification::sendToRole('assistant', 'inventory', 'Log Materials for Procedure', "{$docLabel} performed \"{$trtTitle}\" — please log materials/tools used.", $aptUrl, $bId);
+
+                if ($materialsSummary !== '') {
+                    Notification::sendToRole('assistant', 'inventory', 'Materials Used & Stock Deducted', "{$docLabel} performed \"{$trtTitle}\" and listed materials used: {$materialsSummary}. Inventory stock has been automatically deducted.", $aptUrl, $bId);
+                } else {
+                    Notification::sendToRole('assistant', 'inventory', 'Log Materials for Procedure', "{$docLabel} performed \"{$trtTitle}\" — please log materials/tools used.", $aptUrl, $bId);
+                }
             } catch (Throwable $notifEx) {}
 
             $msg = $isAdmin
                 ? 'Treatment recorded with confirmed commission split!'
                 : 'Procedure recorded successfully! Commission split submitted for Admin review.';
+            if ($materialsSummary !== '') {
+                $msg .= ' Materials logged, Assistant notified, and inventory stock updated.';
+            }
             Session::flash('success', $msg);
         } catch (Throwable $e) {
             Session::flash('error', 'Error recording treatment: ' . $e->getMessage());

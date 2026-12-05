@@ -263,7 +263,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 5, 2026 | *(current)* | RBAC: restricted **Mark In-Progress** & **Complete Visit** to Dentist/Admin, and **Confirm Appointment** to Front Desk/Admin |
+| Dec 6, 2026 | *(current)* | Feat: allow Dentist to list materials/tools used on appointment procedures, auto-deduct inventory stock, and notify Assistant (`views/appointments/view.php`, `TreatmentController`) |
+| Dec 5, 2026 | `e34a519` | RBAC: restricted **Mark In-Progress** & **Complete Visit** to Dentist/Admin, and **Confirm Appointment** to Front Desk/Admin |
 | Dec 5, 2026 | `2eefede` | Fix: show **Assign a Dentist** (optional note) before **Reassign Dentist** when no attending dentist is assigned yet (`views/appointments/view.php`, `AppointmentController`) |
 | Dec 5, 2026 | `b42026f` | Fix: preserve appointment status when linking a guest to a permanent patient (`Appointment::linkPatient()`) |
 | Dec 5, 2026 | `da0b7d2` | UI: redesigned portal booking confirmation (`views/portal/success.php`) to match the architectural `#FAF9F5` / `stone-950` landing aesthetic |

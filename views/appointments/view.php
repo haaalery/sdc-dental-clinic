@@ -378,6 +378,44 @@ if (count($guestParts) === 2) {
                                class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
                     </div>
 
+                    <!-- Materials & Tools Used During Operation (Auto-Deducts Inventory & Notifies Assistant) -->
+                    <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="block text-xs font-bold text-slate-800">Materials &amp; Tools Used (Optional)</span>
+                                <span class="block text-[11px] text-slate-500">Listed items are sent to the Assistant and automatically deducted from clinic inventory.</span>
+                            </div>
+                            <button type="button" onclick="addTreatmentSupplyRow()"
+                                    class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-lg transition shrink-0">
+                                + Add Material
+                            </button>
+                        </div>
+
+                        <div id="treatmentSupplyRowsContainer" class="space-y-2">
+                            <div class="trt-supply-row flex items-center gap-2">
+                                <select name="supply_ids[]" class="flex-1 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                                    <option value="">-- Optional: Select Material / Tool Used --</option>
+                                    <?php foreach ($availableSupplies as $sup):
+                                        $stock = (int)$sup['current_stock'];
+                                        $typeTag = ($sup['item_type'] ?? 'Material') === 'Tool' ? '[Tool] ' : '';
+                                    ?>
+                                        <option value="<?= $sup['id'] ?>" <?= $stock <= 0 ? 'disabled' : '' ?>>
+                                            <?= $typeTag ?><?= htmlspecialchars($sup['item_name']) ?> (<?= htmlspecialchars($sup['unit_of_measure']) ?>)<?= $stock <= 0 ? ' — Out of Stock' : '' ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <input type="number" name="quantities[]" min="1" value="1"
+                                       class="trt-supply-qty w-20 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-center"
+                                       title="Quantity used">
+                                <button type="button" onclick="removeTreatmentSupplyRow(this)"
+                                        class="remove-trt-supply-row hidden p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition"
+                                        title="Remove item">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="flex justify-end space-x-2">
                         <button type="button" onclick="document.getElementById('addTreatmentForm').classList.add('hidden')" class="px-3 py-1.5 bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">
                             Cancel
@@ -712,6 +750,30 @@ function removeSupplyBatchRow(btn) {
     const container = document.getElementById('supplyRowsContainer');
     const row = btn.closest('.supply-row');
     if (container && row && container.querySelectorAll('.supply-row').length > 1) {
+        row.remove();
+    }
+}
+
+function addTreatmentSupplyRow() {
+    const container = document.getElementById('treatmentSupplyRowsContainer');
+    if (!container) return;
+    const firstRow = container.querySelector('.trt-supply-row');
+    if (!firstRow) return;
+    const clone = firstRow.cloneNode(true);
+    const sel = clone.querySelector('select');
+    if (sel) sel.selectedIndex = 0;
+    const qty = clone.querySelector('.trt-supply-qty');
+    if (qty) qty.value = 1;
+    const rmBtn = clone.querySelector('.remove-trt-supply-row');
+    if (rmBtn) rmBtn.classList.remove('hidden');
+    container.appendChild(clone);
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function removeTreatmentSupplyRow(btn) {
+    const container = document.getElementById('treatmentSupplyRowsContainer');
+    const row = btn.closest('.trt-supply-row');
+    if (container && row && container.querySelectorAll('.trt-supply-row').length > 1) {
         row.remove();
     }
 }
