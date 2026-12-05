@@ -607,10 +607,6 @@ function updatePriceFromTreatment(select) {
     if (opt && opt.dataset.price) {
         const inpPrice = document.getElementById('inpActualPrice');
         if (inpPrice) inpPrice.value = opt.dataset.price;
-        const selRate = document.getElementById('selCommRate');
-        if (selRate && opt.dataset.rate) {
-            selRate.value = parseInt(opt.dataset.rate, 10);
-        }
     }
 }
 
