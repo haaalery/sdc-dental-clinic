@@ -29,12 +29,9 @@ require_once __DIR__ . '/../../config/session.php';
         <!-- Top-Left Brand: logo mark + serif wordmark -->
         <a href="<?= BASE_URL ?>/index.php"
            class="absolute z-10 top-6 left-6 sm:top-8 sm:left-9 lg:top-9 lg:left-10 inline-flex items-center space-x-3">
-            <span class="relative block w-9 h-9 overflow-hidden flex-shrink-0">
-                <img src="<?= BASE_URL ?>/assets/images/logo.png"
-                     alt="SDC Dental Care logo"
-                     class="absolute max-w-none select-none"
-                     style="width:60px; left:-11px; top:-4px; mix-blend-mode:lighten;">
-            </span>
+            <img src="<?= BASE_URL ?>/assets/images/logo_mark_white.png"
+                 alt="SDC Dental Care logo"
+                 class="w-9 h-9 object-contain flex-shrink-0 select-none">
             <span class="font-editorial text-[1.4rem] sm:text-[1.55rem] text-white tracking-tight leading-none">
                 SDC Dental Care
             </span>
