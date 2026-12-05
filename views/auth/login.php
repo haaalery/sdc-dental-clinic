@@ -19,15 +19,11 @@ require_once __DIR__ . '/../../config/session.php';
 </head>
 <body class="bg-[#FAF9F5] text-stone-900 antialiased min-h-screen flex flex-col lg:grid lg:grid-cols-12 select-none">
 
-    <!-- LEFT PANEL (Desktop Architectural Brand Showcase — Matches Landing Page Aesthetic, Zero Round Borders) -->
-    <aside class="hidden lg:flex lg:col-span-6 bg-white border-r border-[#E5E1D8] flex-col justify-between relative overflow-hidden p-10 xl:p-14">
-        <!-- Subtle Monumental Watermark -->
-        <div class="absolute -right-8 top-1/2 -translate-y-1/2 text-[20vw] font-black text-black/[0.02] pointer-events-none uppercase font-mono tracking-tighter select-none">
-            SDC
-        </div>
+    <!-- LEFT PANEL (Desktop Architectural Brand Showcase — Pure Visuals, Layered Typography & Zero Round Borders) -->
+    <aside class="hidden lg:flex lg:col-span-6 bg-white border-r border-[#E5E1D8] flex-col justify-between relative overflow-hidden">
 
         <!-- Top Brand Bar -->
-        <div class="relative z-10 flex items-center justify-between">
+        <div class="relative z-30 px-10 xl:px-14 pt-8 pb-6 flex items-center justify-between border-b border-[#EFECE6]">
             <a href="<?= BASE_URL ?>/index.php" class="flex items-center space-x-3 group">
                 <div class="w-10 h-10 bg-black flex items-center justify-center p-1.5 rounded-none flex-shrink-0">
                     <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care Logo" class="w-full h-full object-contain">
@@ -45,15 +41,14 @@ require_once __DIR__ . '/../../config/session.php';
             </a>
         </div>
 
-        <!-- Center Editorial Statement + Layered 3D Tooth Accent -->
-        <div class="relative z-10 my-auto py-10">
+        <!-- Center Editorial Statement -->
+        <div class="relative z-20 px-10 xl:px-14 pt-10 pb-4">
             <span class="text-[10px] font-mono uppercase tracking-[0.25em] font-bold text-stone-400 block mb-3">
                 STAFF &amp; CLINICAL PORTAL
             </span>
 
-            <h1 class="text-4xl xl:text-5xl font-black tracking-tight uppercase leading-[0.95] text-stone-950">
-                CLINICAL<br>
-                CARE<br>
+            <h1 class="text-4xl xl:text-[3.1rem] font-black tracking-tight uppercase leading-[0.94] text-stone-950">
+                CLINICAL CARE<br>
                 MANAGEMENT<span class="font-serif italic font-normal text-stone-400">.</span>
             </h1>
 
@@ -62,27 +57,25 @@ require_once __DIR__ . '/../../config/session.php';
             <p class="text-xs xl:text-sm text-stone-600 leading-relaxed max-w-md font-normal">
                 Unified scheduling, patient records, treatment workflows, inventory control, and branch billing across Downtown and Tugbungan.
             </p>
+        </div>
 
-            <!-- Subtle Visual Cutout Accent -->
-            <div class="mt-8 flex items-center space-x-6 pt-8 border-t border-[#E5E1D8]">
-                <div class="w-28 h-20 bg-[#FAF9F5] border border-[#E5E1D8] flex items-center justify-center p-2 overflow-hidden flex-shrink-0 rounded-none">
-                    <img src="<?= BASE_URL ?>/assets/images/dental_tooth_mirror_base.png"
-                         alt="SDC Dental Care"
-                         class="h-full w-auto object-contain">
-                </div>
-                <div class="space-y-1">
-                    <span class="text-[9px] font-mono uppercase tracking-[0.2em] text-stone-400 font-bold block">
-                        AUTHORIZED ACCESS ONLY
-                    </span>
-                    <p class="text-xs font-bold text-stone-900 leading-snug">
-                        Role-based access for Admin, Attending Dentists, Front Desk, and Dental Assistants.
-                    </p>
-                </div>
+        <!-- Lower Layered 3D Tooth & Mirror Showcase (Echoing Hero Composition) -->
+        <div class="relative flex-1 min-h-[260px] flex items-end justify-center overflow-hidden px-8 pt-2">
+            <!-- Monumental Background Wordmark -->
+            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-0">
+                <span class="text-[7.5vw] font-black uppercase tracking-tighter leading-none text-stone-950/[0.04] whitespace-nowrap">
+                    SDC&nbsp;DENTAL
+                </span>
             </div>
+
+            <!-- Centered 3D Porcelain Molar Tooth & Mirror -->
+            <img src="<?= BASE_URL ?>/assets/images/dental_tooth_mirror_base.png"
+                 alt="SDC Dental Care"
+                 class="relative z-10 h-[92%] max-h-[340px] w-auto object-contain">
         </div>
 
         <!-- Bottom Solid Black Strip -->
-        <div class="relative z-10 bg-stone-950 text-white px-6 py-4 flex items-center justify-between rounded-none">
+        <div class="relative z-30 bg-stone-950 text-white px-10 xl:px-14 py-4 flex items-center justify-between rounded-none">
             <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-stone-400">
                 Downtown &amp; Tugbungan · Zamboanga City
             </span>
@@ -93,11 +86,11 @@ require_once __DIR__ . '/../../config/session.php';
         </div>
     </aside>
 
-    <!-- RIGHT PANEL (Login Form Dossier — Zero Round Borders) -->
+    <!-- RIGHT PANEL (Login Form Dossier — Clean Borders, Balanced Proportions, Zero Round Borders) -->
     <main class="flex-1 lg:col-span-6 flex flex-col justify-center items-center p-5 sm:p-10 bg-[#FAF9F5]">
-        <div class="max-w-md w-full bg-white border border-stone-950 shadow-[0_24px_50px_rgba(0,0,0,0.06)] rounded-none overflow-hidden">
+        <div class="max-w-[440px] w-full bg-white border border-[#DCD7CC] shadow-[0_24px_60px_rgba(0,0,0,0.06)] rounded-none overflow-hidden">
 
-            <!-- Top Technical Modal-Style Header Bar -->
+            <!-- Top Technical Header Bar -->
             <div class="flex items-center justify-between border-b border-[#E5E1D8] bg-[#F7F6F2] px-6 sm:px-8 py-3.5">
                 <div class="flex items-center space-x-2">
                     <span class="px-2 py-0.5 bg-black text-white font-mono text-[9px] font-black uppercase tracking-[0.2em] rounded-none">
@@ -114,22 +107,30 @@ require_once __DIR__ . '/../../config/session.php';
             </div>
 
             <!-- Mobile / Tablet Compact Brand Header -->
-            <div class="lg:hidden px-6 sm:px-8 pt-6 pb-4 border-b border-[#E5E1D8] flex items-center space-x-3">
-                <div class="w-10 h-10 bg-black flex items-center justify-center p-1.5 rounded-none flex-shrink-0">
-                    <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care Logo" class="w-full h-full object-contain">
+            <div class="lg:hidden px-6 sm:px-8 pt-6 pb-4 border-b border-[#E5E1D8] flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-black flex items-center justify-center p-1.5 rounded-none flex-shrink-0">
+                        <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care Logo" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold tracking-tight text-stone-950 uppercase leading-none"><?= APP_NAME ?></h2>
+                        <p class="text-[9px] text-stone-500 font-mono tracking-[0.18em] uppercase font-bold mt-1">Clinical &amp; Staff Portal</p>
+                    </div>
                 </div>
-                <div>
-                    <h2 class="text-base font-extrabold tracking-tight text-stone-950 uppercase leading-none"><?= APP_NAME ?></h2>
-                    <p class="text-[9px] text-stone-500 font-mono tracking-[0.18em] uppercase font-bold mt-1">Clinical &amp; Staff Portal</p>
-                </div>
+                <a href="<?= BASE_URL ?>/index.php" class="text-[10px] font-mono uppercase tracking-wider font-bold text-stone-500 hover:text-black">
+                    &larr; Site
+                </a>
             </div>
 
-            <div class="p-6 sm:p-8 bg-white">
-                <div class="mb-6">
-                    <h2 class="text-2xl sm:text-[1.7rem] font-extrabold text-stone-950 tracking-tight leading-none">
-                        Sign In to System<span class="font-serif italic font-normal text-stone-400">.</span>
+            <div class="p-7 sm:p-9 bg-white">
+                <div class="mb-7">
+                    <h2 class="text-2xl sm:text-[1.85rem] font-extrabold text-stone-950 tracking-tight leading-none">
+                        Welcome Back<span class="font-serif italic font-normal text-stone-400">.</span>
                     </h2>
-                    <div class="w-6 h-[1.5px] bg-stone-400 mt-3.5"></div>
+                    <div class="w-6 h-[1.5px] bg-stone-400 mt-3.5 mb-2.5"></div>
+                    <p class="text-xs text-stone-500 leading-relaxed">
+                        Enter your staff credentials to access your clinic workspace.
+                    </p>
                 </div>
 
                 <!-- Flash Messages -->
@@ -147,9 +148,9 @@ require_once __DIR__ . '/../../config/session.php';
                     </div>
                 <?php endif; ?>
 
-                <form action="<?= BASE_URL ?>/index.php?page=do_login" method="POST" class="space-y-4">
+                <form action="<?= BASE_URL ?>/index.php?page=do_login" method="POST" class="space-y-5">
                     <div>
-                        <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
+                        <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-2">
                             Username or Email
                         </label>
                         <div class="relative">
@@ -157,12 +158,12 @@ require_once __DIR__ . '/../../config/session.php';
                                 <i data-lucide="user" class="w-4 h-4"></i>
                             </span>
                             <input type="text" name="username" id="loginUsernameInput" required autofocus placeholder="e.g. admin or dr.maria"
-                                   class="w-full pl-10 pr-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
+                                   class="w-full pl-10 pr-3.5 py-3 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
+                        <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-2">
                             Password
                         </label>
                         <div class="relative">
@@ -170,7 +171,7 @@ require_once __DIR__ . '/../../config/session.php';
                                 <i data-lucide="lock" class="w-4 h-4"></i>
                             </span>
                             <input type="password" name="password" id="loginPasswordInput" required placeholder="••••••••"
-                                   class="w-full pl-10 pr-10 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
+                                   class="w-full pl-10 pr-10 py-3 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
                             <button type="button" onclick="toggleLoginPassword()" aria-label="Toggle password visibility" title="Show / Hide Password"
                                     class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-stone-400 hover:text-stone-900 transition cursor-pointer">
                                 <i id="loginPasswordEye" data-lucide="eye" class="w-4 h-4"></i>
@@ -180,48 +181,44 @@ require_once __DIR__ . '/../../config/session.php';
                     </div>
 
                     <button type="submit"
-                            class="w-full py-3.5 bg-stone-950 hover:bg-stone-800 text-white font-mono text-xs font-black uppercase tracking-[0.2em] rounded-none shadow-xs transition flex items-center justify-center space-x-2 mt-2 cursor-pointer">
+                            class="w-full py-3.5 bg-stone-950 hover:bg-stone-800 text-white font-mono text-xs font-black uppercase tracking-[0.2em] rounded-none shadow-xs transition flex items-center justify-center space-x-2 mt-1 cursor-pointer group">
                         <span>Sign In to System</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
                     </button>
                 </form>
 
-                <!-- Quick Demo Credentials Helper (Click to Autofill) -->
-                <div class="mt-6 pt-5 border-t border-[#E5E1D8]">
+                <!-- Sleek Compact Demo Quick-Fill Bar -->
+                <div class="mt-7 pt-5 border-t border-[#E5E1D8]">
                     <div class="flex items-center justify-between mb-2.5">
                         <span class="text-[9px] font-mono font-bold text-stone-400 uppercase tracking-[0.18em]">
-                            Demo Credentials (Click to fill)
+                            Quick Demo Fill
                         </span>
-                        <code class="text-[10px] font-mono font-bold text-stone-700 bg-[#F7F6F2] px-1.5 py-0.5 border border-[#E5E1D8] rounded-none">
-                            password123
-                        </code>
+                        <span class="text-[9px] font-mono text-stone-400">
+                            PW: <code class="text-stone-700 font-bold">password123</code>
+                        </span>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                    <div class="grid grid-cols-4 gap-1.5">
                         <button type="button" onclick="fillDemoCreds('admin')"
-                                class="text-left p-2.5 bg-[#FAF9F5] hover:bg-[#EFECE6] hover:border-stone-950 border border-[#DCD7CC] rounded-none transition cursor-pointer">
-                            <strong class="text-stone-950 font-mono text-[9px] uppercase tracking-wider block">Admin</strong>
-                            <code class="text-stone-700 font-mono font-semibold">admin</code>
+                                class="py-2 px-1 bg-[#FAF9F5] hover:bg-stone-950 hover:text-white border border-[#DCD7CC] hover:border-stone-950 text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700 rounded-none transition cursor-pointer">
+                            Admin
                         </button>
                         <button type="button" onclick="fillDemoCreds('dr.maria')"
-                                class="text-left p-2.5 bg-[#FAF9F5] hover:bg-[#EFECE6] hover:border-stone-950 border border-[#DCD7CC] rounded-none transition cursor-pointer">
-                            <strong class="text-stone-950 font-mono text-[9px] uppercase tracking-wider block">Dentist</strong>
-                            <code class="text-stone-700 font-mono font-semibold">dr.maria</code>
+                                class="py-2 px-1 bg-[#FAF9F5] hover:bg-stone-950 hover:text-white border border-[#DCD7CC] hover:border-stone-950 text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700 rounded-none transition cursor-pointer">
+                            Dentist
                         </button>
                         <button type="button" onclick="fillDemoCreds('reception')"
-                                class="text-left p-2.5 bg-[#FAF9F5] hover:bg-[#EFECE6] hover:border-stone-950 border border-[#DCD7CC] rounded-none transition cursor-pointer">
-                            <strong class="text-stone-950 font-mono text-[9px] uppercase tracking-wider block">Front Desk</strong>
-                            <code class="text-stone-700 font-mono font-semibold">reception</code>
+                                class="py-2 px-1 bg-[#FAF9F5] hover:bg-stone-950 hover:text-white border border-[#DCD7CC] hover:border-stone-950 text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700 rounded-none transition cursor-pointer">
+                            Desk
                         </button>
                         <button type="button" onclick="fillDemoCreds('assistant')"
-                                class="text-left p-2.5 bg-[#FAF9F5] hover:bg-[#EFECE6] hover:border-stone-950 border border-[#DCD7CC] rounded-none transition cursor-pointer">
-                            <strong class="text-stone-950 font-mono text-[9px] uppercase tracking-wider block">Assistant</strong>
-                            <code class="text-stone-700 font-mono font-semibold">assistant</code>
+                                class="py-2 px-1 bg-[#FAF9F5] hover:bg-stone-950 hover:text-white border border-[#DCD7CC] hover:border-stone-950 text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700 rounded-none transition cursor-pointer">
+                            Assist
                         </button>
                     </div>
                 </div>
 
-                <!-- Link back to public landing page -->
-                <div class="mt-6 pt-4 border-t border-[#E5E1D8] text-center">
+                <!-- Mobile Back Link -->
+                <div class="lg:hidden mt-6 pt-4 border-t border-[#E5E1D8] text-center">
                     <a href="<?= BASE_URL ?>/index.php"
                        class="text-[11px] font-mono uppercase tracking-[0.16em] font-bold text-stone-500 hover:text-stone-950 inline-flex items-center space-x-1.5 transition">
                         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
