@@ -270,18 +270,20 @@ class TreatmentController
 
         $notes = trim($_POST['notes'] ?? '');
 
-        // Parse optional materials/tools used submitted alongside the procedure
-        $rawSupplyIds = $_POST['supply_ids'] ?? [];
-        $rawQuantities = $_POST['quantities'] ?? [];
+        // Parse optional materials/tools used submitted alongside the procedure (Dentist & Admin only)
         $usedMaterials = [];
         $aggregatedQty = [];
-        if (is_array($rawSupplyIds) && is_array($rawQuantities)) {
-            foreach ($rawSupplyIds as $idx => $sIdRaw) {
-                $sId = (int)$sIdRaw;
-                $qty = (int)($rawQuantities[$idx] ?? 0);
-                if ($sId > 0 && $qty > 0) {
-                    $usedMaterials[] = ['supply_id' => $sId, 'quantity_used' => $qty];
-                    $aggregatedQty[$sId] = ($aggregatedQty[$sId] ?? 0) + $qty;
+        if (in_array($userRole, ['dentist', 'admin'])) {
+            $rawSupplyIds = $_POST['supply_ids'] ?? [];
+            $rawQuantities = $_POST['quantities'] ?? [];
+            if (is_array($rawSupplyIds) && is_array($rawQuantities)) {
+                foreach ($rawSupplyIds as $idx => $sIdRaw) {
+                    $sId = (int)$sIdRaw;
+                    $qty = (int)($rawQuantities[$idx] ?? 0);
+                    if ($sId > 0 && $qty > 0) {
+                        $usedMaterials[] = ['supply_id' => $sId, 'quantity_used' => $qty];
+                        $aggregatedQty[$sId] = ($aggregatedQty[$sId] ?? 0) + $qty;
+                    }
                 }
             }
         }

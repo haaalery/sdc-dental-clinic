@@ -378,7 +378,8 @@ if (count($guestParts) === 2) {
                                class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
                     </div>
 
-                    <!-- Materials & Tools Used During Operation (Auto-Deducts Inventory & Notifies Assistant) -->
+                    <!-- Materials & Tools Used During Operation (Dentist & Admin Only — Excluded from Reception) -->
+                    <?php if ($isDoctor || $isAdmin): ?>
                     <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-2.5">
                         <div class="flex items-center justify-between">
                             <div>
@@ -415,6 +416,7 @@ if (count($guestParts) === 2) {
                             </div>
                         </div>
                     </div>
+                    <?php endif; ?>
 
                     <div class="flex justify-end space-x-2">
                         <button type="button" onclick="document.getElementById('addTreatmentForm').classList.add('hidden')" class="px-3 py-1.5 bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">

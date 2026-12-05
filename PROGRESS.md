@@ -263,7 +263,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 6, 2026 | *(current)* | Feat: allow Dentist to list materials/tools used on appointment procedures, auto-deduct inventory stock, and notify Assistant (`views/appointments/view.php`, `TreatmentController`) |
+| Dec 6, 2026 | *(current)* | RBAC: restricted **Materials & Tools Used** on procedure form to Dentist/Admin only (removed from Receptionist) |
+| Dec 6, 2026 | `2cee997` | Feat: allow Dentist to list materials/tools used on appointment procedures, auto-deduct inventory stock, and notify Assistant (`views/appointments/view.php`, `TreatmentController`) |
 | Dec 5, 2026 | `e34a519` | RBAC: restricted **Mark In-Progress** & **Complete Visit** to Dentist/Admin, and **Confirm Appointment** to Front Desk/Admin |
 | Dec 5, 2026 | `2eefede` | Fix: show **Assign a Dentist** (optional note) before **Reassign Dentist** when no attending dentist is assigned yet (`views/appointments/view.php`, `AppointmentController`) |
 | Dec 5, 2026 | `b42026f` | Fix: preserve appointment status when linking a guest to a permanent patient (`Appointment::linkPatient()`) |
