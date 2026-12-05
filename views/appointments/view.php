@@ -60,21 +60,21 @@ if (count($guestParts) === 2) {
 
     <!-- Quick Status Action Buttons -->
     <div class="flex items-center space-x-2">
-        <?php if ($appointment['status'] === STATUS_PENDING): ?>
+        <?php if ($appointment['status'] === STATUS_PENDING && in_array($userRole, ['admin', 'front_desk'])): ?>
             <a href="<?= BASE_URL ?>/index.php?page=appointment_status&id=<?= $appointment['id'] ?>&status=<?= STATUS_CONFIRMED ?>" 
                class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
                 Confirm Appointment
             </a>
         <?php endif; ?>
 
-        <?php if ($appointment['status'] === STATUS_CONFIRMED): ?>
+        <?php if ($appointment['status'] === STATUS_CONFIRMED && in_array($userRole, ['dentist', 'admin'])): ?>
             <a href="<?= BASE_URL ?>/index.php?page=appointment_status&id=<?= $appointment['id'] ?>&status=<?= STATUS_IN_PROGRESS ?>" 
                class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
                 Mark In-Progress
             </a>
         <?php endif; ?>
 
-        <?php if ($appointment['status'] === STATUS_IN_PROGRESS): ?>
+        <?php if ($appointment['status'] === STATUS_IN_PROGRESS && in_array($userRole, ['dentist', 'admin'])): ?>
             <a href="<?= BASE_URL ?>/index.php?page=appointment_status&id=<?= $appointment['id'] ?>&status=<?= STATUS_COMPLETED ?>" 
                class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
                 Complete Visit

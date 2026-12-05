@@ -187,8 +187,20 @@ class AppointmentController {
         Session::requireLogin();
         $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
         $status = $_GET['status'] ?? $_POST['status'] ?? '';
+        $role = Session::role();
 
         if ($id && in_array($status, [STATUS_CONFIRMED, STATUS_IN_PROGRESS, STATUS_COMPLETED, STATUS_CANCELLED, STATUS_NO_SHOW])) {
+            if (in_array($status, [STATUS_IN_PROGRESS, STATUS_COMPLETED]) && !in_array($role, ['dentist', 'admin'])) {
+                Session::flash('error', 'Only the attending Dentist or Admin can mark an appointment In-Progress or Completed.');
+                header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $id);
+                exit;
+            }
+            if (in_array($status, [STATUS_CONFIRMED, STATUS_CANCELLED, STATUS_NO_SHOW]) && !in_array($role, ['admin', 'front_desk'])) {
+                Session::flash('error', 'Only Reception (Front Desk) or Admin can update booking confirmation status.');
+                header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $id);
+                exit;
+            }
+
             Appointment::updateStatus($id, $status);
 
             // Automatically generate or sync invoice if session is completed or in progress

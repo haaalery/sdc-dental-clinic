@@ -263,7 +263,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 5, 2026 | *(current)* | Fix: show **Assign a Dentist** (optional note) before **Reassign Dentist** when no attending dentist is assigned yet (`views/appointments/view.php`, `AppointmentController`) |
+| Dec 5, 2026 | *(current)* | RBAC: restricted **Mark In-Progress** & **Complete Visit** to Dentist/Admin, and **Confirm Appointment** to Front Desk/Admin |
+| Dec 5, 2026 | `2eefede` | Fix: show **Assign a Dentist** (optional note) before **Reassign Dentist** when no attending dentist is assigned yet (`views/appointments/view.php`, `AppointmentController`) |
 | Dec 5, 2026 | `b42026f` | Fix: preserve appointment status when linking a guest to a permanent patient (`Appointment::linkPatient()`) |
 | Dec 5, 2026 | `da0b7d2` | UI: redesigned portal booking confirmation (`views/portal/success.php`) to match the architectural `#FAF9F5` / `stone-950` landing aesthetic |
 | Dec 5, 2026 | `d124200` | Feat: Admin **Register / Add Doctor** & **Clinic Branches** management tabs (`AdminController`, `views/admin/`) |
