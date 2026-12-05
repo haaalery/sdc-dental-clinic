@@ -21,11 +21,11 @@ require_once __DIR__ . '/../../config/session.php';
 <body class="bg-[#F7F6F2] text-stone-950 antialiased min-h-screen min-h-[100dvh] flex flex-col lg:grid lg:grid-cols-[52fr_48fr] xl:grid-cols-[56fr_44fr]">
 
     <!-- LEFT PANEL: Deep Obsidian with Glossy Porcelain Flower Sculpture -->
-    <aside class="relative bg-[#0C0B0A] h-[230px] sm:h-[280px] md:h-[320px] lg:h-auto lg:min-h-[100dvh] overflow-hidden flex-shrink-0">
+    <aside class="relative bg-[#0C0B0A] h-[35vh] min-h-[260px] max-h-[340px] sm:h-[320px] sm:max-h-none lg:h-auto lg:min-h-[100dvh] overflow-hidden flex-shrink-0">
         <img src="<?= BASE_URL ?>/assets/images/login_porcelain_flower_dark.jpg"
              alt="Glossy white porcelain flower sculpture"
-             class="absolute inset-0 w-full h-full object-cover object-[25%_65%] lg:object-left-bottom pointer-events-none select-none">
-        <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 via-black/20 to-transparent lg:from-black/30 lg:via-transparent pointer-events-none"></div>
+             class="absolute inset-0 w-full h-full object-cover object-[20%_70%] -scale-x-100 lg:scale-x-100 lg:object-left-bottom pointer-events-none select-none">
+        <div class="hidden lg:block absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/30 to-transparent pointer-events-none"></div>
 
         <!-- Top-Left Brand: logo mark + serif wordmark -->
         <a href="<?= BASE_URL ?>/index.php"
