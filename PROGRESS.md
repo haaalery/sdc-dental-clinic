@@ -263,7 +263,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 5, 2026 | *(current)* | Feat: Admin **Register / Add Doctor** & **Clinic Branches** management tabs (`AdminController`, `views/admin/`) |
+| Dec 5, 2026 | *(current)* | UI: redesigned portal booking confirmation (`views/portal/success.php`) to match the architectural `#FAF9F5` / `stone-950` landing aesthetic |
+| Dec 5, 2026 | `d124200` | Feat: Admin **Register / Add Doctor** & **Clinic Branches** management tabs (`AdminController`, `views/admin/`) |
 | Dec 5, 2026 | `c22728d` | UI: renamed `Treatment` tab to `Treatment History` in patient record |
 | Dec 5, 2026 | `33a62e8` | UI: reorganized Patient Record view into 5 clean tabs (`Documents`, `Patient Profile`, `Contracts & PDA`, `Treatment`, `Invoices`) |
 | Dec 5, 2026 | `cfddaa2` | Feat: Assistant dentist-procedure alerts, pending material log queue, & multi-item batch supply deduction |
