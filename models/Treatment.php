@@ -128,13 +128,25 @@ class Treatment {
     /**
      * Resolve commission rate:
      * 1. Admin custom override
-     * 2. Dentist-specific category/procedure rule (e.g. Dr. Zack/Sison Surgery/Extraction = 50%)
-     * 3. Dentist's base rate (e.g. Dr. Zack/Sison = 30%, Dr. Marwa = 20%)
-     * 4. Treatment catalog fixed rate / 30% fallback
+     * 2. Dentist-specific per-treatment rate (dentist_treatment_rates)
+     * 3. Dentist-specific category/procedure rule (e.g. Dr. Zack/Sison Surgery/Extraction = 50%)
+     * 4. Dentist's base rate (e.g. Dr. Zack/Sison = 30%, Dr. Marwa = 20%)
+     * 5. Treatment catalog fixed rate / 30% fallback
      */
     public static function resolveCommissionRate(int $dentistId, string $category, ?float $customCommissionRate = null, ?array $treatment = null, ?array $dentist = null): float {
         if ($customCommissionRate !== null && $customCommissionRate > 0) {
             return (float)$customCommissionRate;
+        }
+
+        // Check dentist + specific treatment override first
+        if (!empty($treatment['id'])) {
+            $specific = Database::fetchValue(
+                "SELECT commission_rate FROM dentist_treatment_rates WHERE dentist_id = ? AND treatment_id = ?",
+                [$dentistId, (int)$treatment['id']]
+            );
+            if ($specific !== null && $specific !== false) {
+                return (float)$specific;
+            }
         }
 
         // Check dentist-specific category/keyword rules
@@ -155,6 +167,39 @@ class Treatment {
             return (float)$treatment['fixed_commission_rate'];
         }
         return 30.00;
+    }
+
+    public static function getDentistTreatmentRates(int $dentistId): array {
+        $rows = Database::fetchAll("SELECT treatment_id, commission_rate FROM dentist_treatment_rates WHERE dentist_id = ?", [$dentistId]);
+        $map = [];
+        foreach ($rows as $r) {
+            $map[(int)$r['treatment_id']] = (float)$r['commission_rate'];
+        }
+        return $map;
+    }
+
+    public static function getDentistCategoryRules(int $dentistId): array {
+        return Database::fetchAll("SELECT category, commission_rate FROM dentist_commission_rules WHERE dentist_id = ?", [$dentistId]);
+    }
+
+    public static function saveDentistRates(int $dentistId, float $baseRate, array $treatmentRates): bool {
+        Database::query("UPDATE dentists SET default_commission_rate = ? WHERE id = ?", [$baseRate, $dentistId]);
+
+        foreach ($treatmentRates as $treatmentId => $rateVal) {
+            $tId = (int)$treatmentId;
+            if ($tId <= 0) continue;
+            if ($rateVal === '' || $rateVal === null) {
+                Database::query("DELETE FROM dentist_treatment_rates WHERE dentist_id = ? AND treatment_id = ?", [$dentistId, $tId]);
+            } else {
+                $rate = max(0.0, min(100.0, (float)$rateVal));
+                Database::query(
+                    "INSERT INTO dentist_treatment_rates (dentist_id, treatment_id, commission_rate) VALUES (?, ?, ?)
+                     ON DUPLICATE KEY UPDATE commission_rate = VALUES(commission_rate)",
+                    [$dentistId, $tId, $rate]
+                );
+            }
+        }
+        return true;
     }
 
     /**

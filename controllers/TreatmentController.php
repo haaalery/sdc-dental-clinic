@@ -372,5 +372,53 @@ class TreatmentController
         header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
         exit;
     }
+
+    /**
+     * Admin: Dentists & Per-Treatment Commission Rates Matrix
+     */
+    public function dentistRates(): void
+    {
+        Session::requireRole(['admin']);
+        $dentists = User::getAllDentists();
+        $selectedDentistId = !empty($_GET['dentist_id'])
+            ? (int)$_GET['dentist_id']
+            : (!empty($dentists[0]['dentist_id']) ? (int)$dentists[0]['dentist_id'] : 0);
+
+        $selectedDentist = $selectedDentistId ? User::getDentistById($selectedDentistId) : null;
+        $treatments = Treatment::getApproved();
+        $customRates = $selectedDentistId ? Treatment::getDentistTreatmentRates($selectedDentistId) : [];
+        $categoryRules = $selectedDentistId ? Treatment::getDentistCategoryRules($selectedDentistId) : [];
+
+        require_once __DIR__ . '/../views/treatments/dentist_rates.php';
+    }
+
+    /**
+     * Admin: Save Base Rate & Per-Treatment Commission Rates for a Dentist
+     */
+    public function saveDentistRates(): void
+    {
+        Session::requireRole(['admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=dentist_rates');
+            exit;
+        }
+
+        $dentistId = (int)($_POST['dentist_id'] ?? 0);
+        $baseRate = (float)($_POST['default_commission_rate'] ?? 30.00);
+        $treatmentRates = $_POST['treatment_rates'] ?? [];
+
+        try {
+            if (!$dentistId) {
+                throw new Exception("Please select a dentist.");
+            }
+            Treatment::saveDentistRates($dentistId, $baseRate, is_array($treatmentRates) ? $treatmentRates : []);
+            Session::flash('success', 'Dentist commission rates updated successfully!');
+        } catch (Throwable $e) {
+            Session::flash('error', $e->getMessage());
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=dentist_rates&dentist_id=' . $dentistId);
+        exit;
+    }
 }
 

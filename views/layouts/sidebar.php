@@ -104,6 +104,14 @@ $userRole = Session::role();
                 <i data-lucide="percent" class="w-4 h-4 <?= $currentPage === 'commissions' ? 'text-white' : 'text-slate-400' ?>"></i>
                 <span>Commission Splits</span>
             </a>
+
+            <?php if ($userRole === 'admin'): ?>
+                <a href="<?= BASE_URL ?>/index.php?page=dentist_rates" 
+                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium transition <?= $currentPage === 'dentist_rates' ? 'bg-slate-900 text-white font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' ?>">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4 <?= $currentPage === 'dentist_rates' ? 'text-white' : 'text-slate-400' ?>"></i>
+                    <span>Dentists &amp; Rates</span>
+                </a>
+            <?php endif; ?>
         <?php endif; ?>
 
         <!-- External Public Landing Link -->

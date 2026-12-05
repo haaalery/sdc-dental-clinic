@@ -348,6 +348,13 @@ try {
     check($zackGenRate === 30.00 && $zackSurgRate === 50.00 && $marwaSurgRate === 20.00,
         'Dentist commission rules resolve correctly (Dr. Zack 30% / 50% Surgery-Extraction, Dr. Marwa 20%)', 'Commissions');
 
+    // Test per-dentist x per-treatment override matrix
+    Treatment::saveDentistRates((int)$marwaRow['id'], 20.00, [$treatmentId => '45.00']);
+    $marwaCustomRate = Treatment::resolveCommissionRate((int)$marwaRow['id'], 'Preventive', null, ['id' => $treatmentId, 'treatment_name' => 'Consultation'], $marwaRow);
+    Treatment::saveDentistRates((int)$marwaRow['id'], 20.00, [$treatmentId => '']);
+    check($marwaCustomRate === 45.00,
+        'Admin Dentists & Rates matrix assigns and resolves per-dentist per-treatment custom % (45%)', 'Commissions');
+
     $labPerfId = Treatment::recordPerformedTreatment($clinicAptId, $treatmentId, (int)$zackRow['id'], 10000.00, 30.00, 'E2E Lab Fee Test', 'confirmed', $adminId, 3000.00);
     $createdIds['lab_perf_id'] = $labPerfId;
     $labRow = Database::fetchOne("SELECT * FROM appointment_treatments WHERE id = ?", [$labPerfId]);

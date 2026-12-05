@@ -126,6 +126,12 @@ switch ($page) {
     case 'treatment_reject':
         (new TreatmentController())->rejectProposal();
         break;
+    case 'dentist_rates':
+        (new TreatmentController())->dentistRates();
+        break;
+    case 'dentist_rates_save':
+        (new TreatmentController())->saveDentistRates();
+        break;
     case 'treatment_record_performed':
         (new TreatmentController())->recordPerformed();
         break;

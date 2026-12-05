@@ -175,6 +175,15 @@ class Database {
                     }
                 }
             }
+
+            // 14. Ensure dentist_treatment_rates table exists (per-dentist x per-treatment custom %)
+            self::$instance->exec("CREATE TABLE IF NOT EXISTS `dentist_treatment_rates` (
+                `id` INT AUTO_INCREMENT PRIMARY KEY,
+                `dentist_id` INT NOT NULL,
+                `treatment_id` INT NOT NULL,
+                `commission_rate` DECIMAL(5,2) NOT NULL,
+                UNIQUE KEY `uniq_dentist_treatment` (`dentist_id`, `treatment_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         } catch (Throwable $e) {
             // Gracefully ignore if tables do not exist yet or privileges restricted
         }
