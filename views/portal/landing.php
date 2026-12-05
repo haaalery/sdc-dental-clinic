@@ -647,7 +647,7 @@ $currentUser = Session::user();
                         Signature Treatments<span class="font-serif italic font-normal text-stone-500">.</span>
                     </h3>
                     <p class="text-stone-600 text-xs sm:text-sm mt-3 max-w-xl leading-relaxed">
-                        Nine focused dental disciplines across our Makati and Pasig clinics. Hover across each slice to
+                        Nine focused dental disciplines across our Downtown and Tugbungan clinics. Hover across each slice to
                         expand, or click any picture to open the full procedure lookbook.
                     </p>
                 </div>
@@ -996,7 +996,7 @@ $currentUser = Session::user();
                     </h3>
                     <div class="w-6 h-[1.5px] bg-stone-400 mt-4 mb-2.5"></div>
                     <p class="text-stone-600 text-xs sm:text-sm max-w-xl leading-relaxed">
-                        Experienced dentists dedicated to gentle chairside care, natural tooth preservation, and confident smiles across our Makati and Pasig clinics.
+                        Experienced dentists dedicated to gentle chairside care, natural tooth preservation, and confident smiles across our Downtown and Tugbungan clinics.
                     </p>
                 </div>
             </div>
