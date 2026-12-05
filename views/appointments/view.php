@@ -378,46 +378,6 @@ if (count($guestParts) === 2) {
                                class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
                     </div>
 
-                    <!-- Materials & Tools Used During Operation (Dentist & Admin Only — Excluded from Reception) -->
-                    <?php if ($isDoctor || $isAdmin): ?>
-                    <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <span class="block text-xs font-bold text-slate-800">Materials &amp; Tools Used (Optional)</span>
-                                <span class="block text-[11px] text-slate-500">Listed items are sent to the Assistant and automatically deducted from clinic inventory.</span>
-                            </div>
-                            <button type="button" onclick="addTreatmentSupplyRow()"
-                                    class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-lg transition shrink-0">
-                                + Add Material
-                            </button>
-                        </div>
-
-                        <div id="treatmentSupplyRowsContainer" class="space-y-2">
-                            <div class="trt-supply-row flex items-center gap-2">
-                                <select name="supply_ids[]" class="flex-1 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                                    <option value="">-- Optional: Select Material / Tool Used --</option>
-                                    <?php foreach ($availableSupplies as $sup):
-                                        $stock = (int)$sup['current_stock'];
-                                        $typeTag = ($sup['item_type'] ?? 'Material') === 'Tool' ? '[Tool] ' : '';
-                                    ?>
-                                        <option value="<?= $sup['id'] ?>" <?= $stock <= 0 ? 'disabled' : '' ?>>
-                                            <?= $typeTag ?><?= htmlspecialchars($sup['item_name']) ?> (<?= htmlspecialchars($sup['unit_of_measure']) ?>)<?= $stock <= 0 ? ' — Out of Stock' : '' ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <input type="number" name="quantities[]" min="1" value="1"
-                                       class="trt-supply-qty w-20 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-center"
-                                       title="Quantity used">
-                                <button type="button" onclick="removeTreatmentSupplyRow(this)"
-                                        class="remove-trt-supply-row hidden p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition"
-                                        title="Remove item">
-                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <?php endif; ?>
-
                     <div class="flex justify-end space-x-2">
                         <button type="button" onclick="document.getElementById('addTreatmentForm').classList.add('hidden')" class="px-3 py-1.5 bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">
                             Cancel
@@ -552,6 +512,115 @@ if (count($guestParts) === 2) {
                 </table>
             </div>
         </div>
+
+        <?php if ($isDoctor): ?>
+        <!-- Standalone Dentist Materials & Tools Section (Before or During Operation) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Materials &amp; Tools Request / Used</h3>
+                    <p class="text-xs text-slate-500">List materials or tools needed before or during the operation. Automatically notifies the Assistant and deducts clinic inventory.</p>
+                </div>
+                <button type="button" onclick="document.getElementById('dentistMaterialsForm').classList.toggle('hidden')"
+                        class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition">
+                    <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
+                    <span>List Materials</span>
+                </button>
+            </div>
+
+            <div id="dentistMaterialsForm" class="hidden mb-6 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                <form action="<?= BASE_URL ?>/index.php?page=appointment_log_materials" method="POST" class="space-y-3">
+                    <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-slate-700">Select Materials / Tools &amp; Quantity</label>
+                        <button type="button" onclick="addTreatmentSupplyRow()"
+                                class="px-2.5 py-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold rounded-lg transition">
+                            + Add Item
+                        </button>
+                    </div>
+
+                    <div id="treatmentSupplyRowsContainer" class="space-y-2">
+                        <div class="trt-supply-row flex items-center gap-2">
+                            <select name="supply_ids[]" required class="flex-1 p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                <option value="">-- Choose Material or Tool --</option>
+                                <?php foreach ($availableSupplies as $sup):
+                                    $stock = (int)$sup['current_stock'];
+                                    $typeTag = ($sup['item_type'] ?? 'Material') === 'Tool' ? '[Tool] ' : '';
+                                ?>
+                                    <option value="<?= $sup['id'] ?>" <?= $stock <= 0 ? 'disabled' : '' ?>>
+                                        <?= $typeTag ?><?= htmlspecialchars($sup['item_name']) ?> (<?= htmlspecialchars($sup['unit_of_measure']) ?>)<?= $stock <= 0 ? ' — Out of Stock' : '' ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <input type="number" name="quantities[]" min="1" value="1" required
+                                   class="trt-supply-qty w-20 p-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-center"
+                                   title="Quantity used">
+                            <button type="button" onclick="removeTreatmentSupplyRow(this)"
+                                    class="remove-trt-supply-row hidden p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition"
+                                    title="Remove item">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Note for Assistant (Optional)</label>
+                        <input type="text" name="notes" placeholder="e.g. Pre-op setup for Tooth #36 extraction"
+                               class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                    </div>
+
+                    <div class="flex justify-end space-x-2">
+                        <button type="button" onclick="document.getElementById('dentistMaterialsForm').classList.add('hidden')" class="px-3 py-1.5 bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg">
+                            Submit Materials &amp; Notify Assistant
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-400 font-bold uppercase text-[11px]">
+                            <th class="py-2 px-3">Material / Tool</th>
+                            <th class="py-2 px-3 text-center">Quantity</th>
+                            <th class="py-2 px-3 text-right">Logged By</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <?php if (empty($suppliesUsed)): ?>
+                            <tr>
+                                <td colspan="3" class="text-center py-6 text-slate-400 italic">No materials or tools listed for this appointment yet.</td>
+                            </tr>
+                        <?php else: ?>
+                            <?php foreach ($suppliesUsed as $su): ?>
+                                <tr class="hover:bg-slate-50 transition">
+                                    <td class="py-2.5 px-3 font-semibold text-slate-800">
+                                        <?= htmlspecialchars($su['item_name']) ?>
+                                        <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase <?= ($su['item_type'] ?? 'Material') === 'Tool' ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-600' ?>">
+                                            <?= htmlspecialchars($su['item_type'] ?? 'Material') ?>
+                                        </span>
+                                        <?php if (!empty($su['notes'])): ?>
+                                            <span class="block text-[10px] text-slate-400 font-normal mt-0.5"><?= htmlspecialchars($su['notes']) ?></span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-center font-bold text-slate-900">
+                                        <?= (int)$su['quantity_used'] ?> <?= htmlspecialchars($su['unit_of_measure']) ?>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-right text-slate-500">
+                                        <?= htmlspecialchars($su['recorded_by_name']) ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <?php endif; ?>
 
         <?php if (in_array($userRole, ['assistant', 'admin'])): ?>
         <!-- Dental Supply, Tools & Materials Usage Tracking (Assistant & Admin Only — Excluded from Dentists) -->

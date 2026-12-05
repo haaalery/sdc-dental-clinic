@@ -81,6 +81,9 @@ switch ($page) {
     case 'appointment_status':
         (new AppointmentController())->updateStatus();
         break;
+    case 'appointment_log_materials':
+        (new AppointmentController())->logDentistMaterials();
+        break;
 
     // Patients EMR
     case 'patients':
