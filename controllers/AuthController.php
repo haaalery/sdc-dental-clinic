@@ -40,6 +40,20 @@ class AuthController {
 
             // Role-based routing
             if ($user['role'] === 'admin') {
+                try {
+                    require_once __DIR__ . '/../models/Patient.php';
+                    require_once __DIR__ . '/../models/Notification.php';
+                    $purged = Patient::purgeInactiveMedicalHistory(3);
+                    if ($purged > 0) {
+                        Notification::sendToRole(
+                            'admin',
+                            'retention',
+                            '3-Year Inactive Medical History Purged',
+                            "{$purged} patient medical history record(s) inactive for 3+ years were automatically purged.",
+                            BASE_URL . '/index.php?page=patients'
+                        );
+                    }
+                } catch (Throwable $purgeEx) {}
                 header('Location: ' . BASE_URL . '/index.php?page=dashboard');
             } elseif ($user['role'] === 'dentist') {
                 header('Location: ' . BASE_URL . '/index.php?page=dentist_dashboard');

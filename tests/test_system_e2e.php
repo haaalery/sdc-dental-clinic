@@ -139,6 +139,9 @@ $createdIds = [
     'supply_orig'     => null,
     'notif_ids'       => [],
     'proposed_trt_id' => null,
+    'stale_pat_id'    => null,
+    'tool_supply_id'  => null,
+    'lab_perf_id'     => null,
 ];
 
 try {
@@ -336,6 +339,63 @@ try {
     check($approvedRow && $approvedRow['approval_status'] === 'approved' && (float)$approvedRow['standard_price'] === 16000.00 && (float)$approvedRow['fixed_commission_rate'] === 40.00 && in_array($proposedTrtId, $activeIdsAfter),
         'Admin verifies & approves treatment proposal into active catalog', 'Treatments');
 
+    // 10. Dentist-Specific Commission Rules (Dr. Zack/Sison 30%/50% Surgery/Extraction, Dr. Marwa 20%) + Lab Fee
+    $zackRow = Database::fetchOne("SELECT d.id, d.default_commission_rate FROM dentists d JOIN users u ON d.user_id = u.id WHERE u.username = 'dr.zack'");
+    $marwaRow = Database::fetchOne("SELECT d.id, d.default_commission_rate FROM dentists d JOIN users u ON d.user_id = u.id WHERE u.username = 'dr.marwa'");
+    $zackGenRate = Treatment::resolveCommissionRate((int)$zackRow['id'], 'Restorative', null, ['treatment_name' => 'Composite Filling'], $zackRow);
+    $zackSurgRate = Treatment::resolveCommissionRate((int)$zackRow['id'], 'Oral Surgery', null, ['treatment_name' => 'Simple Tooth Extraction'], $zackRow);
+    $marwaSurgRate = Treatment::resolveCommissionRate((int)$marwaRow['id'], 'Oral Surgery', null, ['treatment_name' => 'Simple Tooth Extraction'], $marwaRow);
+    check($zackGenRate === 30.00 && $zackSurgRate === 50.00 && $marwaSurgRate === 20.00,
+        'Dentist commission rules resolve correctly (Dr. Zack 30% / 50% Surgery-Extraction, Dr. Marwa 20%)', 'Commissions');
+
+    $labPerfId = Treatment::recordPerformedTreatment($clinicAptId, $treatmentId, (int)$zackRow['id'], 10000.00, 30.00, 'E2E Lab Fee Test', 'confirmed', $adminId, 3000.00);
+    $createdIds['lab_perf_id'] = $labPerfId;
+    $labRow = Database::fetchOne("SELECT * FROM appointment_treatments WHERE id = ?", [$labPerfId]);
+    check($labRow && (float)$labRow['lab_fee'] === 3000.00 && (float)$labRow['dentist_commission_amount'] === 2100.00 && (float)$labRow['clinic_share_amount'] === 4900.00,
+        'Laboratory fee (₱3,000) deducts cleanly before 30% split on ₱10,000 (₱2,100 dentist / ₱4,900 clinic)', 'Commissions');
+
+    // 11. PDA Medical History, Contract & 3-Year Inactive Auto-Deletion
+    $stalePatId = Patient::create([
+        'first_name'      => 'E2EStale',
+        'last_name'       => 'InactivePatient',
+        'phone'           => '09170002222',
+        'medical_history' => 'Hypertension',
+        'allergies'       => 'Penicillin',
+    ]);
+    $createdIds['stale_pat_id'] = $stalePatId;
+    Patient::saveClinicalAndContract($stalePatId, [
+        'allergies'           => 'Penicillin',
+        'medical_history'     => 'Hypertension',
+        'pda_medical_history' => json_encode(['blood_pressure' => '130/80']),
+        'contract_signed'     => 1,
+        'contract_signed_at'  => '2020-01-10',
+        'contract_notes'      => 'E2E Contract',
+    ]);
+    Database::query("UPDATE patients SET created_at = DATE_SUB(CURDATE(), INTERVAL 4 YEAR) WHERE id = ?", [$stalePatId]);
+    $purgedCount = Patient::purgeInactiveMedicalHistory(3);
+    $staleAfter = Patient::findById($stalePatId);
+    check($purgedCount >= 1 && $staleAfter && $staleAfter['medical_history'] === null && $staleAfter['allergies'] === null && $staleAfter['pda_medical_history'] === null && !empty($staleAfter['medical_history_purged_at']) && (int)$staleAfter['contract_signed'] === 1,
+        '3-year inactive purge clears medical history while preserving patient & contract/accounting record', 'EMR');
+
+    // 12. Assistant-Only Inventory (Materials & Tools) & Dentist Exclusion
+    $toolId = Supply::create([
+        'item_code'       => 'E2E-TOOL-1',
+        'item_name'       => 'E2E Dental Explorer',
+        'category'        => 'Instruments',
+        'item_type'       => 'Tool',
+        'unit_of_measure' => 'piece',
+        'current_stock'   => 10,
+        'reorder_level'   => 2,
+    ]);
+    $createdIds['tool_supply_id'] = $toolId;
+    $toolRow = Supply::findById($toolId);
+    $invCtrlCode = file_get_contents(__DIR__ . '/../controllers/InventoryController.php');
+    $sidebarCode = file_get_contents(__DIR__ . '/../views/layouts/sidebar.php');
+    check($toolRow && $toolRow['item_type'] === 'Tool'
+        && str_contains($invCtrlCode, "Session::requireRole(['assistant', 'admin'])")
+        && str_contains($sidebarCode, "in_array(\$userRole, ['assistant', 'admin'])"),
+        'Inventory supports Tool/Material types and strictly excludes Dentists from supply access', 'Inventory');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {
@@ -374,6 +434,15 @@ try {
     }
     if (!empty($createdIds['proposed_trt_id'])) {
         Database::query("DELETE FROM treatments WHERE id = ?", [$createdIds['proposed_trt_id']]);
+    }
+    if (!empty($createdIds['lab_perf_id'])) {
+        Database::query("DELETE FROM appointment_treatments WHERE id = ?", [$createdIds['lab_perf_id']]);
+    }
+    if (!empty($createdIds['stale_pat_id'])) {
+        Database::query("DELETE FROM patients WHERE id = ?", [$createdIds['stale_pat_id']]);
+    }
+    if (!empty($createdIds['tool_supply_id'])) {
+        Database::query("DELETE FROM supplies WHERE id = ?", [$createdIds['tool_supply_id']]);
     }
 }
 

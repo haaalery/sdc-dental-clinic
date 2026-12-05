@@ -24,12 +24,13 @@ class Supply {
     }
 
     public static function create(array $data): int {
-        $sql = "INSERT INTO supplies (item_code, item_name, category, unit_of_measure, current_stock, reorder_level, unit_cost, is_active) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO supplies (item_code, item_name, category, item_type, unit_of_measure, current_stock, reorder_level, unit_cost, is_active) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         Database::query($sql, [
             $data['item_code'],
             $data['item_name'],
             $data['category'] ?? 'General',
+            $data['item_type'] ?? 'Material',
             $data['unit_of_measure'],
             $data['current_stock'] ?? 0,
             $data['reorder_level'] ?? 10,

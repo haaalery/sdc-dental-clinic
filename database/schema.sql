@@ -74,6 +74,11 @@ CREATE TABLE `patients` (
     `occupation` VARCHAR(100) NULL,
     `medical_history` TEXT NULL,
     `allergies` TEXT NULL,
+    `pda_medical_history` TEXT NULL,
+    `contract_signed` TINYINT(1) NOT NULL DEFAULT 0,
+    `contract_signed_at` DATE NULL,
+    `contract_notes` VARCHAR(255) NULL,
+    `medical_history_purged_at` TIMESTAMP NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -84,6 +89,7 @@ CREATE TABLE `patient_files` (
     `file_title` VARCHAR(150) NOT NULL,
     `file_path` VARCHAR(255) NOT NULL,
     `file_type` VARCHAR(50) NOT NULL,
+    `document_type` ENUM('Contract', 'PDA Medical History', 'X-Ray', 'Other') NOT NULL DEFAULT 'Other',
     `file_size_bytes` INT NOT NULL,
     `uploaded_by` INT NOT NULL,
     `uploaded_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -140,6 +146,7 @@ CREATE TABLE `appointment_treatments` (
     `treatment_id` INT NOT NULL,
     `dentist_id` INT NOT NULL,
     `actual_price` DECIMAL(10,2) NOT NULL,
+    `lab_fee` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     `commission_rate` DECIMAL(5,2) NOT NULL,
     `dentist_commission_amount` DECIMAL(10,2) NOT NULL,
     `clinic_share_amount` DECIMAL(10,2) NOT NULL,
@@ -215,6 +222,7 @@ CREATE TABLE `supplies` (
     `item_code` VARCHAR(30) UNIQUE NOT NULL,
     `item_name` VARCHAR(100) NOT NULL,
     `category` VARCHAR(50) DEFAULT 'General Dental',
+    `item_type` ENUM('Material', 'Tool') NOT NULL DEFAULT 'Material',
     `unit_of_measure` VARCHAR(30) NOT NULL,
     `current_stock` INT NOT NULL DEFAULT 0,
     `reorder_level` INT NOT NULL DEFAULT 10,
@@ -253,5 +261,14 @@ CREATE TABLE IF NOT EXISTS `notifications` (
     INDEX `idx_notif_user` (`user_id`, `role`, `is_read`, `created_at`),
     FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
     FOREIGN KEY (`branch_id`) REFERENCES `branches`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 15. Dentist-Specific Commission Rules (Category Exceptions)
+CREATE TABLE IF NOT EXISTS `dentist_commission_rules` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `dentist_id` INT NOT NULL,
+    `category` VARCHAR(80) NOT NULL,
+    `commission_rate` DECIMAL(5,2) NOT NULL,
+    UNIQUE KEY `uniq_dentist_cat` (`dentist_id`, `category`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

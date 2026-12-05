@@ -129,11 +129,15 @@ class PatientController {
         $relativeDbPath = 'uploads/patients/' . $patientId . '/' . $newFileName;
 
         if (move_uploaded_file($file['tmp_name'], $destPath)) {
+            $allowedDocTypes = ['Contract', 'PDA Medical History', 'X-Ray', 'Other'];
+            $docType = in_array($_POST['document_type'] ?? '', $allowedDocTypes, true) ? $_POST['document_type'] : 'Other';
+
             Patient::addFile([
                 'patient_id'      => $patientId,
                 'file_title'      => $fileTitle,
                 'file_path'       => $relativeDbPath,
                 'file_type'       => $file['type'] ?: $ext,
+                'document_type'   => $docType,
                 'file_size_bytes' => $file['size'],
                 'uploaded_by'     => Session::user()['id']
             ]);
@@ -156,6 +160,54 @@ class PatientController {
             Session::flash('success', 'File removed successfully.');
         }
         header('Location: ' . BASE_URL . '/index.php?page=patient_view&id=' . $patientId);
+        exit;
+    }
+
+    public function saveClinical(): void {
+        Session::requireLogin();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=patients');
+            exit;
+        }
+
+        $patientId = (int)($_POST['patient_id'] ?? 0);
+        if (!$patientId) {
+            header('Location: ' . BASE_URL . '/index.php?page=patients');
+            exit;
+        }
+
+        $pdaData = [
+            'blood_pressure'   => trim($_POST['pda_bp'] ?? ''),
+            'physician'        => trim($_POST['pda_physician'] ?? ''),
+            'medications'      => trim($_POST['pda_medications'] ?? ''),
+            'conditions'       => trim($_POST['pda_conditions'] ?? ''),
+            'bleeding_history' => trim($_POST['pda_bleeding'] ?? 'No'),
+            'pregnant'         => trim($_POST['pda_pregnant'] ?? 'N/A'),
+            'last_dental_visit'=> trim($_POST['pda_last_visit'] ?? ''),
+            'updated_at'       => date('Y-m-d'),
+        ];
+
+        Patient::saveClinicalAndContract($patientId, [
+            'allergies'           => trim($_POST['allergies'] ?? ''),
+            'medical_history'     => trim($_POST['medical_history'] ?? ''),
+            'pda_medical_history' => json_encode($pdaData),
+            'contract_signed'     => isset($_POST['contract_signed']) ? 1 : 0,
+            'contract_signed_at'  => !empty($_POST['contract_signed_at']) ? $_POST['contract_signed_at'] : null,
+            'contract_notes'      => trim($_POST['contract_notes'] ?? ''),
+        ]);
+
+        Session::flash('success', 'PDA Medical History & Patient Contract record saved.');
+        header('Location: ' . BASE_URL . '/index.php?page=patient_view&id=' . $patientId);
+        exit;
+    }
+
+    public function retentionPurge(): void {
+        Session::requireRole(['admin']);
+        $purged = Patient::purgeInactiveMedicalHistory(3);
+        Session::flash('success', $purged > 0
+            ? "3-Year Retention Check complete: {$purged} inactive patient medical history record(s) purged."
+            : "3-Year Retention Check complete: No patient medical records exceeded 3 years of inactivity.");
+        header('Location: ' . BASE_URL . '/index.php?page=patients');
         exit;
     }
 }

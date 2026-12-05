@@ -100,6 +100,12 @@ switch ($page) {
     case 'patient_delete_file':
         (new PatientController())->deleteFile();
         break;
+    case 'patient_save_clinical':
+        (new PatientController())->saveClinical();
+        break;
+    case 'patient_retention_purge':
+        (new PatientController())->retentionPurge();
+        break;
 
     // Treatments & Performed Procedures
     case 'treatments':

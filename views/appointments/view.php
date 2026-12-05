@@ -335,10 +335,16 @@ if (count($guestParts) === 2) {
                         <?php endif; ?>
                     </div>
 
-                    <div class="grid grid-cols-1 <?= $isAdmin ? 'sm:grid-cols-2' : '' ?> gap-4">
+                    <div class="grid grid-cols-1 <?= $isAdmin ? 'sm:grid-cols-3' : 'sm:grid-cols-2' ?> gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Actual Charged Fee (<?= APP_CURRENCY ?>)</label>
                             <input type="number" step="0.01" name="actual_price" id="inpActualPrice" required 
+                                   class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Laboratory Fee (<?= APP_CURRENCY ?>)</label>
+                            <input type="number" step="0.01" min="0" name="lab_fee" value="0.00" placeholder="0.00"
                                    class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold">
                         </div>
 
@@ -346,8 +352,9 @@ if (count($guestParts) === 2) {
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Commission Split %</label>
                                 <select name="custom_commission_rate" id="selCommRate" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                    <option value="" selected>Auto (Dentist Rule)</option>
                                     <option value="20">20% Dentist / 80% Clinic</option>
-                                    <option value="30" selected>30% Dentist / 70% Clinic</option>
+                                    <option value="30">30% Dentist / 70% Clinic</option>
                                     <option value="40">40% Dentist / 60% Clinic</option>
                                     <option value="50">50% Dentist / 50% Clinic</option>
                                 </select>
@@ -410,7 +417,12 @@ if (count($guestParts) === 2) {
                                         <?php endif; ?>
                                     </td>
                                     <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">Dr. <?= htmlspecialchars($pt['dentist_name']) ?></td>
-                                    <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap"><?= APP_CURRENCY ?><?= number_format($pt['actual_price'], 2) ?></td>
+                                    <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
+                                        <?= APP_CURRENCY ?><?= number_format($pt['actual_price'], 2) ?>
+                                        <?php if ((float)($pt['lab_fee'] ?? 0) > 0): ?>
+                                            <span class="block text-[10px] text-amber-700 font-normal">Lab: -<?= APP_CURRENCY ?><?= number_format($pt['lab_fee'], 2) ?></span>
+                                        <?php endif; ?>
+                                    </td>
                                     
                                     <?php if ($isAdmin): ?>
                                         <td class="py-2.5 px-3 text-center font-bold text-teal-600 whitespace-nowrap"><?= (int)$pt['commission_rate'] ?>%</td>
@@ -492,12 +504,13 @@ if (count($guestParts) === 2) {
             </div>
         </div>
 
-        <!-- Dental Supply Usage Tracking (Explicit Assistant Feature) -->
+        <?php if (in_array($userRole, ['assistant', 'admin'])): ?>
+        <!-- Dental Supply, Tools & Materials Usage Tracking (Assistant & Admin Only — Excluded from Dentists) -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h3 class="text-base font-bold text-slate-900">Dental Supplies Consumed (Assistant Log)</h3>
-                    <p class="text-xs text-slate-500">Track supplies utilized during treatment to deduct clinic inventory.</p>
+                    <h3 class="text-base font-bold text-slate-900">Supplies, Tools &amp; Materials Used (Assistant Log)</h3>
+                    <p class="text-xs text-slate-500">Track materials and tools utilized during treatment to deduct clinic inventory.</p>
                 </div>
                 <button onclick="document.getElementById('addSupplyUsageForm').classList.toggle('hidden')" 
                         class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition">
@@ -584,6 +597,7 @@ if (count($guestParts) === 2) {
                 </table>
             </div>
         </div>
+        <?php endif; ?>
     </div>
 </div>
 

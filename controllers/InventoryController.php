@@ -12,24 +12,26 @@ require_once __DIR__ . '/../models/Notification.php';
 
 class InventoryController {
     public function index(): void {
-        Session::requireLogin();
+        Session::requireRole(['assistant', 'admin']);
         $supplies = Supply::getAll();
         $lowStock = Supply::getLowStock();
         require_once __DIR__ . '/../views/inventory/index.php';
     }
 
     public function storeItem(): void {
-        Session::requireRole(['admin', 'assistant', 'front_desk']);
+        Session::requireRole(['assistant', 'admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL . '/index.php?page=inventory');
             exit;
         }
 
         try {
+            $itemType = in_array($_POST['item_type'] ?? '', ['Material', 'Tool'], true) ? $_POST['item_type'] : 'Material';
             $data = [
                 'item_code'       => trim($_POST['item_code'] ?? ''),
                 'item_name'       => trim($_POST['item_name'] ?? ''),
                 'category'        => trim($_POST['category'] ?? 'General'),
+                'item_type'       => $itemType,
                 'unit_of_measure' => trim($_POST['unit_of_measure'] ?? 'piece'),
                 'current_stock'   => (int)($_POST['current_stock'] ?? 0),
                 'reorder_level'   => (int)($_POST['reorder_level'] ?? 10),
@@ -52,7 +54,7 @@ class InventoryController {
     }
 
     public function adjustStock(): void {
-        Session::requireLogin();
+        Session::requireRole(['assistant', 'admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL . '/index.php?page=inventory');
             exit;
@@ -83,7 +85,7 @@ class InventoryController {
      * Record per-patient supply usage (Assistant feature)
      */
     public function recordUsage(): void {
-        Session::requireLogin();
+        Session::requireRole(['assistant', 'admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL . '/index.php?page=appointments');
             exit;

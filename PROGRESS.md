@@ -1,6 +1,6 @@
 # SDC Dental Care Management System — Project Progress
 
-> **Branch:** `kitt` &nbsp;|&nbsp; **Last Updated:** December 1, 2026 &nbsp;|&nbsp; **Overall Progress: 84%**
+> **Branch:** `kitt` &nbsp;|&nbsp; **Last Updated:** December 5, 2026 &nbsp;|&nbsp; **Overall Progress: 86%**
 >
 > Progress is tracked against the full feature specification from `SDC_Dental_Care_Feature_List.md` and supplementary clinical workflow requirements agreed upon during development sessions.
 
@@ -68,7 +68,8 @@
 - [x] File upload to patient profile (x-rays, documents) — `patient_files` table + file manager
 - [x] Patient search and filtering on patient index
 - [x] Patient list view with status and quick-action Manage buttons
-- [x] Edit patient profile
+- [x] Patient Contract & PDA Medical History Record tracking on patient EMR (`?page=patient_view` + tagged `Contract` / `PDA Medical History` uploads)
+- [x] 3-year inactive medical history auto-deletion (`Patient::purgeInactiveMedicalHistory(3)` on Admin login + manual trigger, preserving financial records)
 
 ---
 
@@ -111,7 +112,9 @@
 - [x] Per-dentist commission ledger (commissions report page)
 - [x] Filter commissions by treatment and dentist
 - [x] Commission privacy: Front Desk and other roles cannot see exact split percentages
-- [x] Report.php SQL disambiguation fix (branch_id ambiguous column resolved)
+- [x] Per-dentist commission rules & category exceptions (`dentist_commission_rules`: Dr. Zack & Dr. Sison 30% / 50% Surgery & Extraction; Dr. Marwa 20% all procedures)
+- [x] Laboratory fee (`lab_fee`) support on performed treatments with Net-of-Lab commission calculation
+- [x] Assistant-only Inventory (`Material` & `Tool` types) — Dentists excluded from Supply Tracking & appointment supply usage logging
 
 ---
 
@@ -256,7 +259,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 1, 2026 | *(current)* | Docs: exported `CLIENT_DEMO_GUIDE.pdf` from `CLIENT_DEMO_GUIDE.md` |
+| Dec 5, 2026 | *(current)* | Feat: post-demo client updates — per-dentist commission rules (Zack/Sison/Marwa), lab fees, PDA medical history & contracts, 3-yr purge, Assistant-only inventory/tools |
+| Dec 1, 2026 | `3537d71` | Docs: exported `CLIENT_DEMO_GUIDE.pdf` from `CLIENT_DEMO_GUIDE.md` |
 | Dec 1, 2026 | `686c67c` | Verify & Docs: full PHP syntax lint + 68/68 automated checks passing; updated `CLIENT_DEMO_GUIDE.md` with complete page showcase & demo flow |
 | Dec 1, 2026 | `51d49bc` | Fix: realigned hero typography & `SDC DENTAL CARE` vertical offset across laptops, tablets, and phones |
 | Dec 1, 2026 | `6f2b52e` | Feat: user profile & avatar upload for all roles (`admin`, `dentist`, `front_desk`, `assistant`) |

@@ -50,19 +50,21 @@ $userRole = Session::role();
             <span>Appointments</span>
         </a>
 
-        <!-- Patients EMR (Includes Occupation & X-rays) -->
-        <a href="<?= BASE_URL ?>/index.php?page=patients" 
-           class="flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium transition <?= in_array($currentPage, ['patients', 'patient_create', 'patient_view']) ? 'bg-slate-900 text-white font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' ?>">
-            <i data-lucide="users" class="w-4 h-4 <?= in_array($currentPage, ['patients', 'patient_create', 'patient_view']) ? 'text-white' : 'text-slate-400' ?>"></i>
-            <span>Patients & EMR</span>
-        </a>
+        <?php if ($userRole !== 'assistant'): ?>
+            <!-- Patients EMR (Includes Occupation & X-rays) -->
+            <a href="<?= BASE_URL ?>/index.php?page=patients" 
+               class="flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium transition <?= in_array($currentPage, ['patients', 'patient_create', 'patient_view']) ? 'bg-slate-900 text-white font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' ?>">
+                <i data-lucide="users" class="w-4 h-4 <?= in_array($currentPage, ['patients', 'patient_create', 'patient_view']) ? 'text-white' : 'text-slate-400' ?>"></i>
+                <span>Patients & EMR</span>
+            </a>
 
-        <!-- Clinical Treatments & Commission Rates -->
-        <a href="<?= BASE_URL ?>/index.php?page=treatments" 
-           class="flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium transition <?= $currentPage === 'treatments' ? 'bg-slate-900 text-white font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' ?>">
-            <i data-lucide="clipboard-list" class="w-4 h-4 <?= $currentPage === 'treatments' ? 'text-white' : 'text-slate-400' ?>"></i>
-            <span>Treatments Catalog</span>
-        </a>
+            <!-- Clinical Treatments & Commission Rates -->
+            <a href="<?= BASE_URL ?>/index.php?page=treatments" 
+               class="flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium transition <?= $currentPage === 'treatments' ? 'bg-slate-900 text-white font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' ?>">
+                <i data-lucide="clipboard-list" class="w-4 h-4 <?= $currentPage === 'treatments' ? 'text-white' : 'text-slate-400' ?>"></i>
+                <span>Treatments Catalog</span>
+            </a>
+        <?php endif; ?>
 
         <!-- Billing, Balances & Receipts -->
         <?php if (in_array($userRole, ['admin', 'front_desk'])): ?>
@@ -82,14 +84,16 @@ $userRole = Session::role();
             </a>
         <?php endif; ?>
 
-        <!-- Dental Supplies & Assistant Usage -->
-        <div class="pt-4 px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Inventory</div>
+        <!-- Dental Supplies, Tools & Materials (Assistant & Admin Only — Excluded from Dentists) -->
+        <?php if (in_array($userRole, ['assistant', 'admin'])): ?>
+            <div class="pt-4 px-3 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Inventory</div>
 
-        <a href="<?= BASE_URL ?>/index.php?page=inventory" 
-           class="flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium transition <?= $currentPage === 'inventory' ? 'bg-slate-900 text-white font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' ?>">
-            <i data-lucide="package" class="w-4 h-4 <?= $currentPage === 'inventory' ? 'text-white' : 'text-slate-400' ?>"></i>
-            <span>Supply Tracking</span>
-        </a>
+            <a href="<?= BASE_URL ?>/index.php?page=inventory" 
+               class="flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium transition <?= $currentPage === 'inventory' ? 'bg-slate-900 text-white font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' ?>">
+                <i data-lucide="package" class="w-4 h-4 <?= $currentPage === 'inventory' ? 'text-white' : 'text-slate-400' ?>"></i>
+                <span>Inventory, Tools &amp; Materials</span>
+            </a>
+        <?php endif; ?>
 
         <!-- Commission Reports (Admin & Dentists) -->
         <?php if (in_array($userRole, ['admin', 'dentist'])): ?>

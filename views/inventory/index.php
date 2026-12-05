@@ -6,8 +6,8 @@ require_once __DIR__ . '/../layouts/header.php';
 <!-- Header -->
 <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
     <div>
-        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Dental Supplies & Inventory</h2>
-        <p class="text-xs text-slate-500 mt-1">Manage consumables catalog, stock levels, and per-patient usage deductions.</p>
+        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Clinic Inventory, Tools &amp; Materials</h2>
+        <p class="text-xs text-slate-500 mt-1">Manage dental materials, tools/instruments, stock levels, and per-patient usage deductions.</p>
     </div>
     <button onclick="document.getElementById('addItemModal').classList.remove('hidden')" 
             class="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
@@ -61,7 +61,12 @@ require_once __DIR__ . '/../layouts/header.php';
                 ?>
                     <tr class="hover:bg-slate-50 transition">
                         <td class="py-3 px-4 font-mono font-bold text-teal-700 whitespace-nowrap"><?= htmlspecialchars($s['item_code']) ?></td>
-                        <td class="py-3 px-4 font-bold text-slate-900 min-w-[160px]"><?= htmlspecialchars($s['item_name']) ?></td>
+                        <td class="py-3 px-4 font-bold text-slate-900 min-w-[160px]">
+                            <?= htmlspecialchars($s['item_name']) ?>
+                            <span class="ml-1.5 inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase <?= ($s['item_type'] ?? 'Material') === 'Tool' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-600' ?>">
+                                <?= htmlspecialchars($s['item_type'] ?? 'Material') ?>
+                            </span>
+                        </td>
                         <td class="py-3 px-4 whitespace-nowrap">
                             <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium whitespace-nowrap"><?= htmlspecialchars($s['category']) ?></span>
                         </td>
@@ -100,15 +105,22 @@ require_once __DIR__ . '/../layouts/header.php';
         </div>
 
         <form action="<?= BASE_URL ?>/index.php?page=inventory_store" method="POST" class="p-6 space-y-4">
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-3 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Item Code <span class="text-rose-500">*</span></label>
                     <input type="text" name="item_code" required placeholder="e.g. SUP-009" 
                            class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
                 </div>
                 <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Type</label>
+                    <select name="item_type" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+                        <option value="Material">Material / Supply</option>
+                        <option value="Tool">Dental Tool / Instrument</option>
+                    </select>
+                </div>
+                <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Category</label>
-                    <input type="text" name="category" placeholder="e.g. Anesthesia, Restorative" 
+                    <input type="text" name="category" placeholder="e.g. Anesthesia, Tools" 
                            class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                 </div>
             </div>

@@ -11,11 +11,21 @@ $search = $_GET['search'] ?? '';
         <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Patient Directory & EMR</h2>
         <p class="text-xs text-slate-500 mt-1">Manage electronic medical records, occupations, and patient files.</p>
     </div>
-    <a href="<?= BASE_URL ?>/index.php?page=patient_create" 
-       class="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
-        <i data-lucide="user-plus" class="w-4 h-4"></i>
-        <span>Register New Patient</span>
-    </a>
+    <div class="flex flex-wrap items-center gap-2">
+        <?php if (Session::hasRole(['admin'])): ?>
+            <a href="<?= BASE_URL ?>/index.php?page=patient_retention_purge"
+               onclick="return confirm('Purge medical history & clinical files for patients inactive for 3+ years? Financial invoices will remain preserved.');"
+               class="inline-flex items-center space-x-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-amber-200 transition">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                <span>3-Yr Retention Check</span>
+            </a>
+        <?php endif; ?>
+        <a href="<?= BASE_URL ?>/index.php?page=patient_create" 
+           class="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Register New Patient</span>
+        </a>
+    </div>
 </div>
 
 <!-- Search Bar -->

@@ -248,6 +248,7 @@ class TreatmentController
         $treatmentId = (int) ($_POST['treatment_id'] ?? 0);
         $dentistId = (int) ($_POST['dentist_id'] ?? 0);
         $actualPrice = (float) ($_POST['actual_price'] ?? 0);
+        $labFee = max(0.0, (float) ($_POST['lab_fee'] ?? 0));
         $userRole = Session::role();
         $currentUser = Session::user();
         $isAdmin = ($userRole === 'admin');
@@ -275,7 +276,7 @@ class TreatmentController
         }
 
         try {
-            Treatment::recordPerformedTreatment($appointmentId, $treatmentId, $dentistId, $actualPrice, $customRate, $notes, $commissionStatus, $confirmedBy);
+            Treatment::recordPerformedTreatment($appointmentId, $treatmentId, $dentistId, $actualPrice, $customRate, $notes, $commissionStatus, $confirmedBy, $labFee);
 
             // Automatically update or generate invoice draft for this appointment
             Invoice::syncFromAppointment($appointmentId);
@@ -316,6 +317,7 @@ class TreatmentController
         $appointmentId = (int) ($_POST['appointment_id'] ?? 0);
         $confirmAll = !empty($_POST['confirm_all']);
         $customRate = !empty($_POST['commission_rate']) ? (float) $_POST['commission_rate'] : null;
+        $labFee = (isset($_POST['lab_fee']) && $_POST['lab_fee'] !== '') ? max(0.0, (float) $_POST['lab_fee']) : null;
         $confirmedBy = Session::user()['id'];
 
         try {
@@ -333,7 +335,7 @@ class TreatmentController
                     }
                 } catch (Throwable $notifEx) {}
             } elseif ($id) {
-                Treatment::confirmCommissionSplit($id, $customRate, $confirmedBy);
+                Treatment::confirmCommissionSplit($id, $customRate, $confirmedBy, $labFee);
                 Session::flash('success', 'Commission split confirmed and released to doctor payout ledger!');
 
                 // Notify doctor

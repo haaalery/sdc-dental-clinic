@@ -105,17 +105,70 @@ class Patient {
     }
 
     public static function addFile(array $data): int {
-        $sql = "INSERT INTO patient_files (patient_id, file_title, file_path, file_type, file_size_bytes, uploaded_by) 
-                VALUES (?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO patient_files (patient_id, file_title, file_path, file_type, document_type, file_size_bytes, uploaded_by) 
+                VALUES (?, ?, ?, ?, ?, ?, ?)";
         Database::query($sql, [
             $data['patient_id'],
             $data['file_title'],
             $data['file_path'],
             $data['file_type'],
+            $data['document_type'] ?? 'Other',
             $data['file_size_bytes'],
             $data['uploaded_by']
         ]);
         return (int) Database::lastInsertId();
+    }
+
+    public static function saveClinicalAndContract(int $id, array $data): bool {
+        $sql = "UPDATE patients 
+                SET allergies = ?, medical_history = ?, pda_medical_history = ?, 
+                    contract_signed = ?, contract_signed_at = ?, contract_notes = ?,
+                    medical_history_purged_at = NULL
+                WHERE id = ?";
+        Database::query($sql, [
+            $data['allergies'] ?: null,
+            $data['medical_history'] ?: null,
+            $data['pda_medical_history'] ?: null,
+            !empty($data['contract_signed']) ? 1 : 0,
+            !empty($data['contract_signed_at']) ? $data['contract_signed_at'] : null,
+            $data['contract_notes'] ?: null,
+            $id
+        ]);
+        return true;
+    }
+
+    /**
+     * Auto-delete medical history & clinical files for patients inactive for >= $years (default 3 years).
+     * Preserves patient row and financial invoices/payments for accurate accounting.
+     */
+    public static function purgeInactiveMedicalHistory(int $years = 3): int {
+        $sql = "SELECT p.id
+                FROM patients p
+                WHERE p.medical_history_purged_at IS NULL
+                  AND COALESCE((SELECT MAX(a.appointment_date) FROM appointments a WHERE a.patient_id = p.id), DATE(p.created_at)) < DATE_SUB(CURDATE(), INTERVAL ? YEAR)
+                  AND (
+                      (p.medical_history IS NOT NULL AND p.medical_history <> '')
+                      OR (p.allergies IS NOT NULL AND p.allergies <> '')
+                      OR (p.pda_medical_history IS NOT NULL AND p.pda_medical_history <> '')
+                      OR EXISTS (SELECT 1 FROM patient_files pf WHERE pf.patient_id = p.id)
+                  )";
+        $stalePatients = Database::fetchAll($sql, [$years]);
+        $purgedCount = 0;
+
+        foreach ($stalePatients as $row) {
+            $pid = (int)$row['id'];
+            $files = self::getFiles($pid);
+            foreach ($files as $f) {
+                self::deleteFile((int)$f['id']);
+            }
+            Database::query(
+                "UPDATE patients SET medical_history = NULL, allergies = NULL, pda_medical_history = NULL, medical_history_purged_at = NOW() WHERE id = ?",
+                [$pid]
+            );
+            $purgedCount++;
+        }
+
+        return $purgedCount;
     }
 
     public static function deleteFile(int $fileId): bool {
