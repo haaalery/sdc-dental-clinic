@@ -711,7 +711,7 @@ $currentUser = Session::user();
                 class="flex items-center justify-between border-b border-stone-300/80 px-6 sm:px-8 py-4 text-[11px] uppercase tracking-[0.22em] font-mono text-stone-500 bg-[#f4efe8]">
                 <span id="modalTopCode">PROCEDURE // SPECIFICATION</span>
                 <span class="font-serif italic font-normal text-stone-800 text-sm normal-case hidden sm:inline">SDC
-                    Dental Atelier</span>
+                    Dental Care</span>
                 <div class="flex items-center space-x-4">
                     <span id="modalActiveCounter" class="font-semibold text-stone-800">VIEW 01 / 04</span>
                     <button type="button" onclick="closeProcedureModal()"
@@ -749,18 +749,9 @@ $currentUser = Session::user();
                             </h3>
                         </div>
 
-                        <!-- Upfront Fee -->
-                        <div class="flex items-baseline space-x-3 my-4">
-                            <span id="modalPrice"
-                                class="text-3xl sm:text-4xl font-mono font-bold text-stone-950 tracking-tight">
-                                ₱6,500.00
-                            </span>
-                            <span class="text-xs font-mono text-stone-500">standard clinical rate</span>
-                        </div>
-
                         <!-- Clinical Overview Description -->
                         <p id="modalDescription"
-                            class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-xl font-light mb-6">
+                            class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-xl font-light mt-4 mb-6">
                             Professional in-clinic clinical bleaching engineered to gently lift deep enamel
                             discoloration by up to 6–8 shades in a single sitting.
                         </p>
@@ -824,7 +815,6 @@ $currentUser = Session::user();
             const title = document.getElementById('modalTitle');
             const category = document.getElementById('modalCategory');
             const topCode = document.getElementById('modalTopCode');
-            const price = document.getElementById('modalPrice');
             const desc = document.getElementById('modalDescription');
             const duration = document.getElementById('modalDuration');
             const comfort = document.getElementById('modalComfort');
@@ -833,7 +823,6 @@ $currentUser = Session::user();
             if (title) title.innerText = t.name;
             if (category) category.innerText = `${t.index} / ${t.category.toUpperCase()}`;
             if (topCode) topCode.innerText = `${t.code} // ${t.category.toUpperCase()}`;
-            if (price) price.innerText = t.price;
             if (desc) desc.innerText = t.description;
             if (duration) duration.innerText = t.duration;
             if (comfort) comfort.innerText = t.comfort;
