@@ -157,10 +157,10 @@ class Appointment {
     }
 
     /**
-     * Link registered patient to an online guest appointment
+     * Link registered patient to an online guest appointment without altering confirmation status
      */
     public static function linkPatient(int $appointmentId, int $patientId): bool {
-        Database::query("UPDATE appointments SET patient_id = ?, status = 'confirmed' WHERE id = ?", [$patientId, $appointmentId]);
+        Database::query("UPDATE appointments SET patient_id = ? WHERE id = ?", [$patientId, $appointmentId]);
 
         // Backfill linked patient_id across supplies, invoices, and payment records
         Database::query("UPDATE patient_supply_usage SET patient_id = ? WHERE appointment_id = ? AND (patient_id IS NULL OR patient_id = 0)", [$patientId, $appointmentId]);
