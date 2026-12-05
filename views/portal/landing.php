@@ -1505,21 +1505,131 @@ $currentUser = Session::user();
         </div>
     </div>
 
-    <!-- Clinic Footer with Logo (Warm Linen Tone) -->
-    <footer class="bg-[#EFECE6] text-stone-600 text-xs py-14 border-t border-[#E5E1D8]">
-        <div class="max-w-6xl mx-auto px-4 flex flex-col items-center justify-center text-center md:text-left md:flex-row md:justify-between gap-6">
-            <div class="flex items-center space-x-3.5 cursor-pointer select-none" onclick="handleBrandClick(event)"
-                title="Return to top">
-                <div
-                    class="w-10 h-10 rounded-none bg-stone-950 flex items-center justify-center p-1.5 shadow-xs flex-shrink-0">
-                    <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Logo"
-                        class="w-full h-full object-contain">
+    <!-- Clinic Footer (Luxury Monochrome Architectural Layout) -->
+    <footer class="bg-stone-950 text-stone-300 border-t border-stone-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+
+                <!-- Brand & Hours -->
+                <div class="sm:col-span-2 lg:col-span-4 space-y-5">
+                    <button type="button" onclick="handleBrandClick(event)" title="Return to top"
+                        class="inline-flex items-center space-x-3 text-left group cursor-pointer select-none">
+                        <img src="<?= BASE_URL ?>/assets/images/logo_mark_white.png" alt="SDC Logo"
+                            class="w-9 h-9 object-contain flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+                        <div>
+                            <p class="font-serif text-lg font-semibold text-white tracking-tight leading-none">
+                                <?= APP_NAME ?>
+                            </p>
+                            <p class="text-[9px] font-mono uppercase tracking-[0.22em] text-stone-400 mt-1.5">
+                                Clinical Dental Care
+                            </p>
+                        </div>
+                    </button>
+
+                    <p class="text-xs sm:text-[13px] text-stone-400 leading-relaxed max-w-sm">
+                        Gentle, evidence-based dentistry and modern clinical care across two accessible branches in Zamboanga City.
+                    </p>
+
+                    <div class="inline-flex items-center space-x-2.5 bg-stone-900 border border-stone-800 px-3.5 py-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
+                        <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-stone-200">
+                            Mon – Sat · 9:00 AM – 6:00 PM
+                        </span>
+                    </div>
                 </div>
-                <div class="text-left">
-                    <p class="font-extrabold text-stone-950 text-sm tracking-tight"><?= APP_NAME ?></p>
-                    <p class="text-[11px] text-stone-500 mt-0.5">Professional Healthcare & Clinical Dental Services</p>
-                    <p class="text-[11px] text-stone-400 mt-1">&copy; <?= date('Y') ?> <?= APP_NAME ?>. All rights
-                        reserved.</p>
+
+                <!-- Navigation -->
+                <div class="lg:col-span-2 space-y-4">
+                    <h4 class="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-stone-400">
+                        Navigate
+                    </h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#about" class="text-stone-300 hover:text-white transition">About Us</a></li>
+                        <li><a href="#services" class="text-stone-300 hover:text-white transition">Services</a></li>
+                        <li><a href="#dentists" class="text-stone-300 hover:text-white transition">Doctors</a></li>
+                        <li><a href="#locations" class="text-stone-300 hover:text-white transition">Branches</a></li>
+                        <li>
+                            <button type="button" onclick="openBookingModal(event)"
+                                class="text-stone-300 hover:text-white transition cursor-pointer">
+                                Book Appointment
+                            </button>
+                        </li>
+                        <li>
+                            <a href="<?= BASE_URL ?>/index.php?page=login"
+                                class="inline-flex items-center space-x-1.5 text-stone-400 hover:text-white transition">
+                                <i data-lucide="lock" class="w-3 h-3"></i>
+                                <span>Staff Portal</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Clinic 1: Downtown Branch -->
+                <div class="lg:col-span-3 space-y-3.5">
+                    <h4 class="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-stone-400">
+                        01 // Downtown Branch
+                    </h4>
+                    <p class="text-xs text-stone-200 font-medium leading-relaxed">
+                        3/F, Unit 4, Centro Capital Bldg, Campaner St., Zamboanga City
+                    </p>
+                    <p class="text-[11px] text-stone-400">
+                        Fronting Pasonanca Jeep Terminal
+                    </p>
+                    <div class="pt-1 flex flex-wrap items-center gap-4 text-xs">
+                        <a href="tel:09658355595"
+                            class="inline-flex items-center space-x-1.5 font-mono font-semibold text-white hover:text-stone-300 transition">
+                            <i data-lucide="phone" class="w-3.5 h-3.5 text-stone-400"></i>
+                            <span>09658355595</span>
+                        </a>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Centro+Capital+Bldg+Campaner+St+Zamboanga+City"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center space-x-1 text-[10px] font-mono uppercase tracking-[0.16em] text-stone-400 hover:text-white transition">
+                            <span>Directions</span>
+                            <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Clinic 2: Tugbungan Branch -->
+                <div class="lg:col-span-3 space-y-3.5">
+                    <h4 class="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-stone-400">
+                        02 // Tugbungan Branch
+                    </h4>
+                    <p class="text-xs text-stone-200 font-medium leading-relaxed">
+                        Corner Tugbungan Rd. and Morning Breeze, Zamboanga City
+                    </p>
+                    <p class="text-[11px] text-stone-400">
+                        Fronting Joan's Pharmacy
+                    </p>
+                    <div class="pt-1 flex flex-wrap items-center gap-4 text-xs">
+                        <a href="tel:09976303973"
+                            class="inline-flex items-center space-x-1.5 font-mono font-semibold text-white hover:text-stone-300 transition">
+                            <i data-lucide="phone" class="w-3.5 h-3.5 text-stone-400"></i>
+                            <span>09976303973</span>
+                        </a>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Corner+Tugbungan+Rd+Morning+Breeze+Zamboanga+City"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center space-x-1 text-[10px] font-mono uppercase tracking-[0.16em] text-stone-400 hover:text-white transition">
+                            <span>Directions</span>
+                            <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Legal & Back-to-Top Bar -->
+            <div class="mt-12 pt-6 border-t border-stone-800/90 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-stone-500">
+                <p>&copy; <?= date('Y') ?> <?= APP_NAME ?>. All rights reserved.</p>
+                <div class="flex items-center space-x-6">
+                    <span class="font-mono uppercase tracking-[0.18em] text-[10px] text-stone-500">
+                        Zamboanga City, PH
+                    </span>
+                    <button type="button" onclick="handleBrandClick(event)"
+                        class="inline-flex items-center space-x-1.5 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-stone-400 hover:text-white transition cursor-pointer">
+                        <span>Back to top</span>
+                        <i data-lucide="arrow-up" class="w-3 h-3"></i>
+                    </button>
                 </div>
             </div>
         </div>
