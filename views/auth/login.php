@@ -111,44 +111,6 @@ require_once __DIR__ . '/../../config/session.php';
                 </a>
             </div>
 
-            <!-- Collapsible Demo Accounts -->
-            <div class="mt-8 pt-5 border-t border-[#E5E1D8]">
-                <button type="button" onclick="toggleDemoAccounts()"
-                        class="w-full flex items-center justify-between text-[15px] font-semibold text-stone-950 hover:text-stone-700 transition cursor-pointer">
-                    <span>Demo accounts</span>
-                    <i id="demoChevron" data-lucide="chevron-down" class="w-4 h-4 text-stone-500 transition-transform duration-200" stroke-width="1.75"></i>
-                </button>
-
-                <div id="demoAccountsPanel" class="hidden mt-4 space-y-3">
-                    <div class="flex items-center justify-between text-xs text-stone-500">
-                        <span>Click a role to fill credentials</span>
-                        <span>Password: <code class="font-mono font-semibold text-stone-950">password123</code></span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        <button type="button" onclick="fillDemoCreds('admin')"
-                                class="text-left p-2.5 bg-[#EFECE6] hover:bg-white border border-[#DCD7CC] hover:border-stone-950 rounded-md transition cursor-pointer">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Admin</span>
-                            <code class="font-mono font-semibold text-stone-950">admin</code>
-                        </button>
-                        <button type="button" onclick="fillDemoCreds('dr.maria')"
-                                class="text-left p-2.5 bg-[#EFECE6] hover:bg-white border border-[#DCD7CC] hover:border-stone-950 rounded-md transition cursor-pointer">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Dentist</span>
-                            <code class="font-mono font-semibold text-stone-950">dr.maria</code>
-                        </button>
-                        <button type="button" onclick="fillDemoCreds('reception')"
-                                class="text-left p-2.5 bg-[#EFECE6] hover:bg-white border border-[#DCD7CC] hover:border-stone-950 rounded-md transition cursor-pointer">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Front Desk</span>
-                            <code class="font-mono font-semibold text-stone-950">reception</code>
-                        </button>
-                        <button type="button" onclick="fillDemoCreds('assistant')"
-                                class="text-left p-2.5 bg-[#EFECE6] hover:bg-white border border-[#DCD7CC] hover:border-stone-950 rounded-md transition cursor-pointer">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Assistant</span>
-                            <code class="font-mono font-semibold text-stone-950">assistant</code>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
         </div>
     </main>
 
@@ -169,23 +131,6 @@ require_once __DIR__ . '/../../config/session.php';
                 if (eye) eye.classList.remove('hidden');
                 if (eyeOff) eyeOff.classList.add('hidden');
             }
-        }
-
-        function toggleDemoAccounts() {
-            var panel = document.getElementById('demoAccountsPanel');
-            var chevron = document.getElementById('demoChevron');
-            if (!panel) return;
-            var isHidden = panel.classList.contains('hidden');
-            panel.classList.toggle('hidden', !isHidden);
-            if (chevron) chevron.classList.toggle('rotate-180', isHidden);
-        }
-
-        function fillDemoCreds(username) {
-            var userEl = document.getElementById('loginUsernameInput');
-            var passEl = document.getElementById('loginPasswordInput');
-            if (userEl) userEl.value = username;
-            if (passEl) passEl.value = 'password123';
-            if (userEl) userEl.focus();
         }
     </script>
 </body>
