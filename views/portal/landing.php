@@ -703,7 +703,7 @@ $currentUser = Session::user();
         class="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6 md:p-8 hidden opacity-0 transition-opacity duration-300">
 
         <!-- Modal Container (Warm Linen Luxury Aesthetic from Reference Screenshot) -->
-        <div class="bg-[#f4efe8] text-stone-900 rounded-3xl overflow-hidden shadow-2xl max-w-6xl w-full max-h-[92vh] flex flex-col border border-stone-300 transform scale-95 transition-transform duration-300"
+        <div class="bg-[#f4efe8] text-stone-900 rounded-none overflow-hidden shadow-2xl max-w-6xl w-full max-h-[92vh] flex flex-col border border-stone-300 transform scale-95 transition-transform duration-300"
             id="modalContainer">
 
             <!-- Top Minimalist Catalogue Bar -->
@@ -728,7 +728,7 @@ $currentUser = Session::user();
                     <!-- Left: Big Picture Display Frame (Swaps when clicking thumbnails below) -->
                     <div class="lg:col-span-5 relative">
                         <div
-                            class="relative w-full aspect-[3/4] sm:h-[460px] rounded-2xl overflow-hidden shadow-xl bg-stone-900 border border-stone-300/80 group">
+                            class="relative w-full aspect-[3/4] sm:h-[460px] rounded-none overflow-hidden shadow-xl bg-stone-900 border border-stone-300/80 group">
                             <img id="modalBigImage" src="" alt=""
                                 class="w-full h-full object-cover transition-all duration-500 ease-out filter brightness-95">
                         </div>
@@ -849,7 +849,7 @@ $currentUser = Session::user();
             t.gallery.forEach((photoUrl, pIdx) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `modal-photo-thumb group relative h-28 sm:h-32 w-20 sm:w-24 rounded-xl overflow-hidden border-2 ${pIdx === 0 ? 'border-stone-950 ring-2 ring-stone-950/20' : 'border-stone-300/80 hover:border-stone-800'} transition-all flex-shrink-0 cursor-pointer shadow-sm`;
+                btn.className = `modal-photo-thumb group relative h-28 sm:h-32 w-20 sm:w-24 rounded-none overflow-hidden border-2 ${pIdx === 0 ? 'border-stone-950 ring-2 ring-stone-950/20' : 'border-stone-300/80 hover:border-stone-800'} transition-all flex-shrink-0 cursor-pointer shadow-sm`;
                 btn.innerHTML = `
                     <img src="${photoUrl}" alt="${t.name} view ${pIdx + 1}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                 `;
