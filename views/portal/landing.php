@@ -154,8 +154,8 @@ $currentUser = Session::user();
                     class="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer select-none group" title="Return to top">
                     <div
                         class="w-9 h-9 sm:w-10 sm:h-10 rounded-none bg-black flex items-center justify-center p-1.5 shadow-xs flex-shrink-0">
-                        <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care"
-                            class="w-full h-full object-contain">
+                        <img src="<?= BASE_URL ?>/assets/images/logo_mark_white.png" alt="SDC Dental Care"
+                            class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105">
                     </div>
                     <div>
                         <h1 class="text-sm sm:text-base font-extrabold text-black tracking-tight leading-none uppercase whitespace-nowrap">SDC DENTAL
