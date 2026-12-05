@@ -18,31 +18,32 @@ require_once __DIR__ . '/../../config/session.php';
         .font-editorial { font-family: 'Newsreader', Georgia, serif; }
     </style>
 </head>
-<body class="bg-[#F7F6F2] text-stone-950 antialiased min-h-screen flex flex-col lg:grid lg:grid-cols-[56fr_44fr]">
+<body class="bg-[#F7F6F2] text-stone-950 antialiased min-h-screen min-h-[100dvh] flex flex-col lg:grid lg:grid-cols-[52fr_48fr] xl:grid-cols-[56fr_44fr]">
 
     <!-- LEFT PANEL: Deep Obsidian with Glossy Porcelain Flower Sculpture -->
-    <aside class="relative bg-[#0C0B0A] min-h-[240px] sm:min-h-[320px] lg:min-h-screen overflow-hidden">
+    <aside class="relative bg-[#0C0B0A] h-[200px] sm:h-[260px] md:h-[300px] lg:h-auto lg:min-h-[100dvh] overflow-hidden flex-shrink-0">
         <img src="<?= BASE_URL ?>/assets/images/login_porcelain_flower_dark.jpg"
              alt="Glossy white porcelain flower sculpture"
-             class="absolute inset-0 w-full h-full object-cover object-left-bottom pointer-events-none select-none">
+             class="absolute inset-0 w-full h-full object-cover object-[25%_65%] lg:object-left-bottom pointer-events-none select-none">
+        <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 via-black/20 to-transparent lg:from-black/30 lg:via-transparent pointer-events-none"></div>
 
         <!-- Top-Left Brand: logo mark + serif wordmark -->
         <a href="<?= BASE_URL ?>/index.php"
-           class="absolute z-10 top-6 left-6 sm:top-8 sm:left-9 lg:top-9 lg:left-10 inline-flex items-center space-x-3">
+           class="absolute z-10 top-5 left-5 sm:top-7 sm:left-8 lg:top-9 lg:left-10 inline-flex items-center space-x-2.5 sm:space-x-3">
             <img src="<?= BASE_URL ?>/assets/images/logo_mark_white.png"
                  alt="SDC Dental Care logo"
-                 class="w-9 h-9 object-contain flex-shrink-0 select-none">
-            <span class="font-editorial text-[1.4rem] sm:text-[1.55rem] text-white tracking-tight leading-none">
+                 class="w-7 h-7 sm:w-9 sm:h-9 object-contain flex-shrink-0 select-none">
+            <span class="font-editorial text-[1.2rem] sm:text-[1.45rem] lg:text-[1.55rem] text-white tracking-tight leading-none">
                 SDC Dental Care
             </span>
         </a>
     </aside>
 
     <!-- RIGHT PANEL: Warm Ivory Sign-In Canvas -->
-    <main class="flex-1 bg-[#F7F6F2] flex flex-col justify-center items-center px-7 py-12 sm:px-12 lg:px-16">
+    <main class="flex-1 bg-[#F7F6F2] flex flex-col justify-center items-center px-5 py-8 sm:px-10 sm:py-12 lg:px-12 xl:px-16">
         <div class="w-full max-w-[400px]">
 
-            <h1 class="font-editorial text-[3.1rem] sm:text-[3.6rem] xl:text-[4.1rem] font-normal text-stone-950 tracking-[-0.025em] leading-[1.02] mb-9">
+            <h1 class="font-editorial text-[clamp(2.35rem,7vw,3.4rem)] lg:text-[clamp(2.85rem,4vw,4.1rem)] font-normal text-stone-950 tracking-[-0.025em] leading-[1.04] mb-6 sm:mb-8 lg:mb-9">
                 Staff sign in
             </h1>
 
@@ -71,7 +72,8 @@ require_once __DIR__ . '/../../config/session.php';
                             <i data-lucide="user" class="w-4 h-4" stroke-width="1.6"></i>
                         </span>
                         <input type="text" name="username" id="loginUsernameInput" required autofocus
-                               class="w-full h-11 pl-10 pr-3.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-md text-sm text-stone-950 focus:bg-white focus:outline-none focus:border-stone-950 focus:ring-1 focus:ring-stone-950 transition">
+                               autocomplete="username" autocapitalize="none" spellcheck="false"
+                               class="w-full h-11 pl-10 pr-3.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-md text-base sm:text-sm text-stone-950 focus:bg-white focus:outline-none focus:border-stone-950 focus:ring-1 focus:ring-stone-950 transition">
                     </div>
                 </div>
 
@@ -84,9 +86,10 @@ require_once __DIR__ . '/../../config/session.php';
                             <i data-lucide="lock" class="w-4 h-4" stroke-width="1.6"></i>
                         </span>
                         <input type="password" name="password" id="loginPasswordInput" required
-                               class="w-full h-11 pl-10 pr-11 bg-[#FAF9F5] border border-[#DCD7CC] rounded-md text-sm text-stone-950 focus:bg-white focus:outline-none focus:border-stone-950 focus:ring-1 focus:ring-stone-950 transition">
+                               autocomplete="current-password"
+                               class="w-full h-11 pl-10 pr-11 bg-[#FAF9F5] border border-[#DCD7CC] rounded-md text-base sm:text-sm text-stone-950 focus:bg-white focus:outline-none focus:border-stone-950 focus:ring-1 focus:ring-stone-950 transition">
                         <button type="button" onclick="toggleLoginPassword()" aria-label="Toggle password visibility" title="Show / Hide Password"
-                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-stone-500 hover:text-stone-950 transition cursor-pointer">
+                                class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-stone-500 hover:text-stone-950 transition cursor-pointer">
                             <i id="loginPasswordEye" data-lucide="eye" class="w-4 h-4" stroke-width="1.6"></i>
                             <i id="loginPasswordEyeOff" data-lucide="eye-off" class="w-4 h-4 hidden" stroke-width="1.6"></i>
                         </button>
