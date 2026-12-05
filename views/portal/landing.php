@@ -1529,13 +1529,6 @@ $currentUser = Session::user();
                     <p class="text-xs sm:text-[13px] text-stone-400 leading-relaxed max-w-sm">
                         Gentle, evidence-based dentistry and modern clinical care across two accessible branches in Zamboanga City.
                     </p>
-
-                    <div class="inline-flex items-center space-x-2.5 bg-stone-900 border border-stone-800 px-3.5 py-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
-                        <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-stone-200">
-                            Mon – Sat · 9:00 AM – 6:00 PM
-                        </span>
-                    </div>
                 </div>
 
                 <!-- Navigation -->
