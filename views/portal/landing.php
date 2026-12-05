@@ -152,8 +152,8 @@ $currentUser = Session::user();
             <div class="flex items-center lg:pr-10 xl:pr-16 lg:border-r lg:border-stone-200/80 flex-shrink-0">
                 <a href="<?= BASE_URL ?>/index.php" id="brandLogoLink" onclick="handleBrandClick(event)"
                     class="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer select-none group" title="Return to top">
-                    <img src="<?= BASE_URL ?>/assets/images/logo_mark_white.png" alt="SDC Dental Care"
-                        class="w-9 h-9 sm:w-10 sm:h-10 object-contain invert flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+                    <img src="<?= BASE_URL ?>/assets/images/logo_mark_dark.png" alt="SDC Dental Care"
+                        class="w-9 h-9 sm:w-10 sm:h-10 object-contain flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
                     <div>
                         <h1 class="text-sm sm:text-base font-extrabold text-black tracking-tight leading-none uppercase whitespace-nowrap">SDC DENTAL
                         </h1>
