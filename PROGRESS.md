@@ -69,6 +69,7 @@
 - [x] Patient search and filtering on patient index
 - [x] Patient list view with status and quick-action Manage buttons
 - [x] Patient Contract & PDA Medical History Record tracking on patient EMR (`?page=patient_view` + tagged `Contract` / `PDA Medical History` uploads)
+- [x] Organized 5-tab Patient Record view (`Documents`, `Patient Profile`, `Contracts & PDA`, `Treatment`, `Invoices`) with persistent tab state
 - [x] 3-year inactive medical history auto-deletion (`Patient::purgeInactiveMedicalHistory(3)` on Admin login + manual trigger, preserving financial records)
 
 ---
@@ -261,7 +262,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 5, 2026 | *(current)* | Feat: Assistant dentist-procedure alerts, pending material log queue, & multi-item batch supply deduction |
+| Dec 5, 2026 | *(current)* | UI: reorganized Patient Record view into 5 clean tabs (`Documents`, `Patient Profile`, `Contracts & PDA`, `Treatment`, `Invoices`) |
+| Dec 5, 2026 | `cfddaa2` | Feat: Assistant dentist-procedure alerts, pending material log queue, & multi-item batch supply deduction |
 | Dec 5, 2026 | `a3b9f7e` | Clean: removed outdated `| Split: XX%` from procedure dropdown & catalog table, removed `Dr. Dr.` duplicates, updated Formula modal with Lab Fee |
 | Dec 5, 2026 | `4e46a23` | Feat: Admin **Dentists & Rates** tab (`?page=dentist_rates`) to assign base & per-treatment % per dentist |
 | Dec 5, 2026 | `1a7273f` | Feat: post-demo client updates — per-dentist commission rules (Zack/Sison/Marwa), lab fees, PDA medical history & contracts, 3-yr purge, Assistant-only inventory/tools |

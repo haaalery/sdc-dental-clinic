@@ -2,16 +2,29 @@
 $patientFullName = trim($patient['first_name'] . (!empty($patient['middle_initial']) ? ' ' . $patient['middle_initial'] : '') . ' ' . $patient['last_name']);
 $pageTitle = 'Patient Record: ' . htmlspecialchars($patientFullName);
 require_once __DIR__ . '/../layouts/header.php';
+
+$pda = !empty($patient['pda_medical_history']) ? (json_decode($patient['pda_medical_history'], true) ?: []) : [];
+$hasContractFile = false;
+$hasPdaFile = false;
+foreach ($files as $fItem) {
+    if (($fItem['document_type'] ?? '') === 'Contract') $hasContractFile = true;
+    if (($fItem['document_type'] ?? '') === 'PDA Medical History') $hasPdaFile = true;
+}
+$contractOk = !empty($patient['contract_signed']) || $hasContractFile;
+$pdaOk = !empty($pda) || $hasPdaFile;
+
+$allowedTabs = ['documents', 'profile', 'contracts', 'treatment', 'invoices'];
+$activeTab = in_array($_GET['tab'] ?? '', $allowedTabs, true) ? $_GET['tab'] : 'profile';
 ?>
 
 <!-- Header -->
 <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
     <div class="flex items-center space-x-4">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-teal-600 to-cyan-500 text-white font-bold text-xl flex items-center justify-center shadow-md shadow-teal-500/20">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-teal-600 to-cyan-500 text-white font-bold text-xl flex items-center justify-center shadow-md shadow-teal-500/20 flex-shrink-0">
             <?= strtoupper(substr($patient['first_name'], 0, 1) . substr($patient['last_name'], 0, 1)) ?>
         </div>
         <div>
-            <div class="flex items-center space-x-3">
+            <div class="flex flex-wrap items-center gap-2.5">
                 <h2 class="text-2xl font-bold text-slate-900 tracking-tight"><?= htmlspecialchars($patientFullName) ?></h2>
                 <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700"><?= htmlspecialchars($patient['patient_code']) ?></span>
             </div>
@@ -22,7 +35,7 @@ require_once __DIR__ . '/../layouts/header.php';
         </div>
     </div>
 
-    <div class="flex items-center space-x-3">
+    <div class="flex flex-wrap items-center gap-2.5">
         <a href="<?= BASE_URL ?>/index.php?page=appointment_create&patient_id=<?= $patient['id'] ?>" 
            class="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center space-x-1.5">
             <i data-lucide="calendar-plus" class="w-4 h-4"></i>
@@ -34,72 +47,62 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-    <!-- Left Column: Demographics & Medical Warnings -->
-    <div class="space-y-6">
-        <!-- Demographics & Contact Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center space-x-2">
-                <i data-lucide="contact" class="w-4 h-4 text-teal-600"></i>
-                <span>Contact & Demographics</span>
+<!-- Organized Patient Record Tabs -->
+<div class="mb-6 bg-white rounded-2xl border border-slate-200 shadow-xs p-1.5 overflow-x-auto">
+    <div class="flex items-center space-x-1 min-w-max" role="tablist">
+        <button type="button" onclick="switchPatientTab('documents')" data-tab-btn="documents"
+                class="patient-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-2 transition cursor-pointer <?= $activeTab === 'documents' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' ?>">
+            <i data-lucide="folder-open" class="w-4 h-4"></i>
+            <span>Documents</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold <?= $activeTab === 'documents' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700' ?>"><?= count($files) ?></span>
+        </button>
+
+        <button type="button" onclick="switchPatientTab('profile')" data-tab-btn="profile"
+                class="patient-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-2 transition cursor-pointer <?= $activeTab === 'profile' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' ?>">
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span>Patient Profile</span>
+        </button>
+
+        <button type="button" onclick="switchPatientTab('contracts')" data-tab-btn="contracts"
+                class="patient-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-2 transition cursor-pointer <?= $activeTab === 'contracts' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' ?>">
+            <i data-lucide="file-signature" class="w-4 h-4"></i>
+            <span>Contracts &amp; PDA</span>
+            <span class="w-2 h-2 rounded-full <?= ($contractOk && $pdaOk) ? 'bg-emerald-500' : 'bg-amber-400' ?>"></span>
+        </button>
+
+        <button type="button" onclick="switchPatientTab('treatment')" data-tab-btn="treatment"
+                class="patient-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-2 transition cursor-pointer <?= $activeTab === 'treatment' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' ?>">
+            <i data-lucide="stethoscope" class="w-4 h-4"></i>
+            <span>Treatment</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold <?= $activeTab === 'treatment' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700' ?>"><?= count($treatmentHistory) ?></span>
+        </button>
+
+        <button type="button" onclick="switchPatientTab('invoices')" data-tab-btn="invoices"
+                class="patient-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-2 transition cursor-pointer <?= $activeTab === 'invoices' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' ?>">
+            <i data-lucide="receipt" class="w-4 h-4"></i>
+            <span>Invoices</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold <?= $activeTab === 'invoices' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700' ?>"><?= count($invoices) ?></span>
+        </button>
+    </div>
+</div>
+
+<!-- TAB 1: DOCUMENTS -->
+<div id="tab-panel-documents" class="patient-tab-panel <?= $activeTab === 'documents' ? '' : 'hidden' ?>">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Upload Form -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 self-start">
+            <h3 class="text-sm font-bold text-slate-900 mb-1 flex items-center space-x-2">
+                <i data-lucide="upload" class="w-4 h-4 text-teal-600"></i>
+                <span>Upload X-Ray or Document</span>
             </h3>
+            <p class="text-xs text-slate-500 mb-4">Attach signed contracts, PDA forms, radiographs, or clinical records.</p>
 
-            <div class="space-y-3 text-xs">
-                <div class="flex justify-between border-b border-slate-100 pb-2">
-                    <span class="text-slate-500">Occupation:</span>
-                    <span class="font-bold text-slate-900"><?= htmlspecialchars($patient['occupation'] ?: 'None Specified') ?></span>
-                </div>
-                <div class="flex justify-between border-b border-slate-100 pb-2">
-                    <span class="text-slate-500">Phone:</span>
-                    <span class="font-mono font-semibold text-slate-800"><?= htmlspecialchars($patient['phone']) ?></span>
-                </div>
-                <div class="flex justify-between border-b border-slate-100 pb-2">
-                    <span class="text-slate-500">Email:</span>
-                    <span class="font-medium text-slate-800"><?= htmlspecialchars($patient['email'] ?: 'No email') ?></span>
-                </div>
-                <div class="pt-1">
-                    <span class="text-slate-500 block mb-1">Residential Address:</span>
-                    <p class="text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-200/60"><?= htmlspecialchars($patient['address'] ?: 'Not recorded') ?></p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Medical Alerts & Allergies -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-4 flex items-center space-x-2">
-                <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600"></i>
-                <span>Clinical & Medical Alerts</span>
-            </h3>
-
-            <div class="space-y-3 text-xs">
-                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
-                    <span class="font-bold text-rose-900 uppercase text-[10px] block mb-1">Known Drug / Latex Allergies:</span>
-                    <p class="text-rose-800 font-medium"><?= htmlspecialchars($patient['allergies'] ?: 'No known drug allergies reported.') ?></p>
-                </div>
-
-                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
-                    <span class="font-bold text-amber-900 uppercase text-[10px] block mb-1">Systemic Medical History:</span>
-                    <p class="text-amber-800"><?= htmlspecialchars($patient['medical_history'] ?: 'No systemic illnesses reported.') ?></p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Patient Files & X-rays (Explicit Interview Requirement) -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-2">
-                    <i data-lucide="file-text" class="w-4 h-4 text-teal-600"></i>
-                    <span>X-Rays & Dental Documents</span>
-                </h3>
-            </div>
-
-            <!-- Upload File Form -->
-            <form action="<?= BASE_URL ?>/index.php?page=patient_upload_file" method="POST" enctype="multipart/form-data" class="mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
+            <form action="<?= BASE_URL ?>/index.php?page=patient_upload_file" method="POST" enctype="multipart/form-data" class="space-y-3 text-xs">
                 <input type="hidden" name="patient_id" value="<?= $patient['id'] ?>">
 
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-700 uppercase">Document Type</label>
-                    <select name="document_type" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold">
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Document Type</label>
+                    <select name="document_type" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
                         <option value="Contract">Patient Contract / Consent</option>
                         <option value="PDA Medical History">PDA Medical History Record</option>
                         <option value="X-Ray">Dental X-Ray / Radiograph</option>
@@ -108,275 +111,374 @@ require_once __DIR__ . '/../layouts/header.php';
                 </div>
 
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-700 uppercase">Document Title / View</label>
-                    <input type="text" name="file_title" required placeholder="e.g. Signed Consent Contract, PDA Form, Panoramic X-Ray" 
-                           class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Document Title / View</label>
+                    <input type="text" name="file_title" required placeholder="e.g. Signed Consent Contract, Panoramic X-Ray" 
+                           class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                 </div>
 
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-700 uppercase">Choose File (X-ray JPG, PNG, PDF)</label>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Choose File (JPG, PNG, PDF)</label>
                     <input type="file" name="patient_file" required accept=".jpg,.jpeg,.png,.pdf,.webp,.dcm" 
-                           class="w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700">
+                           class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700">
                 </div>
 
-                <button type="submit" class="w-full py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg text-xs transition">
+                <button type="submit" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-xs transition cursor-pointer">
                     Upload Attachment
                 </button>
             </form>
+        </div>
 
-            <!-- Uploaded Files List -->
-            <div class="space-y-2 max-h-48 overflow-y-auto text-xs">
-                <?php if (empty($files)): ?>
-                    <p class="text-slate-400 text-center py-3 italic">No X-rays or files attached yet.</p>
-                <?php else: ?>
+        <!-- Uploaded Files List -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Attached X-Rays &amp; Clinical Documents</h3>
+                    <p class="text-xs text-slate-500">All uploaded files associated with this patient's EMR.</p>
+                </div>
+            </div>
+
+            <?php if (empty($files)): ?>
+                <div class="py-12 text-center text-slate-400 text-xs italic">
+                    No X-rays, contracts, or documents attached yet.
+                </div>
+            <?php else: ?>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <?php foreach ($files as $f): ?>
-                        <div class="p-2.5 bg-white border border-slate-200 rounded-xl flex items-center justify-between hover:bg-slate-50 transition">
-                            <div class="min-w-0 pr-2">
-                                <a href="<?= BASE_URL ?>/<?= htmlspecialchars($f['file_path']) ?>" target="_blank" class="font-semibold text-slate-800 hover:text-teal-600 truncate block">
+                        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between hover:bg-white transition">
+                            <div class="min-w-0 pr-3">
+                                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-teal-50 text-teal-700 border border-teal-200 mb-1">
+                                    <?= htmlspecialchars($f['document_type'] ?? 'Other') ?>
+                                </span>
+                                <a href="<?= BASE_URL ?>/<?= htmlspecialchars($f['file_path']) ?>" target="_blank" class="font-bold text-slate-900 hover:text-teal-600 truncate block">
                                     <?= htmlspecialchars($f['file_title']) ?>
                                 </a>
-                                <span class="text-[10px] text-slate-400">
-                                    <span class="font-bold text-slate-600"><?= htmlspecialchars($f['document_type'] ?? 'Other') ?></span> • <?= date('M d, Y', strtotime($f['uploaded_at'])) ?> • <?= round($f['file_size_bytes'] / 1024, 1) ?> KB
+                                <span class="text-[10px] text-slate-400 block mt-0.5">
+                                    <?= date('M d, Y', strtotime($f['uploaded_at'])) ?> • <?= round($f['file_size_bytes'] / 1024, 1) ?> KB
                                 </span>
                             </div>
-                            <div class="flex items-center space-x-1 flex-shrink-0">
-                                <a href="<?= BASE_URL ?>/<?= htmlspecialchars($f['file_path']) ?>" target="_blank" title="Preview / Open" class="p-1 text-slate-500 hover:text-teal-600">
+                            <div class="flex items-center space-x-1.5 flex-shrink-0">
+                                <a href="<?= BASE_URL ?>/<?= htmlspecialchars($f['file_path']) ?>" target="_blank" title="Preview / Open" class="p-1.5 bg-white border border-slate-200 rounded-lg text-slate-600 hover:text-teal-600">
                                     <i data-lucide="eye" class="w-4 h-4"></i>
                                 </a>
                                 <form action="<?= BASE_URL ?>/index.php?page=patient_delete_file" method="POST" onsubmit="return confirm('Delete this file?');" class="inline">
                                     <input type="hidden" name="file_id" value="<?= $f['id'] ?>">
                                     <input type="hidden" name="patient_id" value="<?= $patient['id'] ?>">
-                                    <button type="submit" title="Remove" class="p-1 text-rose-500 hover:text-rose-700">
+                                    <button type="submit" title="Remove" class="p-1.5 bg-white border border-slate-200 rounded-lg text-rose-500 hover:text-rose-700">
                                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                                     </button>
                                 </form>
                             </div>
                         </div>
                     <?php endforeach; ?>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
-
-    <!-- Right 2 Columns: Contract, PDA Medical History & Treatment History -->
-    <div class="lg:col-span-2 space-y-6">
-        <?php
-        $pda = !empty($patient['pda_medical_history']) ? (json_decode($patient['pda_medical_history'], true) ?: []) : [];
-        $hasContractFile = false;
-        $hasPdaFile = false;
-        foreach ($files as $fItem) {
-            if (($fItem['document_type'] ?? '') === 'Contract') $hasContractFile = true;
-            if (($fItem['document_type'] ?? '') === 'PDA Medical History') $hasPdaFile = true;
-        }
-        $contractOk = !empty($patient['contract_signed']) || $hasContractFile;
-        $pdaOk = !empty($pda) || $hasPdaFile;
-        ?>
-        <!-- Patient Contract & PDA Medical History Record -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
-                <div>
-                    <h3 class="text-base font-bold text-slate-900">Patient Contract &amp; PDA Medical History Record</h3>
-                    <p class="text-xs text-slate-500">All patients require a signed clinic contract and Philippine Dental Association (PDA) medical history. Medical records auto-delete after 3 years of inactivity.</p>
-                </div>
-                <div class="flex flex-wrap gap-2 flex-shrink-0">
-                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border <?= $contractOk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200' ?>">
-                        Contract: <?= $contractOk ? 'On File' : 'Missing' ?>
-                    </span>
-                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border <?= $pdaOk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' ?>">
-                        PDA History: <?= $pdaOk ? 'Recorded' : 'Pending' ?>
-                    </span>
-                </div>
-            </div>
-
-            <?php if (!empty($patient['medical_history_purged_at'])): ?>
-                <div class="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-                    <strong>Retention Notice:</strong> Previous medical history and clinical attachments were automatically purged on <?= date('M d, Y', strtotime($patient['medical_history_purged_at'])) ?> due to 3+ years of inactivity. Re-enter below if the patient has returned.
                 </div>
             <?php endif; ?>
+        </div>
+    </div>
+</div>
 
-            <form action="<?= BASE_URL ?>/index.php?page=patient_save_clinical" method="POST" class="space-y-4 text-xs">
-                <input type="hidden" name="patient_id" value="<?= $patient['id'] ?>">
+<!-- TAB 2: PATIENT PROFILE -->
+<div id="tab-panel-profile" class="patient-tab-panel <?= $activeTab === 'profile' ? '' : 'hidden' ?>">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Demographics & Contact Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center space-x-2">
+                <i data-lucide="contact" class="w-4 h-4 text-teal-600"></i>
+                <span>Contact &amp; Demographics</span>
+            </h3>
 
-                <!-- Contract Block -->
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                    <div class="flex items-center space-x-2 py-2">
-                        <input type="checkbox" name="contract_signed" id="chkContractSigned" value="1" <?= !empty($patient['contract_signed']) ? 'checked' : '' ?> class="rounded text-teal-600">
-                        <label for="chkContractSigned" class="font-bold text-slate-800 cursor-pointer">Patient Contract Signed</label>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Contract Date</label>
-                        <input type="date" name="contract_signed_at" value="<?= htmlspecialchars($patient['contract_signed_at'] ?? date('Y-m-d')) ?>" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Contract Reference / Notes</label>
-                        <input type="text" name="contract_notes" value="<?= htmlspecialchars($patient['contract_notes'] ?? '') ?>" placeholder="e.g. Ortho / Treatment Consent #..." class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
-                    </div>
+            <div class="space-y-3.5 text-xs">
+                <div class="flex justify-between border-b border-slate-100 pb-2.5">
+                    <span class="text-slate-500">Full Name:</span>
+                    <span class="font-bold text-slate-900"><?= htmlspecialchars($patientFullName) ?></span>
+                </div>
+                <div class="flex justify-between border-b border-slate-100 pb-2.5">
+                    <span class="text-slate-500">Occupation:</span>
+                    <span class="font-bold text-slate-900"><?= htmlspecialchars($patient['occupation'] ?: 'None Specified') ?></span>
+                </div>
+                <div class="flex justify-between border-b border-slate-100 pb-2.5">
+                    <span class="text-slate-500">Phone:</span>
+                    <span class="font-mono font-semibold text-slate-800"><?= htmlspecialchars($patient['phone']) ?></span>
+                </div>
+                <div class="flex justify-between border-b border-slate-100 pb-2.5">
+                    <span class="text-slate-500">Email:</span>
+                    <span class="font-medium text-slate-800"><?= htmlspecialchars($patient['email'] ?: 'No email') ?></span>
+                </div>
+                <div class="pt-1">
+                    <span class="text-slate-500 block mb-1.5">Residential Address:</span>
+                    <p class="text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200/60"><?= htmlspecialchars($patient['address'] ?: 'Not recorded') ?></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical Alerts & Allergies -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-4 flex items-center space-x-2">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600"></i>
+                <span>Clinical &amp; Medical Alerts</span>
+            </h3>
+
+            <div class="space-y-4 text-xs">
+                <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+                    <span class="font-bold text-rose-900 uppercase text-[10px] block mb-1">Known Drug / Latex Allergies:</span>
+                    <p class="text-rose-800 font-medium"><?= htmlspecialchars($patient['allergies'] ?: 'No known drug allergies reported.') ?></p>
                 </div>
 
-                <!-- PDA Medical History Fields -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Blood Pressure</label>
-                        <input type="text" name="pda_bp" value="<?= htmlspecialchars($pda['blood_pressure'] ?? '') ?>" placeholder="e.g. 120/80 mmHg" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Attending Physician</label>
-                        <input type="text" name="pda_physician" value="<?= htmlspecialchars($pda['physician'] ?? '') ?>" placeholder="Physician name (if any)" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Last Dental Visit</label>
-                        <input type="text" name="pda_last_visit" value="<?= htmlspecialchars($pda['last_dental_visit'] ?? '') ?>" placeholder="e.g. 6 months ago" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Bleeding Tendency?</label>
-                        <select name="pda_bleeding" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                            <option value="No" <?= ($pda['bleeding_history'] ?? 'No') === 'No' ? 'selected' : '' ?>>No</option>
-                            <option value="Yes" <?= ($pda['bleeding_history'] ?? '') === 'Yes' ? 'selected' : '' ?>>Yes (Caution)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Pregnant / Nursing?</label>
-                        <select name="pda_pregnant" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                            <option value="N/A" <?= ($pda['pregnant'] ?? 'N/A') === 'N/A' ? 'selected' : '' ?>>N/A</option>
-                            <option value="No" <?= ($pda['pregnant'] ?? '') === 'No' ? 'selected' : '' ?>>No</option>
-                            <option value="Yes" <?= ($pda['pregnant'] ?? '') === 'Yes' ? 'selected' : '' ?>>Yes</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Current Medications</label>
-                        <input type="text" name="pda_medications" value="<?= htmlspecialchars($pda['medications'] ?? '') ?>" placeholder="Maintenance drugs / none" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                    </div>
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                    <span class="font-bold text-amber-900 uppercase text-[10px] block mb-1">Systemic Medical History:</span>
+                    <p class="text-amber-800"><?= htmlspecialchars($patient['medical_history'] ?: 'No systemic illnesses reported.') ?></p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                     <div>
-                        <label class="block text-[11px] font-bold text-rose-700 mb-1">Allergies (Drugs / Anesthesia / Latex)</label>
-                        <input type="text" name="allergies" value="<?= htmlspecialchars($patient['allergies'] ?? '') ?>" placeholder="None reported" class="w-full p-2 bg-rose-50/40 border border-rose-200 rounded-lg text-xs">
+                        <span class="font-bold text-slate-700 block">Contract &amp; PDA Medical Record</span>
+                        <span class="text-[11px] text-slate-500">
+                            Contract: <strong><?= $contractOk ? 'On File' : 'Missing' ?></strong> •
+                            PDA History: <strong><?= $pdaOk ? 'Recorded' : 'Pending' ?></strong>
+                        </span>
                     </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-amber-800 mb-1">Systemic Conditions (HPN, Diabetes, Heart, Asthma)</label>
-                        <input type="text" name="medical_history" value="<?= htmlspecialchars($patient['medical_history'] ?? '') ?>" placeholder="None reported" class="w-full p-2 bg-amber-50/40 border border-amber-200 rounded-lg text-xs">
-                    </div>
-                </div>
-
-                <div class="flex justify-end">
-                    <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-xs transition cursor-pointer">
-                        Save Contract &amp; PDA Medical Record
+                    <button type="button" onclick="switchPatientTab('contracts')" class="px-3 py-1.5 bg-slate-900 text-white rounded-lg font-semibold text-[11px] cursor-pointer">
+                        Open Contracts &rarr;
                     </button>
                 </div>
-            </form>
-        </div>
-
-        <!-- Treatment History Table (Explicit Interview Requirement) -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
-            <div class="flex items-center justify-between mb-4">
-                <div>
-                    <h3 class="text-base font-bold text-slate-900">Clinical Treatment History</h3>
-                    <p class="text-xs text-slate-500">Comprehensive ledger of all procedures, attending dentists, and dental concerns.</p>
-                </div>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-200">
-                            <th class="py-3 px-3">Date</th>
-                            <th class="py-3 px-3">Dental Concern / Chief Complaint</th>
-                            <th class="py-3 px-3">Treatment Performed</th>
-                            <th class="py-3 px-3">Attending Dentist</th>
-                            <th class="py-3 px-3 text-right">Fee</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        <?php if (empty($treatmentHistory)): ?>
-                            <tr>
-                                <td colspan="5" class="text-center py-8 text-slate-400 italic">No treatment history recorded for this patient.</td>
-                            </tr>
-                        <?php else: ?>
-                            <?php foreach ($treatmentHistory as $th): ?>
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="py-3 px-3 font-mono font-medium text-slate-600">
-                                        <?= date('M d, Y', strtotime($th['appointment_date'])) ?>
-                                    </td>
-                                    <td class="py-3 px-3 max-w-xs text-slate-700 font-medium">
-                                        <?= htmlspecialchars($th['dental_concern']) ?>
-                                    </td>
-                                    <td class="py-3 px-3">
-                                        <span class="font-bold text-slate-900 block"><?= htmlspecialchars($th['treatment_name']) ?></span>
-                                        <?php if (!empty($th['notes'])): ?>
-                                            <span class="text-[11px] text-slate-500 block"><?= htmlspecialchars($th['notes']) ?></span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="py-3 px-3 text-teal-800 font-semibold">
-                                        <?= htmlspecialchars((stripos(trim($th['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $th['dentist_name']) ?>
-                                    </td>
-                                    <td class="py-3 px-3 text-right font-mono font-bold text-slate-900">
-                                        <?= APP_CURRENCY ?><?= number_format($th['actual_price'], 2) ?>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Invoices & Ongoing Treatment Balances -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
-            <div class="flex items-center justify-between mb-4">
-                <div>
-                    <h3 class="text-base font-bold text-slate-900">Invoices & Treatment Balances</h3>
-                    <p class="text-xs text-slate-500">Installments and outstanding balances for ongoing dental treatments.</p>
-                </div>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-200">
-                            <th class="py-2.5 px-3">Invoice #</th>
-                            <th class="py-2.5 px-3">Date</th>
-                            <th class="py-2.5 px-3 text-right">Total Bill</th>
-                            <th class="py-2.5 px-3 text-right">Paid</th>
-                            <th class="py-2.5 px-3 text-right">Remaining Balance</th>
-                            <th class="py-2.5 px-3 text-center">Status</th>
-                            <th class="py-2.5 px-3 text-center">Receipt</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        <?php if (empty($invoices)): ?>
-                            <tr>
-                                <td colspan="7" class="text-center py-6 text-slate-400 italic">No invoices issued.</td>
-                            </tr>
-                        <?php else: ?>
-                            <?php foreach ($invoices as $inv): ?>
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="py-2.5 px-3 font-mono font-bold text-teal-700"><?= htmlspecialchars($inv['invoice_number']) ?></td>
-                                    <td class="py-2.5 px-3"><?= date('M d, Y', strtotime($inv['created_at'])) ?></td>
-                                    <td class="py-2.5 px-3 text-right font-mono font-bold"><?= APP_CURRENCY ?><?= number_format($inv['total_amount'], 2) ?></td>
-                                    <td class="py-2.5 px-3 text-right font-mono text-emerald-600 font-bold"><?= APP_CURRENCY ?><?= number_format($inv['paid_amount'], 2) ?></td>
-                                    <td class="py-2.5 px-3 text-right font-mono font-bold <?= (float)$inv['balance_amount'] > 0 ? 'text-rose-600' : 'text-slate-400' ?>">
-                                        <?= APP_CURRENCY ?><?= number_format($inv['balance_amount'], 2) ?>
-                                    </td>
-                                    <td class="py-2.5 px-3 text-center">
-                                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase <?= $inv['payment_status'] === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' ?>">
-                                            <?= $inv['payment_status'] ?>
-                                        </span>
-                                    </td>
-                                    <td class="py-2.5 px-3 text-center">
-                                        <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= $inv['id'] ?>" class="text-teal-600 hover:text-teal-800 font-semibold underline">
-                                            View / Pay
-                                        </a>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
             </div>
         </div>
     </div>
 </div>
 
-<?php require_once __DIR__ . '/../layouts/footer.php'; ?>
+<!-- TAB 3: CONTRACTS & PDA MEDICAL HISTORY -->
+<div id="tab-panel-contracts" class="patient-tab-panel <?= $activeTab === 'contracts' ? '' : 'hidden' ?>">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Patient Contract &amp; PDA Medical History Record</h3>
+                <p class="text-xs text-slate-500">All patients require a signed clinic contract and Philippine Dental Association (PDA) medical history. Medical records auto-delete after 3 years of inactivity.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 flex-shrink-0">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border <?= $contractOk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200' ?>">
+                    Contract: <?= $contractOk ? 'On File' : 'Missing' ?>
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border <?= $pdaOk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' ?>">
+                    PDA History: <?= $pdaOk ? 'Recorded' : 'Pending' ?>
+                </span>
+            </div>
+        </div>
 
+        <?php if (!empty($patient['medical_history_purged_at'])): ?>
+            <div class="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                <strong>Retention Notice:</strong> Previous medical history and clinical attachments were automatically purged on <?= date('M d, Y', strtotime($patient['medical_history_purged_at'])) ?> due to 3+ years of inactivity. Re-enter below if the patient has returned.
+            </div>
+        <?php endif; ?>
+
+        <form action="<?= BASE_URL ?>/index.php?page=patient_save_clinical" method="POST" class="space-y-4 text-xs">
+            <input type="hidden" name="patient_id" value="<?= $patient['id'] ?>">
+
+            <!-- Contract Block -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                <div class="flex items-center space-x-2 py-2">
+                    <input type="checkbox" name="contract_signed" id="chkContractSigned" value="1" <?= !empty($patient['contract_signed']) ? 'checked' : '' ?> class="rounded text-teal-600">
+                    <label for="chkContractSigned" class="font-bold text-slate-800 cursor-pointer">Patient Contract Signed</label>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Contract Date</label>
+                    <input type="date" name="contract_signed_at" value="<?= htmlspecialchars($patient['contract_signed_at'] ?? date('Y-m-d')) ?>" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Contract Reference / Notes</label>
+                    <input type="text" name="contract_notes" value="<?= htmlspecialchars($patient['contract_notes'] ?? '') ?>" placeholder="e.g. Ortho / Treatment Consent #..." class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs">
+                </div>
+            </div>
+
+            <!-- PDA Medical History Fields -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Blood Pressure</label>
+                    <input type="text" name="pda_bp" value="<?= htmlspecialchars($pda['blood_pressure'] ?? '') ?>" placeholder="e.g. 120/80 mmHg" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Attending Physician</label>
+                    <input type="text" name="pda_physician" value="<?= htmlspecialchars($pda['physician'] ?? '') ?>" placeholder="Physician name (if any)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Last Dental Visit</label>
+                    <input type="text" name="pda_last_visit" value="<?= htmlspecialchars($pda['last_dental_visit'] ?? '') ?>" placeholder="e.g. 6 months ago" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Bleeding Tendency?</label>
+                    <select name="pda_bleeding" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                        <option value="No" <?= ($pda['bleeding_history'] ?? 'No') === 'No' ? 'selected' : '' ?>>No</option>
+                        <option value="Yes" <?= ($pda['bleeding_history'] ?? '') === 'Yes' ? 'selected' : '' ?>>Yes (Caution)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Pregnant / Nursing?</label>
+                    <select name="pda_pregnant" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                        <option value="N/A" <?= ($pda['pregnant'] ?? 'N/A') === 'N/A' ? 'selected' : '' ?>>N/A</option>
+                        <option value="No" <?= ($pda['pregnant'] ?? '') === 'No' ? 'selected' : '' ?>>No</option>
+                        <option value="Yes" <?= ($pda['pregnant'] ?? '') === 'Yes' ? 'selected' : '' ?>>Yes</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Current Medications</label>
+                    <input type="text" name="pda_medications" value="<?= htmlspecialchars($pda['medications'] ?? '') ?>" placeholder="Maintenance drugs / none" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[11px] font-bold text-rose-700 mb-1">Allergies (Drugs / Anesthesia / Latex)</label>
+                    <input type="text" name="allergies" value="<?= htmlspecialchars($patient['allergies'] ?? '') ?>" placeholder="None reported" class="w-full p-2.5 bg-rose-50/40 border border-rose-200 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-amber-800 mb-1">Systemic Conditions (HPN, Diabetes, Heart, Asthma)</label>
+                    <input type="text" name="medical_history" value="<?= htmlspecialchars($patient['medical_history'] ?? '') ?>" placeholder="None reported" class="w-full p-2.5 bg-amber-50/40 border border-amber-200 rounded-xl text-xs">
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-xs transition cursor-pointer">
+                    Save Contract &amp; PDA Medical Record
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- TAB 4: TREATMENT -->
+<div id="tab-panel-treatment" class="patient-tab-panel <?= $activeTab === 'treatment' ? '' : 'hidden' ?>">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Clinical Treatment History</h3>
+                <p class="text-xs text-slate-500">Comprehensive ledger of all procedures, attending dentists, and dental concerns.</p>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-200">
+                        <th class="py-3 px-3 whitespace-nowrap">Date</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Dental Concern / Chief Complaint</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Treatment Performed</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Attending Dentist</th>
+                        <th class="py-3 px-3 text-right whitespace-nowrap">Fee</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <?php if (empty($treatmentHistory)): ?>
+                        <tr>
+                            <td colspan="5" class="text-center py-8 text-slate-400 italic">No treatment history recorded for this patient.</td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($treatmentHistory as $th): ?>
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-3 px-3 font-mono font-medium text-slate-600 whitespace-nowrap">
+                                    <?= date('M d, Y', strtotime($th['appointment_date'])) ?>
+                                </td>
+                                <td class="py-3 px-3 max-w-xs text-slate-700 font-medium">
+                                    <?= htmlspecialchars($th['dental_concern']) ?>
+                                </td>
+                                <td class="py-3 px-3">
+                                    <span class="font-bold text-slate-900 block"><?= htmlspecialchars($th['treatment_name']) ?></span>
+                                    <?php if (!empty($th['notes'])): ?>
+                                        <span class="text-[11px] text-slate-500 block"><?= htmlspecialchars($th['notes']) ?></span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="py-3 px-3 text-teal-800 font-semibold whitespace-nowrap">
+                                    <?= htmlspecialchars((stripos(trim($th['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $th['dentist_name']) ?>
+                                </td>
+                                <td class="py-3 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
+                                    <?= APP_CURRENCY ?><?= number_format($th['actual_price'], 2) ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- TAB 5: INVOICES -->
+<div id="tab-panel-invoices" class="patient-tab-panel <?= $activeTab === 'invoices' ? '' : 'hidden' ?>">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Invoices &amp; Treatment Balances</h3>
+                <p class="text-xs text-slate-500">Installments and outstanding balances for ongoing dental treatments.</p>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-200">
+                        <th class="py-2.5 px-3 whitespace-nowrap">Invoice #</th>
+                        <th class="py-2.5 px-3 whitespace-nowrap">Date</th>
+                        <th class="py-2.5 px-3 text-right whitespace-nowrap">Total Bill</th>
+                        <th class="py-2.5 px-3 text-right whitespace-nowrap">Paid</th>
+                        <th class="py-2.5 px-3 text-right whitespace-nowrap">Remaining Balance</th>
+                        <th class="py-2.5 px-3 text-center whitespace-nowrap">Status</th>
+                        <th class="py-2.5 px-3 text-center whitespace-nowrap">Receipt</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <?php if (empty($invoices)): ?>
+                        <tr>
+                            <td colspan="7" class="text-center py-6 text-slate-400 italic">No invoices issued.</td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($invoices as $inv): ?>
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-2.5 px-3 font-mono font-bold text-teal-700 whitespace-nowrap"><?= htmlspecialchars($inv['invoice_number']) ?></td>
+                                <td class="py-2.5 px-3 whitespace-nowrap"><?= date('M d, Y', strtotime($inv['created_at'])) ?></td>
+                                <td class="py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap"><?= APP_CURRENCY ?><?= number_format($inv['total_amount'], 2) ?></td>
+                                <td class="py-2.5 px-3 text-right font-mono text-emerald-600 font-bold whitespace-nowrap"><?= APP_CURRENCY ?><?= number_format($inv['paid_amount'], 2) ?></td>
+                                <td class="py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap <?= (float)$inv['balance_amount'] > 0 ? 'text-rose-600' : 'text-slate-400' ?>">
+                                    <?= APP_CURRENCY ?><?= number_format($inv['balance_amount'], 2) ?>
+                                </td>
+                                <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase <?= $inv['payment_status'] === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' ?>">
+                                        <?= str_replace('_', ' ', $inv['payment_status']) ?>
+                                    </span>
+                                </td>
+                                <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                                    <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= $inv['id'] ?>" class="text-teal-600 hover:text-teal-800 font-semibold underline">
+                                        View / Pay
+                                    </a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function switchPatientTab(tabKey) {
+    document.querySelectorAll('.patient-tab-panel').forEach(function(panel) {
+        panel.classList.add('hidden');
+    });
+    var activePanel = document.getElementById('tab-panel-' + tabKey);
+    if (activePanel) activePanel.classList.remove('hidden');
+
+    document.querySelectorAll('.patient-tab-btn').forEach(function(btn) {
+        var isMatch = (btn.getAttribute('data-tab-btn') === tabKey);
+        if (isMatch) {
+            btn.className = 'patient-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-2 transition cursor-pointer bg-slate-900 text-white shadow-xs';
+        } else {
+            btn.className = 'patient-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-2 transition cursor-pointer text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+        }
+    });
+
+    if (window.history && window.history.replaceState) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('tab', tabKey);
+        window.history.replaceState({}, '', url.toString());
+    }
+}
+</script>
+
+<?php require_once __DIR__ . '/../layouts/footer.php'; ?>

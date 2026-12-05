@@ -146,7 +146,7 @@ class PatientController {
             Session::flash('error', 'Could not move uploaded file to destination.');
         }
 
-        header('Location: ' . BASE_URL . '/index.php?page=patient_view&id=' . $patientId);
+        header('Location: ' . BASE_URL . '/index.php?page=patient_view&id=' . $patientId . '&tab=documents');
         exit;
     }
 
@@ -159,7 +159,7 @@ class PatientController {
             Patient::deleteFile($fileId);
             Session::flash('success', 'File removed successfully.');
         }
-        header('Location: ' . BASE_URL . '/index.php?page=patient_view&id=' . $patientId);
+        header('Location: ' . BASE_URL . '/index.php?page=patient_view&id=' . $patientId . '&tab=documents');
         exit;
     }
 
@@ -197,7 +197,7 @@ class PatientController {
         ]);
 
         Session::flash('success', 'PDA Medical History & Patient Contract record saved.');
-        header('Location: ' . BASE_URL . '/index.php?page=patient_view&id=' . $patientId);
+        header('Location: ' . BASE_URL . '/index.php?page=patient_view&id=' . $patientId . '&tab=contracts');
         exit;
     }
 
