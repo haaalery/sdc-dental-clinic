@@ -18,6 +18,7 @@ require_once __DIR__ . '/controllers/ExpenseController.php';
 require_once __DIR__ . '/controllers/InventoryController.php';
 require_once __DIR__ . '/controllers/ReportController.php';
 require_once __DIR__ . '/controllers/NotificationController.php';
+require_once __DIR__ . '/controllers/AdminController.php';
 
 // Auto-check Database Connection
 try {
@@ -131,6 +132,23 @@ switch ($page) {
         break;
     case 'dentist_rates_save':
         (new TreatmentController())->saveDentistRates();
+        break;
+
+    // Admin: Doctors & Branches Management
+    case 'admin_doctors':
+        (new AdminController())->doctors();
+        break;
+    case 'admin_doctor_store':
+        (new AdminController())->storeDoctor();
+        break;
+    case 'admin_branches':
+        (new AdminController())->branches();
+        break;
+    case 'admin_branch_store':
+        (new AdminController())->storeBranch();
+        break;
+    case 'admin_branch_toggle':
+        (new AdminController())->toggleBranch();
         break;
     case 'treatment_record_performed':
         (new TreatmentController())->recordPerformed();

@@ -142,6 +142,9 @@ $createdIds = [
     'stale_pat_id'    => null,
     'tool_supply_id'  => null,
     'lab_perf_id'     => null,
+    'new_dentist_id'  => null,
+    'new_doc_user_id' => null,
+    'new_branch_id'   => null,
 ];
 
 try {
@@ -426,6 +429,39 @@ try {
     check(count($batchLogged) === 2 && (int)$toolAfterBatch['current_stock'] === ($toolOrigStock - 2) && $hasLinkedProc,
         'Assistant batch supply logging deducts multiple items and links to dentist procedure', 'Inventory');
 
+    // 14. Admin Doctor Registration & Branch Management
+    $newBranchId = User::createBranch([
+        'branch_name'    => 'E2E Test Branch',
+        'branch_code'    => 'SDC-E2E-BR',
+        'address'        => 'Zamboanga Test St.',
+        'contact_number' => '09170009999',
+        'is_active'      => 1,
+    ]);
+    $createdIds['new_branch_id'] = $newBranchId;
+    User::toggleBranchStatus($newBranchId);
+    $brAfterToggle = Database::fetchOne("SELECT is_active FROM branches WHERE id = ?", [$newBranchId]);
+    check($newBranchId > 0 && $brAfterToggle && (int)$brAfterToggle['is_active'] === 0,
+        'Admin can add a clinic branch and toggle its active status', 'Admin');
+
+    $newDocId = User::createDoctor([
+        'full_name'               => 'Dr. E2E Tester, DMD',
+        'username'                => 'dr.e2etest',
+        'password'                => 'password123',
+        'email'                   => 'e2edoc@sdcdental.com',
+        'phone'                   => '09170007777',
+        'branch_id'               => $branchId,
+        'license_no'              => 'PRC-E2E-99',
+        'specialization'          => 'Prosthodontics',
+        'default_commission_rate' => 30.00,
+        'surgery_50'              => true,
+    ]);
+    $createdIds['new_dentist_id'] = $newDocId;
+    $newDocRow = User::getDentistById($newDocId);
+    $createdIds['new_doc_user_id'] = (int)($newDocRow['user_id'] ?? 0);
+    $newDocSurgRate = Treatment::resolveCommissionRate($newDocId, 'Oral Surgery', null, ['treatment_name' => 'Extraction'], $newDocRow);
+    check($newDocId > 0 && $newDocRow && $newDocSurgRate === 50.00,
+        'Admin can register a new doctor with base rate and 50% Surgery/Extraction rule', 'Admin');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {
@@ -473,6 +509,16 @@ try {
     }
     if (!empty($createdIds['tool_supply_id'])) {
         Database::query("DELETE FROM supplies WHERE id = ?", [$createdIds['tool_supply_id']]);
+    }
+    if (!empty($createdIds['new_dentist_id'])) {
+        Database::query("DELETE FROM dentist_commission_rules WHERE dentist_id = ?", [$createdIds['new_dentist_id']]);
+        Database::query("DELETE FROM dentists WHERE id = ?", [$createdIds['new_dentist_id']]);
+    }
+    if (!empty($createdIds['new_doc_user_id'])) {
+        Database::query("DELETE FROM users WHERE id = ?", [$createdIds['new_doc_user_id']]);
+    }
+    if (!empty($createdIds['new_branch_id'])) {
+        Database::query("DELETE FROM branches WHERE id = ?", [$createdIds['new_branch_id']]);
     }
 }
 

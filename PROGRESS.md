@@ -231,6 +231,7 @@
 - [x] Non-admin users locked to their assigned branch
 - [x] Branch-scoped filtering across appointments, billing, reports, and notifications
 - [x] Branch indicator displayed in topbar for all non-admin roles
+- [x] Admin **Register / Add Doctor** (`?page=admin_doctors`) & **Clinic Branches** (`?page=admin_branches`) management tabs
 
 ---
 
@@ -262,7 +263,9 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 5, 2026 | *(current)* | UI: reorganized Patient Record view into 5 clean tabs (`Documents`, `Patient Profile`, `Contracts & PDA`, `Treatment`, `Invoices`) |
+| Dec 5, 2026 | *(current)* | Feat: Admin **Register / Add Doctor** & **Clinic Branches** management tabs (`AdminController`, `views/admin/`) |
+| Dec 5, 2026 | `c22728d` | UI: renamed `Treatment` tab to `Treatment History` in patient record |
+| Dec 5, 2026 | `33a62e8` | UI: reorganized Patient Record view into 5 clean tabs (`Documents`, `Patient Profile`, `Contracts & PDA`, `Treatment`, `Invoices`) |
 | Dec 5, 2026 | `cfddaa2` | Feat: Assistant dentist-procedure alerts, pending material log queue, & multi-item batch supply deduction |
 | Dec 5, 2026 | `a3b9f7e` | Clean: removed outdated `| Split: XX%` from procedure dropdown & catalog table, removed `Dr. Dr.` duplicates, updated Formula modal with Lab Fee |
 | Dec 5, 2026 | `4e46a23` | Feat: Admin **Dentists & Rates** tab (`?page=dentist_rates`) to assign base & per-treatment % per dentist |
