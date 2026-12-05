@@ -439,44 +439,42 @@ $currentUser = Session::user();
 
     </section>
 
-    <!-- About Us Section (Open Editorial Spread — Zero Cards, Pure Unboxed Photography & Canvas Typography) -->
-    <section id="about" class="relative py-28 bg-[#FAF9F5] border-b border-[#E5E1D8] overflow-hidden select-none">
+    <!-- About Us Section (Sticky Side-by-Side Open Editorial Spread — Left Manifesto Follows Scroll) -->
+    <section id="about" class="relative py-24 lg:py-28 bg-[#FAF9F5] border-b border-[#E5E1D8] overflow-x-clip select-none">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
-            <!-- 1. Top Open Manifesto Row (Directly on Canvas, Zero Cards) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
-                <div class="lg:col-span-3 pt-1">
-                    <span class="text-[11px] font-mono uppercase tracking-[0.25em] font-semibold text-stone-500 block">
-                        01 / About Us
-                    </span>
-                    <div class="w-6 h-[1.5px] bg-stone-400 mt-3.5"></div>
-                </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
 
-                <div class="lg:col-span-9">
-                    <h3 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-stone-950 tracking-tight leading-[1.08]">
+                <!-- LEFT COLUMN (Sticky — Moves with user as they scroll down through the right column) -->
+                <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-[0.25em] font-semibold text-stone-500 block">
+                            01 / About Us
+                        </span>
+                        <div class="w-6 h-[1.5px] bg-stone-400 mt-3.5"></div>
+                    </div>
+
+                    <h3 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-stone-950 tracking-tight leading-[1.1]">
                         We believe visiting the dentist should feel calm, unhurried, and reassuring—where gentle care meets modern dentistry<span class="font-serif italic font-normal text-stone-500">.</span>
                     </h3>
-                </div>
-            </div>
 
-            <!-- 2. Middle Open Editorial Split (Single Hairline Rule, Pure Unboxed Picture + Open Canvas Copy) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start pt-14 mt-14 border-t border-[#DCD7CC]">
-
-                <!-- Left: Pure Unboxed Vertical Photograph (Zero Card, Zero Text, Zero Overlays) -->
-                <div class="lg:col-span-5">
-                    <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1000&q=85"
-                         alt="SDC Dental Care Patient Experience"
-                         class="w-full aspect-[4/5] object-cover filter grayscale contrast-110 hover:grayscale-0 transition-all duration-700 rounded-none">
+                    <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-stone-400 font-bold pt-2">
+                        SDC DENTAL CARE · ZAMBOANGA CITY
+                    </p>
                 </div>
 
-                <!-- Right: Open Editorial Narrative & Hairline Ledger (Directly on Canvas, Zero Cards) -->
-                <div class="lg:col-span-7 flex flex-col justify-between space-y-12">
+                <!-- RIGHT COLUMN (Scrollable Editorial Content: Pure Photo + Narrative + Hairline Ledger) -->
+                <div class="lg:col-span-7 space-y-14">
+
+                    <!-- Pure Unboxed Photograph (Zero Card, Zero Text, Zero Overlays) -->
+                    <div>
+                        <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85"
+                             alt="SDC Dental Care Patient Experience"
+                             class="w-full aspect-[16/11] object-cover filter grayscale contrast-110 hover:grayscale-0 transition-all duration-700 rounded-none">
+                    </div>
 
                     <!-- Narrative Text Directly on Canvas -->
-                    <div class="space-y-5 max-w-2xl">
-                        <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-stone-500 font-bold block">
-                            SDC DENTAL CARE · ZAMBOANGA CITY
-                        </span>
+                    <div class="space-y-5 max-w-2xl pt-2">
                         <h4 class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight uppercase leading-tight">
                             Dentistry designed around your comfort, clarity, and lasting oral health.
                         </h4>
