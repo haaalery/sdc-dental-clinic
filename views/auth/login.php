@@ -22,7 +22,7 @@ require_once __DIR__ . '/../../config/session.php';
 
     <!-- LEFT PANEL: Deep Teal with Glossy Porcelain Flower Sculpture -->
     <aside class="relative bg-[#052729] min-h-[240px] sm:min-h-[320px] lg:min-h-screen overflow-hidden">
-        <img src="<?= BASE_URL ?>/assets/images/login_porcelain_flower.png"
+        <img src="<?= BASE_URL ?>/assets/images/login_porcelain_flower.jpg"
              alt="Glossy white porcelain flower sculpture"
              class="absolute inset-0 w-full h-full object-cover object-left-bottom pointer-events-none select-none">
 
