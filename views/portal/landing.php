@@ -1055,14 +1055,6 @@ $currentUser = Session::user();
                         Two conveniently accessible dental clinics in Zamboanga City equipped with modern clinical operatories and welcoming patient reception lounges.
                     </p>
                 </div>
-
-                <!-- Right Header Operating Schedule Badge -->
-                <div class="flex items-center space-x-3 bg-white border border-[#E5E1D8] px-4 py-2.5 shadow-2xs rounded-none">
-                    <span class="w-2 h-2 bg-emerald-500"></span>
-                    <span class="text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-stone-800">
-                        MON – SAT · 9:00 AM – 6:00 PM
-                    </span>
-                </div>
             </div>
 
             <!-- 2-Column Architectural Branch Showcase Cards -->
