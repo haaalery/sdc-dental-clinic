@@ -152,11 +152,8 @@ $currentUser = Session::user();
             <div class="flex items-center lg:pr-10 xl:pr-16 lg:border-r lg:border-stone-200/80 flex-shrink-0">
                 <a href="<?= BASE_URL ?>/index.php" id="brandLogoLink" onclick="handleBrandClick(event)"
                     class="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer select-none group" title="Return to top">
-                    <div
-                        class="w-9 h-9 sm:w-10 sm:h-10 rounded-none bg-black flex items-center justify-center p-1.5 shadow-xs flex-shrink-0">
-                        <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care"
-                            class="w-full h-full object-contain">
-                    </div>
+                    <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care"
+                        class="w-9 h-9 sm:w-10 sm:h-10 object-contain flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
                     <div>
                         <h1 class="text-sm sm:text-base font-extrabold text-black tracking-tight leading-none uppercase whitespace-nowrap">SDC DENTAL
                         </h1>
@@ -439,44 +436,42 @@ $currentUser = Session::user();
 
     </section>
 
-    <!-- About Us Section (Open Editorial Spread — Zero Cards, Pure Unboxed Photography & Canvas Typography) -->
-    <section id="about" class="relative py-28 bg-[#FAF9F5] border-b border-[#E5E1D8] overflow-hidden select-none">
+    <!-- About Us Section (Sticky Side-by-Side Open Editorial Spread — Left Manifesto Follows Scroll) -->
+    <section id="about" class="relative py-24 lg:py-28 bg-[#FAF9F5] border-b border-[#E5E1D8] overflow-x-clip select-none">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
-            <!-- 1. Top Open Manifesto Row (Directly on Canvas, Zero Cards) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
-                <div class="lg:col-span-3 pt-1">
-                    <span class="text-[11px] font-mono uppercase tracking-[0.25em] font-semibold text-stone-500 block">
-                        01 / About Us
-                    </span>
-                    <div class="w-6 h-[1.5px] bg-stone-400 mt-3.5"></div>
-                </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
 
-                <div class="lg:col-span-9">
-                    <h3 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-stone-950 tracking-tight leading-[1.08]">
+                <!-- LEFT COLUMN (Sticky — Moves with user as they scroll down through the right column) -->
+                <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-[0.25em] font-semibold text-stone-500 block">
+                            01 / About Us
+                        </span>
+                        <div class="w-6 h-[1.5px] bg-stone-400 mt-3.5"></div>
+                    </div>
+
+                    <h3 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-stone-950 tracking-tight leading-[1.1]">
                         We believe visiting the dentist should feel calm, unhurried, and reassuring—where gentle care meets modern dentistry<span class="font-serif italic font-normal text-stone-500">.</span>
                     </h3>
-                </div>
-            </div>
 
-            <!-- 2. Middle Open Editorial Split (Single Hairline Rule, Pure Unboxed Picture + Open Canvas Copy) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start pt-14 mt-14 border-t border-[#DCD7CC]">
-
-                <!-- Left: Pure Unboxed Vertical Photograph (Zero Card, Zero Text, Zero Overlays) -->
-                <div class="lg:col-span-5">
-                    <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1000&q=85"
-                         alt="SDC Dental Care Patient Experience"
-                         class="w-full aspect-[4/5] object-cover filter grayscale contrast-110 hover:grayscale-0 transition-all duration-700 rounded-none">
+                    <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-stone-400 font-bold pt-2">
+                        SDC DENTAL CARE · ZAMBOANGA CITY
+                    </p>
                 </div>
 
-                <!-- Right: Open Editorial Narrative & Hairline Ledger (Directly on Canvas, Zero Cards) -->
-                <div class="lg:col-span-7 flex flex-col justify-between space-y-12">
+                <!-- RIGHT COLUMN (Scrollable Editorial Content: Pure Photo + Narrative + Hairline Ledger) -->
+                <div class="lg:col-span-7 space-y-14">
+
+                    <!-- Pure Unboxed Photograph (Zero Card, Zero Text, Zero Overlays) -->
+                    <div>
+                        <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85"
+                             alt="SDC Dental Care Patient Experience"
+                             class="w-full aspect-[16/11] object-cover filter grayscale contrast-110 hover:grayscale-0 transition-all duration-700 rounded-none">
+                    </div>
 
                     <!-- Narrative Text Directly on Canvas -->
-                    <div class="space-y-5 max-w-2xl">
-                        <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-stone-500 font-bold block">
-                            SDC DENTAL CARE · ZAMBOANGA CITY
-                        </span>
+                    <div class="space-y-5 max-w-2xl pt-2">
                         <h4 class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight uppercase leading-tight">
                             Dentistry designed around your comfort, clarity, and lasting oral health.
                         </h4>
@@ -652,7 +647,7 @@ $currentUser = Session::user();
                         Signature Treatments<span class="font-serif italic font-normal text-stone-500">.</span>
                     </h3>
                     <p class="text-stone-600 text-xs sm:text-sm mt-3 max-w-xl leading-relaxed">
-                        Nine focused dental disciplines across our Makati and Pasig clinics. Hover across each slice to
+                        Nine focused dental disciplines across our Downtown and Tugbungan clinics. Hover across each slice to
                         expand, or click any picture to open the full procedure lookbook.
                     </p>
                 </div>
@@ -708,7 +703,7 @@ $currentUser = Session::user();
         class="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6 md:p-8 hidden opacity-0 transition-opacity duration-300">
 
         <!-- Modal Container (Warm Linen Luxury Aesthetic from Reference Screenshot) -->
-        <div class="bg-[#f4efe8] text-stone-900 rounded-3xl overflow-hidden shadow-2xl max-w-6xl w-full max-h-[92vh] flex flex-col border border-stone-300 transform scale-95 transition-transform duration-300"
+        <div class="bg-[#f4efe8] text-stone-900 rounded-none overflow-hidden shadow-2xl max-w-6xl w-full max-h-[92vh] flex flex-col border border-stone-300 transform scale-95 transition-transform duration-300"
             id="modalContainer">
 
             <!-- Top Minimalist Catalogue Bar -->
@@ -716,7 +711,7 @@ $currentUser = Session::user();
                 class="flex items-center justify-between border-b border-stone-300/80 px-6 sm:px-8 py-4 text-[11px] uppercase tracking-[0.22em] font-mono text-stone-500 bg-[#f4efe8]">
                 <span id="modalTopCode">PROCEDURE // SPECIFICATION</span>
                 <span class="font-serif italic font-normal text-stone-800 text-sm normal-case hidden sm:inline">SDC
-                    Dental Atelier</span>
+                    Dental Care</span>
                 <div class="flex items-center space-x-4">
                     <span id="modalActiveCounter" class="font-semibold text-stone-800">VIEW 01 / 04</span>
                     <button type="button" onclick="closeProcedureModal()"
@@ -733,7 +728,7 @@ $currentUser = Session::user();
                     <!-- Left: Big Picture Display Frame (Swaps when clicking thumbnails below) -->
                     <div class="lg:col-span-5 relative">
                         <div
-                            class="relative w-full aspect-[3/4] sm:h-[460px] rounded-2xl overflow-hidden shadow-xl bg-stone-900 border border-stone-300/80 group">
+                            class="relative w-full aspect-[3/4] sm:h-[460px] rounded-none overflow-hidden shadow-xl bg-stone-900 border border-stone-300/80 group">
                             <img id="modalBigImage" src="" alt=""
                                 class="w-full h-full object-cover transition-all duration-500 ease-out filter brightness-95">
                         </div>
@@ -754,18 +749,9 @@ $currentUser = Session::user();
                             </h3>
                         </div>
 
-                        <!-- Upfront Fee -->
-                        <div class="flex items-baseline space-x-3 my-4">
-                            <span id="modalPrice"
-                                class="text-3xl sm:text-4xl font-mono font-bold text-stone-950 tracking-tight">
-                                ₱6,500.00
-                            </span>
-                            <span class="text-xs font-mono text-stone-500">standard clinical rate</span>
-                        </div>
-
                         <!-- Clinical Overview Description -->
                         <p id="modalDescription"
-                            class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-xl font-light mb-6">
+                            class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-xl font-light mt-4 mb-6">
                             Professional in-clinic clinical bleaching engineered to gently lift deep enamel
                             discoloration by up to 6–8 shades in a single sitting.
                         </p>
@@ -829,7 +815,6 @@ $currentUser = Session::user();
             const title = document.getElementById('modalTitle');
             const category = document.getElementById('modalCategory');
             const topCode = document.getElementById('modalTopCode');
-            const price = document.getElementById('modalPrice');
             const desc = document.getElementById('modalDescription');
             const duration = document.getElementById('modalDuration');
             const comfort = document.getElementById('modalComfort');
@@ -838,7 +823,6 @@ $currentUser = Session::user();
             if (title) title.innerText = t.name;
             if (category) category.innerText = `${t.index} / ${t.category.toUpperCase()}`;
             if (topCode) topCode.innerText = `${t.code} // ${t.category.toUpperCase()}`;
-            if (price) price.innerText = t.price;
             if (desc) desc.innerText = t.description;
             if (duration) duration.innerText = t.duration;
             if (comfort) comfort.innerText = t.comfort;
@@ -854,7 +838,7 @@ $currentUser = Session::user();
             t.gallery.forEach((photoUrl, pIdx) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `modal-photo-thumb group relative h-28 sm:h-32 w-20 sm:w-24 rounded-xl overflow-hidden border-2 ${pIdx === 0 ? 'border-stone-950 ring-2 ring-stone-950/20' : 'border-stone-300/80 hover:border-stone-800'} transition-all flex-shrink-0 cursor-pointer shadow-sm`;
+                btn.className = `modal-photo-thumb group relative h-28 sm:h-32 w-20 sm:w-24 rounded-none overflow-hidden border-2 ${pIdx === 0 ? 'border-stone-950 ring-2 ring-stone-950/20' : 'border-stone-300/80 hover:border-stone-800'} transition-all flex-shrink-0 cursor-pointer shadow-sm`;
                 btn.innerHTML = `
                     <img src="${photoUrl}" alt="${t.name} view ${pIdx + 1}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                 `;
@@ -1012,7 +996,7 @@ $currentUser = Session::user();
                     </h3>
                     <div class="w-6 h-[1.5px] bg-stone-400 mt-4 mb-2.5"></div>
                     <p class="text-stone-600 text-xs sm:text-sm max-w-xl leading-relaxed">
-                        Experienced dentists dedicated to gentle chairside care, natural tooth preservation, and confident smiles across our Makati and Pasig clinics.
+                        Experienced dentists dedicated to gentle chairside care, natural tooth preservation, and confident smiles across our Downtown and Tugbungan clinics.
                     </p>
                 </div>
             </div>
@@ -1070,14 +1054,6 @@ $currentUser = Session::user();
                     <p class="text-stone-600 text-xs sm:text-sm max-w-xl leading-relaxed">
                         Two conveniently accessible dental clinics in Zamboanga City equipped with modern clinical operatories and welcoming patient reception lounges.
                     </p>
-                </div>
-
-                <!-- Right Header Operating Schedule Badge -->
-                <div class="flex items-center space-x-3 bg-white border border-[#E5E1D8] px-4 py-2.5 shadow-2xs rounded-none">
-                    <span class="w-2 h-2 bg-emerald-500"></span>
-                    <span class="text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-stone-800">
-                        MON – SAT · 9:00 AM – 6:00 PM
-                    </span>
                 </div>
             </div>
 
@@ -1507,21 +1483,124 @@ $currentUser = Session::user();
         </div>
     </div>
 
-    <!-- Clinic Footer with Logo (Warm Linen Tone) -->
-    <footer class="bg-[#EFECE6] text-stone-600 text-xs py-14 border-t border-[#E5E1D8]">
-        <div class="max-w-6xl mx-auto px-4 flex flex-col items-center justify-center text-center md:text-left md:flex-row md:justify-between gap-6">
-            <div class="flex items-center space-x-3.5 cursor-pointer select-none" onclick="handleBrandClick(event)"
-                title="Return to top">
-                <div
-                    class="w-10 h-10 rounded-none bg-stone-950 flex items-center justify-center p-1.5 shadow-xs flex-shrink-0">
-                    <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Logo"
-                        class="w-full h-full object-contain">
+    <!-- Clinic Footer (Luxury Monochrome Architectural Layout) -->
+    <footer class="bg-stone-950 text-stone-300 border-t border-stone-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+
+                <!-- Brand & Hours -->
+                <div class="sm:col-span-2 lg:col-span-4 space-y-5">
+                    <button type="button" onclick="handleBrandClick(event)" title="Return to top"
+                        class="inline-flex items-center space-x-3 text-left group cursor-pointer select-none">
+                        <img src="<?= BASE_URL ?>/assets/images/logo_mark_white.png" alt="SDC Logo"
+                            class="w-9 h-9 object-contain flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+                        <div>
+                            <p class="font-serif text-lg font-semibold text-white tracking-tight leading-none">
+                                <?= APP_NAME ?>
+                            </p>
+                            <p class="text-[9px] font-mono uppercase tracking-[0.22em] text-stone-400 mt-1.5">
+                                Clinical Dental Care
+                            </p>
+                        </div>
+                    </button>
+
+                    <p class="text-xs sm:text-[13px] text-stone-400 leading-relaxed max-w-sm">
+                        Gentle, evidence-based dentistry and modern clinical care across two accessible branches in Zamboanga City.
+                    </p>
                 </div>
-                <div class="text-left">
-                    <p class="font-extrabold text-stone-950 text-sm tracking-tight"><?= APP_NAME ?></p>
-                    <p class="text-[11px] text-stone-500 mt-0.5">Professional Healthcare & Clinical Dental Services</p>
-                    <p class="text-[11px] text-stone-400 mt-1">&copy; <?= date('Y') ?> <?= APP_NAME ?>. All rights
-                        reserved.</p>
+
+                <!-- Navigation -->
+                <div class="lg:col-span-2 space-y-4">
+                    <h4 class="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-stone-400">
+                        Navigate
+                    </h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#about" class="text-stone-300 hover:text-white transition">About Us</a></li>
+                        <li><a href="#services" class="text-stone-300 hover:text-white transition">Services</a></li>
+                        <li><a href="#dentists" class="text-stone-300 hover:text-white transition">Doctors</a></li>
+                        <li><a href="#locations" class="text-stone-300 hover:text-white transition">Branches</a></li>
+                        <li>
+                            <button type="button" onclick="openBookingModal(event)"
+                                class="text-stone-300 hover:text-white transition cursor-pointer">
+                                Book Appointment
+                            </button>
+                        </li>
+                        <li>
+                            <a href="<?= BASE_URL ?>/index.php?page=login"
+                                class="inline-flex items-center space-x-1.5 text-stone-400 hover:text-white transition">
+                                <i data-lucide="lock" class="w-3 h-3"></i>
+                                <span>Staff Portal</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Clinic 1: Downtown Branch -->
+                <div class="lg:col-span-3 space-y-3.5">
+                    <h4 class="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-stone-400">
+                        01 // Downtown Branch
+                    </h4>
+                    <p class="text-xs text-stone-200 font-medium leading-relaxed">
+                        3/F, Unit 4, Centro Capital Bldg, Campaner St., Zamboanga City
+                    </p>
+                    <p class="text-[11px] text-stone-400">
+                        Fronting Pasonanca Jeep Terminal
+                    </p>
+                    <div class="pt-1 flex flex-wrap items-center gap-4 text-xs">
+                        <a href="tel:09658355595"
+                            class="inline-flex items-center space-x-1.5 font-mono font-semibold text-white hover:text-stone-300 transition">
+                            <i data-lucide="phone" class="w-3.5 h-3.5 text-stone-400"></i>
+                            <span>09658355595</span>
+                        </a>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Centro+Capital+Bldg+Campaner+St+Zamboanga+City"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center space-x-1 text-[10px] font-mono uppercase tracking-[0.16em] text-stone-400 hover:text-white transition">
+                            <span>Directions</span>
+                            <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Clinic 2: Tugbungan Branch -->
+                <div class="lg:col-span-3 space-y-3.5">
+                    <h4 class="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-stone-400">
+                        02 // Tugbungan Branch
+                    </h4>
+                    <p class="text-xs text-stone-200 font-medium leading-relaxed">
+                        Corner Tugbungan Rd. and Morning Breeze, Zamboanga City
+                    </p>
+                    <p class="text-[11px] text-stone-400">
+                        Fronting Joan's Pharmacy
+                    </p>
+                    <div class="pt-1 flex flex-wrap items-center gap-4 text-xs">
+                        <a href="tel:09976303973"
+                            class="inline-flex items-center space-x-1.5 font-mono font-semibold text-white hover:text-stone-300 transition">
+                            <i data-lucide="phone" class="w-3.5 h-3.5 text-stone-400"></i>
+                            <span>09976303973</span>
+                        </a>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Corner+Tugbungan+Rd+Morning+Breeze+Zamboanga+City"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center space-x-1 text-[10px] font-mono uppercase tracking-[0.16em] text-stone-400 hover:text-white transition">
+                            <span>Directions</span>
+                            <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Legal & Back-to-Top Bar -->
+            <div class="mt-12 pt-6 border-t border-stone-800/90 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-stone-500">
+                <p>&copy; <?= date('Y') ?> <?= APP_NAME ?>. All rights reserved.</p>
+                <div class="flex items-center space-x-6">
+                    <span class="font-mono uppercase tracking-[0.18em] text-[10px] text-stone-500">
+                        Zamboanga City, PH
+                    </span>
+                    <button type="button" onclick="handleBrandClick(event)"
+                        class="inline-flex items-center space-x-1.5 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-stone-400 hover:text-white transition cursor-pointer">
+                        <span>Back to top</span>
+                        <i data-lucide="arrow-up" class="w-3 h-3"></i>
+                    </button>
                 </div>
             </div>
         </div>
