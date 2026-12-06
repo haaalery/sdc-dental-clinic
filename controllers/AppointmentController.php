@@ -19,6 +19,9 @@ class AppointmentController {
         $user = Session::user();
 
         $filters = [];
+        if (!empty($_GET['search'])) {
+            $filters['search'] = trim($_GET['search']);
+        }
         if (!empty($_GET['date'])) {
             $filters['date'] = $_GET['date'];
         }

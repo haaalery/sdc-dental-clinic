@@ -2,6 +2,7 @@
 $pageTitle = 'Appointments Management';
 require_once __DIR__ . '/../layouts/header.php';
 
+$filterSearch = $_GET['search'] ?? '';
 $filterStatus = $_GET['status'] ?? '';
 $filterDate = $_GET['date'] ?? '';
 ?>
@@ -21,10 +22,22 @@ $filterDate = $_GET['date'] ?? '';
     </div>
 </div>
 
-<!-- Filters Bar -->
+<!-- Filters & Search Bar -->
 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mb-6">
-    <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+    <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
         <input type="hidden" name="page" value="appointments">
+
+        <div>
+            <label class="block font-semibold text-slate-600 mb-1">Search Client</label>
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                </span>
+                <input type="text" name="search" value="<?= htmlspecialchars($filterSearch) ?>" 
+                       placeholder="Name, APT code, phone, concern..." 
+                       class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500">
+            </div>
+        </div>
 
         <div>
             <label class="block font-semibold text-slate-600 mb-1">Date</label>

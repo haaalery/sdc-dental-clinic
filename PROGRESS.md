@@ -263,7 +263,9 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 6, 2026 | *(current)* | Feat: added Informed Consent & Surgical Contract paper with tablet finger/touch digital signature pad under Patient **Contracts & PDA** tab (`views/patients/view.php`, `PatientController::saveClinical`) |
+| Dec 6, 2026 | *(current)* | Feat: added Visit Date, Gender & Contract Status filters to Patient Directory (`views/patients/index.php`) and Client Search bar to Appointments (`views/appointments/index.php`) |
+| Dec 6, 2026 | `3e89cf7` | Docs: updated `RUNTHROUGH_TESTING_GUIDE.md` with contract signature pad & exported `RUNTHROUGH_TESTING_GUIDE.pdf` |
+| Dec 6, 2026 | `bd8af29` | Feat: added Informed Consent & Surgical Contract paper with tablet finger/touch digital signature pad under Patient **Contracts & PDA** tab (`views/patients/view.php`, `PatientController::saveClinical`) |
 | Dec 6, 2026 | `60110ca` | Docs: added complete button-by-button `RUNTHROUGH_TESTING_GUIDE.md` for client consultation |
 | Dec 6, 2026 | `a7a5b7a` | UI: upgraded appointment & billing status pills to crisp neutral status-dot badges (`views/appointments/`, `views/billing/`) |
 | Dec 6, 2026 | `42e8c2a` | UI: redesigned pending material log queue, low-stock alerts (`views/inventory/index.php`), and pending proposals panel (`views/treatments/index.php`) into clean structured white/slate tables |

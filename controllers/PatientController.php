@@ -13,7 +13,12 @@ class PatientController {
     public function index(): void {
         Session::requireLogin();
         $search = trim($_GET['search'] ?? '');
-        $patients = Patient::getAll(!empty($search) ? $search : null);
+        $filters = [
+            'gender'          => trim($_GET['gender'] ?? ''),
+            'contract_status' => trim($_GET['contract_status'] ?? ''),
+            'last_visit'      => trim($_GET['last_visit'] ?? ''),
+        ];
+        $patients = Patient::getAll(!empty($search) ? $search : null, $filters);
         require_once __DIR__ . '/../views/patients/index.php';
     }
 

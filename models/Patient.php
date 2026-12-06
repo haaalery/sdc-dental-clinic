@@ -13,16 +13,32 @@ class Patient {
         return sprintf("PAT-%s-%03d", $year, $count + 1);
     }
 
-    public static function getAll(?string $search = null): array {
+    public static function getAll(?string $search = null, array $filters = []): array {
         $sql = "SELECT p.*, 
                        (SELECT COUNT(*) FROM appointments a WHERE a.patient_id = p.id) as total_visits,
                        (SELECT MAX(appointment_date) FROM appointments a WHERE a.patient_id = p.id) as last_visit
-                FROM patients p";
+                FROM patients p
+                WHERE 1=1";
         $params = [];
         if ($search) {
-            $sql .= " WHERE p.first_name LIKE ? OR p.middle_initial LIKE ? OR p.last_name LIKE ? OR p.patient_code LIKE ? OR p.phone LIKE ? OR p.occupation LIKE ?";
+            $sql .= " AND (p.first_name LIKE ? OR p.middle_initial LIKE ? OR p.last_name LIKE ? OR CONCAT(p.first_name, ' ', p.last_name) LIKE ? OR p.patient_code LIKE ? OR p.phone LIKE ? OR p.occupation LIKE ?)";
             $term = "%$search%";
-            $params = [$term, $term, $term, $term, $term, $term];
+            array_push($params, $term, $term, $term, $term, $term, $term, $term);
+        }
+        if (!empty($filters['gender'])) {
+            $sql .= " AND p.gender = ?";
+            $params[] = $filters['gender'];
+        }
+        if (!empty($filters['contract_status'])) {
+            if ($filters['contract_status'] === 'signed') {
+                $sql .= " AND p.contract_signed = 1";
+            } elseif ($filters['contract_status'] === 'missing') {
+                $sql .= " AND COALESCE(p.contract_signed, 0) = 0";
+            }
+        }
+        if (!empty($filters['last_visit'])) {
+            $sql .= " AND EXISTS (SELECT 1 FROM appointments a WHERE a.patient_id = p.id AND a.appointment_date = ?)";
+            $params[] = $filters['last_visit'];
         }
         $sql .= " ORDER BY p.id DESC";
         return Database::fetchAll($sql, $params);

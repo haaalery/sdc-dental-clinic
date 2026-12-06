@@ -52,6 +52,11 @@ class Appointment {
             $sql .= " AND a.source = ?";
             $params[] = $filters['source'];
         }
+        if (!empty($filters['search'])) {
+            $sql .= " AND (a.appointment_code LIKE ? OR a.guest_name LIKE ? OR a.guest_phone LIKE ? OR a.dental_concern LIKE ? OR p.patient_code LIKE ? OR p.first_name LIKE ? OR p.last_name LIKE ? OR CONCAT(p.first_name, ' ', p.last_name) LIKE ? OR p.phone LIKE ?)";
+            $term = '%' . $filters['search'] . '%';
+            array_push($params, $term, $term, $term, $term, $term, $term, $term, $term, $term);
+        }
 
         $sql .= " ORDER BY a.appointment_date DESC, a.appointment_time DESC";
         return Database::fetchAll($sql, $params);
