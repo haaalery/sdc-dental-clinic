@@ -18,47 +18,80 @@ require_once __DIR__ . '/../layouts/header.php';
 
 <!-- Procedures Awaiting Material / Tool Log -->
 <?php if (!empty($pendingMaterialLogs)): ?>
-    <div class="mb-6 p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sky-950 shadow-xs">
-        <div class="flex items-center justify-between gap-2 mb-3">
-            <div class="flex items-center space-x-2 font-bold text-xs uppercase tracking-wider text-sky-900">
-                <i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i>
-                <span>Procedures Awaiting Material / Tool Log (<?= count($pendingMaterialLogs) ?>)</span>
+    <div class="mb-6 bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex items-center space-x-2.5">
+                <i data-lucide="clipboard-check" class="w-4 h-4 text-slate-700"></i>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">
+                    Procedures Awaiting Material / Tool Log
+                </h3>
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px] font-bold">
+                    <?= count($pendingMaterialLogs) ?>
+                </span>
             </div>
-            <span class="text-[11px] text-sky-700 font-medium">Dentist performed procedure — log materials used to deduct stock</span>
+            <span class="text-[11px] text-slate-500">Performed by dentist — log materials used to deduct stock</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            <?php foreach ($pendingMaterialLogs as $pml): ?>
-                <div class="p-3 bg-white rounded-xl border border-sky-200 text-xs flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <span class="font-bold text-slate-900 block truncate"><?= htmlspecialchars($pml['patient_name']) ?></span>
-                        <span class="text-[11px] text-sky-700 font-medium block truncate"><?= htmlspecialchars($pml['procedures_list']) ?></span>
-                        <span class="text-[10px] text-slate-400 font-mono"><?= htmlspecialchars($pml['appointment_code']) ?> • <?= date('M d', strtotime($pml['appointment_date'])) ?></span>
-                    </div>
-                    <a href="<?= BASE_URL ?>/index.php?page=appointment_view&id=<?= (int)$pml['id'] ?>"
-                       class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg whitespace-nowrap flex-shrink-0 transition">
-                        Log Materials &rarr;
-                    </a>
-                </div>
-            <?php endforeach; ?>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-200">
+                        <th class="py-2.5 px-5 whitespace-nowrap">Appointment</th>
+                        <th class="py-2.5 px-5 whitespace-nowrap">Patient</th>
+                        <th class="py-2.5 px-5">Procedure(s) Performed</th>
+                        <th class="py-2.5 px-5 text-right whitespace-nowrap">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    <?php foreach ($pendingMaterialLogs as $pml): ?>
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="py-3 px-5 whitespace-nowrap">
+                                <span class="font-mono font-semibold text-slate-900"><?= htmlspecialchars($pml['appointment_code']) ?></span>
+                                <span class="block text-[10px] text-slate-400"><?= date('M d, Y', strtotime($pml['appointment_date'])) ?></span>
+                            </td>
+                            <td class="py-3 px-5 font-semibold text-slate-900 whitespace-nowrap">
+                                <?= htmlspecialchars($pml['patient_name']) ?>
+                            </td>
+                            <td class="py-3 px-5 text-slate-600">
+                                <?= htmlspecialchars($pml['procedures_list']) ?>
+                            </td>
+                            <td class="py-3 px-5 text-right whitespace-nowrap">
+                                <a href="<?= BASE_URL ?>/index.php?page=appointment_view&id=<?= (int)$pml['id'] ?>"
+                                   class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg transition">
+                                    <span>Log Materials</span>
+                                    <span aria-hidden="true">&rarr;</span>
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
     </div>
 <?php endif; ?>
 
 <!-- Low Stock Warning Alerts -->
 <?php if (!empty($lowStock)): ?>
-    <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 shadow-xs">
-        <div class="flex items-center space-x-2 font-bold text-xs uppercase tracking-wider mb-2 text-amber-800">
-            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
-            <span>Low Stock Reorder Alerts (<?= count($lowStock) ?> items require restocking)</span>
+    <div class="mb-6 bg-white rounded-xl border border-slate-200 border-l-4 border-l-amber-500 shadow-xs overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">
+                    Low Stock Reorder Alerts
+                </h3>
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-mono text-[10px] font-bold">
+                    <?= count($lowStock) ?>
+                </span>
+            </div>
+            <span class="text-[11px] text-slate-500">Items at or below reorder threshold</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:gap-px bg-slate-100">
             <?php foreach ($lowStock as $ls): ?>
-                <div class="p-2.5 bg-white rounded-xl border border-amber-200 text-xs flex justify-between items-center">
-                    <div>
-                        <span class="font-bold text-slate-800 block"><?= htmlspecialchars($ls['item_name']) ?></span>
-                        <span class="text-[10px] text-slate-400">Reorder Level: <?= $ls['reorder_level'] ?> <?= htmlspecialchars($ls['unit_of_measure']) ?></span>
+                <div class="p-3.5 bg-white text-xs flex justify-between items-center gap-3">
+                    <div class="min-w-0">
+                        <span class="font-semibold text-slate-900 block truncate"><?= htmlspecialchars($ls['item_name']) ?></span>
+                        <span class="text-[11px] text-slate-400">Reorder at <?= $ls['reorder_level'] ?> <?= htmlspecialchars($ls['unit_of_measure']) ?></span>
                     </div>
-                    <span class="px-2 py-1 rounded-md font-bold text-rose-700 bg-rose-50 border border-rose-200 font-mono">
+                    <span class="px-2 py-1 rounded font-mono text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 shrink-0">
                         <?= $ls['current_stock'] ?> <?= htmlspecialchars($ls['unit_of_measure']) ?>
                     </span>
                 </div>

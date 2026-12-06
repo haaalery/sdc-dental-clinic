@@ -263,7 +263,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 6, 2026 | *(current)* | UI & Feat: separated **Materials & Tools Request / Used** into its own Dentist-only section (`?page=appointment_log_materials`, `AppointmentController::logDentistMaterials`) |
+| Dec 6, 2026 | *(current)* | UI: redesigned pending material log queue, low-stock alerts (`views/inventory/index.php`), and pending proposals panel (`views/treatments/index.php`) into clean structured white/slate tables |
+| Dec 6, 2026 | `497cb34` | UI & Feat: separated **Materials & Tools Request / Used** into its own Dentist-only section (`?page=appointment_log_materials`, `AppointmentController::logDentistMaterials`) |
 | Dec 6, 2026 | `ec94f44` | RBAC: restricted **Materials & Tools Used** on procedure form to Dentist/Admin only (removed from Receptionist) |
 | Dec 6, 2026 | `2cee997` | Feat: allow Dentist to list materials/tools used on appointment procedures, auto-deduct inventory stock, and notify Assistant (`views/appointments/view.php`, `TreatmentController`) |
 | Dec 5, 2026 | `e34a519` | RBAC: restricted **Mark In-Progress** & **Complete Visit** to Dentist/Admin, and **Confirm Appointment** to Front Desk/Admin |

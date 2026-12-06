@@ -35,18 +35,19 @@ $isDentist = Session::hasRole(['dentist']);
 
 <!-- Admin: Pending Dentist Treatment Proposals -->
 <?php if ($isAdmin && !empty($pendingProposals)): ?>
-<div class="mb-6 bg-amber-50/70 rounded-2xl border border-amber-200 shadow-xs overflow-hidden">
-    <div class="px-5 py-3.5 bg-amber-100/70 border-b border-amber-200 flex items-center justify-between">
-        <div class="flex items-center space-x-2">
-            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-700"></i>
-            <h3 class="text-xs font-bold text-amber-900 uppercase tracking-wider">Pending Dentist Treatment Proposals (<?= count($pendingProposals) ?>)</h3>
+<div class="mb-6 bg-white rounded-xl border border-slate-200 border-l-4 border-l-amber-500 shadow-xs overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center space-x-2.5">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
+            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Pending Dentist Treatment Proposals</h3>
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-mono text-[10px] font-bold"><?= count($pendingProposals) ?></span>
         </div>
-        <span class="text-[11px] text-amber-800 font-medium">Verify pricing &amp; commission rate before approving</span>
+        <span class="text-[11px] text-slate-500 font-medium">Verify pricing &amp; commission rate before approving</span>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
             <thead>
-                <tr class="bg-amber-50 text-amber-900 uppercase tracking-wider font-bold border-b border-amber-200/70">
+                <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-200">
                     <th class="py-2.5 px-4 whitespace-nowrap">Code</th>
                     <th class="py-2.5 px-4 whitespace-nowrap">Proposed Treatment</th>
                     <th class="py-2.5 px-4 whitespace-nowrap">Category</th>
@@ -55,10 +56,10 @@ $isDentist = Session::hasRole(['dentist']);
                     <th class="py-2.5 px-4 text-center whitespace-nowrap">Action</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-amber-200/60 text-slate-700 bg-white">
+            <tbody class="divide-y divide-slate-100 text-slate-700 bg-white">
                 <?php foreach ($pendingProposals as $p): ?>
-                    <tr class="hover:bg-amber-50/40 transition">
-                        <td class="py-3 px-4 font-mono font-bold text-amber-700 whitespace-nowrap"><?= htmlspecialchars($p['treatment_code']) ?></td>
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4 font-mono font-bold text-slate-700 whitespace-nowrap"><?= htmlspecialchars($p['treatment_code']) ?></td>
                         <td class="py-3 px-4 min-w-[180px]">
                             <span class="font-bold text-slate-900 block"><?= htmlspecialchars($p['treatment_name']) ?></span>
                             <?php if (!empty($p['description'])): ?>
