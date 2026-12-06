@@ -92,8 +92,10 @@ $filterStatus = $_GET['status'] ?? '';
                                 <?= APP_CURRENCY ?><?= number_format($balance, 2) ?>
                             </td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">
-                                <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap <?= $isFullyPaid ? 'bg-emerald-100 text-emerald-800' : ($inv['paid_amount'] > 0 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800') ?>">
-                                    <?= str_replace('_', ' ', $inv['payment_status']) ?>
+                                <?php $billDot = $isFullyPaid ? 'bg-emerald-500' : ($inv['paid_amount'] > 0 ? 'bg-amber-500' : 'bg-rose-500'); ?>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 capitalize whitespace-nowrap shadow-2xs">
+                                    <span class="w-1.5 h-1.5 rounded-full <?= $billDot ?>"></span>
+                                    <span><?= str_replace('_', ' ', $inv['payment_status']) ?></span>
                                 </span>
                             </td>
                             <td class="py-3 px-4 text-center whitespace-nowrap w-36 min-w-[140px]">

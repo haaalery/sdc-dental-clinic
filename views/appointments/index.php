@@ -90,15 +90,15 @@ $filterDate = $_GET['date'] ?? '';
                     </tr>
                 <?php else: ?>
                     <?php foreach ($appointments as $apt): 
-                        $statusColors = [
-                            'pending_confirmation' => 'bg-amber-100 text-amber-800 border-amber-200',
-                            'confirmed'            => 'bg-blue-100 text-blue-800 border-blue-200',
-                            'in_progress'          => 'bg-purple-100 text-purple-800 border-purple-200',
-                            'completed'            => 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                            'cancelled'            => 'bg-rose-100 text-rose-800 border-rose-200',
-                            'no_show'              => 'bg-slate-100 text-slate-800 border-slate-200',
+                        $statusDots = [
+                            'pending_confirmation' => 'bg-amber-500',
+                            'confirmed'            => 'bg-blue-500',
+                            'in_progress'          => 'bg-violet-500',
+                            'completed'            => 'bg-emerald-500',
+                            'cancelled'            => 'bg-rose-500',
+                            'no_show'              => 'bg-slate-400',
                         ];
-                        $badge = $statusColors[$apt['status']] ?? 'bg-slate-100 text-slate-800';
+                        $dotColor = $statusDots[$apt['status']] ?? 'bg-slate-400';
                         $patientName = $apt['patient_id'] ? ($apt['first_name'] . ' ' . $apt['last_name']) : $apt['guest_name'];
                     ?>
                         <tr class="hover:bg-slate-50/80 transition">
@@ -128,8 +128,9 @@ $filterDate = $_GET['date'] ?? '';
                                 <span class="capitalize text-slate-500"><?= str_replace('_', ' ', $apt['source']) ?></span>
                             </td>
                             <td class="py-3 px-4 whitespace-nowrap">
-                                <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border whitespace-nowrap <?= $badge ?>">
-                                    <?= str_replace('_', ' ', $apt['status']) ?>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 capitalize whitespace-nowrap shadow-2xs">
+                                    <span class="w-1.5 h-1.5 rounded-full <?= $dotColor ?>"></span>
+                                    <span><?= str_replace('_', ' ', $apt['status']) ?></span>
                                 </span>
                             </td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">

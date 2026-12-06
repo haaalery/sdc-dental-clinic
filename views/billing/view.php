@@ -9,8 +9,10 @@ $balance = (float)$invoice['balance_amount'];
     <div>
         <div class="flex items-center space-x-3">
             <h2 class="text-2xl font-bold text-slate-900 tracking-tight"><?= htmlspecialchars($invoice['invoice_number']) ?></h2>
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider <?= $invoice['payment_status'] === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' ?>">
-                <?= str_replace('_', ' ', $invoice['payment_status']) ?>
+            <?php $viewInvDot = $invoice['payment_status'] === 'paid' ? 'bg-emerald-500' : ((float)$invoice['paid_amount'] > 0 ? 'bg-amber-500' : 'bg-rose-500'); ?>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-xs font-semibold text-slate-700 capitalize shadow-2xs">
+                <span class="w-1.5 h-1.5 rounded-full <?= $viewInvDot ?>"></span>
+                <span><?= str_replace('_', ' ', $invoice['payment_status']) ?></span>
             </span>
         </div>
         <?php

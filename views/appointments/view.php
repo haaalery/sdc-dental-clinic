@@ -49,8 +49,20 @@ if (count($guestParts) === 2) {
     <div>
         <div class="flex items-center space-x-3">
             <h2 class="text-2xl font-bold text-slate-900 tracking-tight"><?= htmlspecialchars($appointment['appointment_code']) ?></h2>
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-100 text-teal-800 border border-teal-200">
-                <?= str_replace('_', ' ', $appointment['status']) ?>
+            <?php
+            $aptDotMap = [
+                'pending_confirmation' => 'bg-amber-500',
+                'confirmed'            => 'bg-blue-500',
+                'in_progress'          => 'bg-violet-500',
+                'completed'            => 'bg-emerald-500',
+                'cancelled'            => 'bg-rose-500',
+                'no_show'              => 'bg-slate-400',
+            ];
+            $aptDot = $aptDotMap[$appointment['status']] ?? 'bg-slate-400';
+            ?>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-xs font-semibold text-slate-700 capitalize shadow-2xs">
+                <span class="w-1.5 h-1.5 rounded-full <?= $aptDot ?>"></span>
+                <span><?= str_replace('_', ' ', $appointment['status']) ?></span>
             </span>
         </div>
         <p class="text-xs text-slate-500 mt-1">
@@ -222,8 +234,10 @@ if (count($guestParts) === 2) {
                     <span>Billing & Balance Due</span>
                 </h3>
                 <?php if ($invoice): ?>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider <?= $invoice['payment_status'] === 'paid' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-100 text-amber-800 border border-amber-200' ?>">
-                        <?= str_replace('_', ' ', $invoice['payment_status']) ?>
+                    <?php $invDot = $invoice['payment_status'] === 'paid' ? 'bg-emerald-500' : ((float)$invoice['paid_amount'] > 0 ? 'bg-amber-500' : 'bg-rose-500'); ?>
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 capitalize">
+                        <span class="w-1.5 h-1.5 rounded-full <?= $invDot ?>"></span>
+                        <span><?= str_replace('_', ' ', $invoice['payment_status']) ?></span>
                     </span>
                 <?php endif; ?>
             </div>
