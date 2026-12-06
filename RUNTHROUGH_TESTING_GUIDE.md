@@ -74,7 +74,7 @@ Use this checklist before your client consultation to verify that every screen, 
 | **5 Tabs** (`Documents`, `Patient Profile`, `Contracts & PDA`, `Treatment History`, `Invoices`) | Switch between organized patient sections | Only the active tab's panel displays cleanly |
 | **Documents Tab → Upload / Delete File** | Attach X-rays, scans, or IDs | Saves file under patient record; delete removes file |
 | **Patient Profile Tab → Update Profile** | Edit demographics, occupation, allergies, medical history | Persists updates with success banner |
-| **Contracts & PDA Tab → Save Contract / PDA** | Record signed treatment contract & PDA medical history | Saves contract record |
+| **Contracts & PDA Tab → Digital Signature Pad & Save** | Read mock pre-surgery consent contract, sign with finger/mouse on `#contractSignaturePad`, and save | Automatically checks `Patient Contract Signed`, saves PNG signature, files it under **Documents**, and shows **Re-sign on Screen** |
 | **Treatment History Tab** | Review past procedures | Displays procedure, attending dentist, date, and clinical notes |
 | **Invoices Tab** | View patient's billing history | Links directly to `?page=invoice_view&id=...` |
 
