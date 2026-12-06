@@ -176,27 +176,71 @@ class PatientController {
             exit;
         }
 
+        $existingPatient = Patient::findById($patientId);
+        $existingPda = !empty($existingPatient['pda_medical_history'])
+            ? (json_decode($existingPatient['pda_medical_history'], true) ?: [])
+            : [];
+        $signaturePath = $existingPda['contract_signature_path'] ?? null;
+
+        if (!empty($_POST['clear_signature']) && $_POST['clear_signature'] === '1') {
+            $signaturePath = null;
+        }
+
+        $newSigSaved = false;
+        $sigDataUrl = trim($_POST['contract_signature_data'] ?? '');
+        if ($sigDataUrl !== '' && strpos($sigDataUrl, 'data:image/png;base64,') === 0) {
+            $rawPng = base64_decode(substr($sigDataUrl, strlen('data:image/png;base64,')), true);
+            if ($rawPng !== false && strlen($rawPng) > 100) {
+                $uploadDir = __DIR__ . '/../assets/uploads/contracts';
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0775, true);
+                }
+                $filename = 'sig_pat_' . $patientId . '_' . time() . '.png';
+                if (file_put_contents($uploadDir . '/' . $filename, $rawPng) !== false) {
+                    $signaturePath = 'assets/uploads/contracts/' . $filename;
+                    $newSigSaved = true;
+
+                    // Also record signed contract in patient_files so it appears under Documents
+                    try {
+                        $currentUser = Session::user();
+                        Patient::addFile([
+                            'patient_id'    => $patientId,
+                            'file_title'    => 'Signed Surgical & Treatment Contract (' . date('M d, Y') . ')',
+                            'document_type' => 'Contract',
+                            'file_path'     => $signaturePath,
+                            'uploaded_by'   => (int)$currentUser['id'],
+                        ]);
+                    } catch (Throwable $fileEx) {}
+                }
+            }
+        }
+
         $pdaData = [
-            'blood_pressure'   => trim($_POST['pda_bp'] ?? ''),
-            'physician'        => trim($_POST['pda_physician'] ?? ''),
-            'medications'      => trim($_POST['pda_medications'] ?? ''),
-            'conditions'       => trim($_POST['pda_conditions'] ?? ''),
-            'bleeding_history' => trim($_POST['pda_bleeding'] ?? 'No'),
-            'pregnant'         => trim($_POST['pda_pregnant'] ?? 'N/A'),
-            'last_dental_visit'=> trim($_POST['pda_last_visit'] ?? ''),
-            'updated_at'       => date('Y-m-d'),
+            'blood_pressure'          => trim($_POST['pda_bp'] ?? ''),
+            'physician'               => trim($_POST['pda_physician'] ?? ''),
+            'medications'             => trim($_POST['pda_medications'] ?? ''),
+            'conditions'              => trim($_POST['pda_conditions'] ?? ''),
+            'bleeding_history'        => trim($_POST['pda_bleeding'] ?? 'No'),
+            'pregnant'                => trim($_POST['pda_pregnant'] ?? 'N/A'),
+            'last_dental_visit'       => trim($_POST['pda_last_visit'] ?? ''),
+            'contract_signature_path' => $signaturePath,
+            'updated_at'              => date('Y-m-d'),
         ];
+
+        $contractSigned = ($newSigSaved || isset($_POST['contract_signed'])) ? 1 : 0;
 
         Patient::saveClinicalAndContract($patientId, [
             'allergies'           => trim($_POST['allergies'] ?? ''),
             'medical_history'     => trim($_POST['medical_history'] ?? ''),
             'pda_medical_history' => json_encode($pdaData),
-            'contract_signed'     => isset($_POST['contract_signed']) ? 1 : 0,
-            'contract_signed_at'  => !empty($_POST['contract_signed_at']) ? $_POST['contract_signed_at'] : null,
+            'contract_signed'     => $contractSigned,
+            'contract_signed_at'  => !empty($_POST['contract_signed_at']) ? $_POST['contract_signed_at'] : ($newSigSaved ? date('Y-m-d') : null),
             'contract_notes'      => trim($_POST['contract_notes'] ?? ''),
         ]);
 
-        Session::flash('success', 'PDA Medical History & Patient Contract record saved.');
+        Session::flash('success', $newSigSaved
+            ? 'Digital contract signature, PDA Medical History, and Patient Contract saved.'
+            : 'PDA Medical History & Patient Contract record saved.');
         header('Location: ' . BASE_URL . '/index.php?page=patient_view&id=' . $patientId . '&tab=contracts');
         exit;
     }

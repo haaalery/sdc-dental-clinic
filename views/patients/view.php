@@ -269,10 +269,76 @@ $activeTab = in_array($_GET['tab'] ?? '', $allowedTabs, true) ? $_GET['tab'] : '
             </div>
         <?php endif; ?>
 
-        <form action="<?= BASE_URL ?>/index.php?page=patient_save_clinical" method="POST" class="space-y-4 text-xs">
+        <form id="contractPdaForm" action="<?= BASE_URL ?>/index.php?page=patient_save_clinical" method="POST" class="space-y-5 text-xs">
             <input type="hidden" name="patient_id" value="<?= $patient['id'] ?>">
+            <input type="hidden" name="contract_signature_data" id="contractSignatureData" value="">
+            <input type="hidden" name="clear_signature" id="clearSignatureFlag" value="0">
 
-            <!-- Contract Block -->
+            <?php $savedSigPath = $pda['contract_signature_path'] ?? ''; ?>
+
+            <!-- Mock Contract Paper & Pre-Surgery Informed Consent -->
+            <div class="border border-slate-300 rounded-xl bg-[#FAF9F5] p-5 sm:p-7 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-3 border-b border-slate-300">
+                    <div>
+                        <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 block">Sison Dental Clinic · Pre-Operative Agreement</span>
+                        <h4 class="text-base font-bold text-slate-900 mt-0.5">Informed Consent &amp; Dental / Surgical Treatment Contract</h4>
+                    </div>
+                    <div class="sm:text-right font-mono text-[11px] text-slate-600">
+                        <div>Patient: <strong class="text-slate-900"><?= htmlspecialchars($patientFullName) ?></strong></div>
+                        <div>ID: <strong class="text-slate-900"><?= htmlspecialchars($patient['patient_code']) ?></strong></div>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5 text-[12px] leading-relaxed text-slate-700 bg-white border border-slate-200 rounded-lg p-4 max-h-56 overflow-y-auto">
+                    <p><strong>1. Consent to Examination, Dental &amp; Surgical Procedures:</strong> I hereby authorize the attending dentist(s) and clinical staff of <strong>Sison Dental Clinic</strong> to perform diagnostic examinations, radiographs, local anesthesia, oral surgery, tooth extractions, restorative, and/or orthodontic procedures as clinically indicated and explained to me prior to treatment.</p>
+                    <p><strong>2. Disclosure of Risks &amp; Alternatives:</strong> I acknowledge that dental and surgical procedures carry potential risks (including swelling, bleeding, temporary numbness, infection, or discomfort) and that no specific outcome is guaranteed. I have had the opportunity to ask questions and understand alternative treatment options.</p>
+                    <p><strong>3. Accurate Medical &amp; PDA History:</strong> I certify that the Philippine Dental Association (PDA) medical history, allergies, medications, and systemic conditions recorded below are true and complete to the best of my knowledge.</p>
+                    <p><strong>4. Financial &amp; Post-Operative Care Responsibility:</strong> I agree to the applicable procedure and laboratory fees discussed with me and commit to following all post-operative care and follow-up instructions. I understand medical records are retained securely and auto-purged after 3 years of inactivity.</p>
+                </div>
+
+                <!-- Touch / Finger Signature Pad -->
+                <div class="pt-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div>
+                            <span class="block text-xs font-bold text-slate-900">Patient / Guardian Digital Signature (Sign on Tablet Screen)</span>
+                            <span class="block text-[11px] text-slate-500">Use your finger, stylus, or mouse inside the box below before saving.</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <?php if (!empty($savedSigPath)): ?>
+                                <button type="button" id="btnResignContract" onclick="enableContractResign()"
+                                        class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold rounded-lg transition cursor-pointer">
+                                    Re-sign on Screen
+                                </button>
+                            <?php endif; ?>
+                            <button type="button" id="btnClearSignature" onclick="clearContractSignature()"
+                                    class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-700 text-[11px] font-semibold rounded-lg transition cursor-pointer <?= !empty($savedSigPath) ? 'hidden' : '' ?>">
+                                Clear Signature
+                            </button>
+                        </div>
+                    </div>
+
+                    <?php if (!empty($savedSigPath)): ?>
+                        <div id="savedSignaturePreview" class="bg-white border border-slate-300 rounded-xl p-4 flex flex-col items-center justify-center">
+                            <img src="<?= BASE_URL ?>/<?= htmlspecialchars($savedSigPath) ?>" alt="Patient Digital Signature" class="max-h-28 object-contain">
+                            <span class="mt-2 font-mono text-[10px] uppercase tracking-wider text-emerald-700 font-semibold">
+                                Signed Electronically<?= !empty($patient['contract_signed_at']) ? ' on ' . date('M d, Y', strtotime($patient['contract_signed_at'])) : '' ?>
+                            </span>
+                        </div>
+                    <?php endif; ?>
+
+                    <div id="signatureCanvasWrapper" class="<?= !empty($savedSigPath) ? 'hidden' : '' ?>">
+                        <div class="relative bg-white border-2 border-dashed border-slate-300 rounded-xl overflow-hidden">
+                            <canvas id="contractSignaturePad" class="w-full h-40 block cursor-crosshair" style="touch-action: none;"></canvas>
+                            <div class="pointer-events-none absolute bottom-3 left-6 right-6 border-b border-slate-300 flex justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                                <span>Sign above this line</span>
+                                <span><?= htmlspecialchars($patientFullName) ?></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contract Metadata Block -->
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                 <div class="flex items-center space-x-2 py-2">
                     <input type="checkbox" name="contract_signed" id="chkContractSigned" value="1" <?= !empty($patient['contract_signed']) ? 'checked' : '' ?> class="rounded text-teal-600">
@@ -478,7 +544,108 @@ function switchPatientTab(tabKey) {
         url.searchParams.set('tab', tabKey);
         window.history.replaceState({}, '', url.toString());
     }
+    if (tabKey === 'contracts') {
+        setTimeout(resizeContractCanvas, 40);
+    }
 }
+
+// Tablet / Finger & Mouse Signature Pad
+(function() {
+    var canvas = document.getElementById('contractSignaturePad');
+    var form = document.getElementById('contractPdaForm');
+    if (!canvas || !form) return;
+
+    var ctx = canvas.getContext('2d');
+    var drawing = false;
+    var hasDrawn = false;
+
+    window.resizeContractCanvas = function() {
+        var wrapper = document.getElementById('signatureCanvasWrapper');
+        if (!wrapper || wrapper.classList.contains('hidden')) return;
+        var rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        var dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(dpr, dpr);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = '#0f172a';
+    };
+
+    function getPos(e) {
+        var rect = canvas.getBoundingClientRect();
+        return {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top
+        };
+    }
+
+    canvas.addEventListener('pointerdown', function(e) {
+        if (canvas.width === 0) resizeContractCanvas();
+        drawing = true;
+        hasDrawn = true;
+        canvas.setPointerCapture(e.pointerId);
+        var pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        var chk = document.getElementById('chkContractSigned');
+        if (chk) chk.checked = true;
+        var clrFlag = document.getElementById('clearSignatureFlag');
+        if (clrFlag) clrFlag.value = '0';
+    });
+
+    canvas.addEventListener('pointermove', function(e) {
+        if (!drawing) return;
+        var pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+    });
+
+    function endStroke() {
+        if (!drawing) return;
+        drawing = false;
+        ctx.closePath();
+    }
+
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+
+    window.clearContractSignature = function() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hasDrawn = false;
+        var sigInput = document.getElementById('contractSignatureData');
+        if (sigInput) sigInput.value = '';
+        var clrFlag = document.getElementById('clearSignatureFlag');
+        if (clrFlag) clrFlag.value = '1';
+    };
+
+    window.enableContractResign = function() {
+        var preview = document.getElementById('savedSignaturePreview');
+        var wrapper = document.getElementById('signatureCanvasWrapper');
+        var btnClear = document.getElementById('btnClearSignature');
+        var btnResign = document.getElementById('btnResignContract');
+        if (preview) preview.classList.add('hidden');
+        if (wrapper) wrapper.classList.remove('hidden');
+        if (btnClear) btnClear.classList.remove('hidden');
+        if (btnResign) btnResign.classList.add('hidden');
+        resizeContractCanvas();
+    };
+
+    form.addEventListener('submit', function() {
+        var sigInput = document.getElementById('contractSignatureData');
+        if (sigInput && hasDrawn) {
+            sigInput.value = canvas.toDataURL('image/png');
+        }
+    });
+
+    window.addEventListener('resize', resizeContractCanvas);
+    if (!document.getElementById('tab-panel-contracts').classList.contains('hidden')) {
+        setTimeout(resizeContractCanvas, 40);
+    }
+})();
 </script>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>
