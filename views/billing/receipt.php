@@ -23,10 +23,22 @@ require_once __DIR__ . '/../../config/session.php';
 
     <!-- Action Toolbar (Hidden during print) -->
     <div class="max-w-md w-full mb-4 flex items-center justify-between no-print">
-        <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= $receipt['invoice_id'] ?>" class="text-xs text-slate-600 hover:text-slate-900 font-semibold flex items-center space-x-1">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            <span>Back to Invoice</span>
-        </a>
+        <?php if (!empty($receipt['invoice_id'])): ?>
+            <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= (int)$receipt['invoice_id'] ?>" class="text-xs text-slate-600 hover:text-slate-900 font-semibold flex items-center space-x-1">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Back to Invoice</span>
+            </a>
+        <?php elseif (!empty($receipt['patient_id'])): ?>
+            <a href="<?= BASE_URL ?>/index.php?page=patient_view&id=<?= (int)$receipt['patient_id'] ?>&tab=invoices" class="text-xs text-slate-600 hover:text-slate-900 font-semibold flex items-center space-x-1">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Back to Patient Plans</span>
+            </a>
+        <?php else: ?>
+            <a href="<?= BASE_URL ?>/index.php?page=billing" class="text-xs text-slate-600 hover:text-slate-900 font-semibold flex items-center space-x-1">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Back to Billing</span>
+            </a>
+        <?php endif; ?>
         <button onclick="window.print()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center space-x-1.5 btn-print">
             <i data-lucide="printer" class="w-4 h-4"></i>
             <span>Print Official Receipt</span>
@@ -55,8 +67,8 @@ require_once __DIR__ . '/../../config/session.php';
                 <span class="font-bold text-slate-900"><?= htmlspecialchars($receipt['receipt_number']) ?></span>
             </div>
             <div class="flex justify-between">
-                <span class="text-slate-500">Invoice Ref:</span>
-                <span class="font-bold text-slate-900"><?= htmlspecialchars($receipt['invoice_number']) ?></span>
+                <span class="text-slate-500"><?= !empty($receipt['invoice_number']) ? 'Invoice Ref:' : 'Plan Ref:' ?></span>
+                <span class="font-bold text-slate-900"><?= htmlspecialchars(!empty($receipt['invoice_number']) ? $receipt['invoice_number'] : ($receipt['plan_title'] ?? 'Monthly Plan')) ?></span>
             </div>
             <div class="flex justify-between">
                 <span class="text-slate-500">Date & Time:</span>
@@ -118,10 +130,15 @@ require_once __DIR__ . '/../../config/session.php';
                                 <td class="py-1 text-right receipt-mono font-semibold"><?= APP_CURRENCY ?><?= number_format($t['actual_price'], 2) ?></td>
                             </tr>
                         <?php endforeach; ?>
+                    <?php elseif (!empty($receipt['payment_plan_id'])): ?>
+                        <tr>
+                            <td class="py-1 text-slate-800"><?= htmlspecialchars($receipt['plan_title'] ?? 'Monthly Installment') ?> (Installment #<?= (int)($receipt['plan_months_paid'] ?? 1) ?>)</td>
+                            <td class="py-1 text-right receipt-mono font-semibold"><?= APP_CURRENCY ?><?= number_format((float)$receipt['amount_paid'], 2) ?></td>
+                        </tr>
                     <?php else: ?>
                         <tr>
                             <td class="py-1 text-slate-800">Dental Consultation & Services</td>
-                            <td class="py-1 text-right receipt-mono font-semibold"><?= APP_CURRENCY ?><?= number_format($receipt['total_amount'], 2) ?></td>
+                            <td class="py-1 text-right receipt-mono font-semibold"><?= APP_CURRENCY ?><?= number_format((float)($receipt['total_amount'] ?? $receipt['amount_paid']), 2) ?></td>
                         </tr>
                     <?php endif; ?>
                 </tbody>
