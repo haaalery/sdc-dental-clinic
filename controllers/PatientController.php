@@ -87,6 +87,8 @@ class PatientController {
         $files = Patient::getFiles($id);
         $suppliesUsed = Supply::getUsageByPatient($id);
         $invoices = Invoice::getAllInvoices(['patient_id' => $id]);
+        $paymentPlans = Invoice::getPatientPaymentPlans($id);
+        $prevBalances = Invoice::getPatientPreviousBalances($id);
 
         require_once __DIR__ . '/../views/patients/view.php';
     }

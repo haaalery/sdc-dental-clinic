@@ -147,6 +147,7 @@ CREATE TABLE `appointment_treatments` (
     `dentist_id` INT NOT NULL,
     `actual_price` DECIMAL(10,2) NOT NULL,
     `lab_fee` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `fee_category` ENUM('original', 'additional') NOT NULL DEFAULT 'original',
     `commission_rate` DECIMAL(5,2) NOT NULL,
     `dentist_commission_amount` DECIMAL(10,2) NOT NULL,
     `clinic_share_amount` DECIMAL(10,2) NOT NULL,
@@ -160,6 +161,29 @@ CREATE TABLE `appointment_treatments` (
     FOREIGN KEY (`dentist_id`) REFERENCES `dentists`(`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 8B. Monthly Installment / Orthodontic Payment Plans
+CREATE TABLE `patient_payment_plans` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `patient_id` INT NOT NULL,
+    `branch_id` INT NOT NULL,
+    `plan_title` VARCHAR(150) NOT NULL,
+    `total_contract_amount` DECIMAL(10,2) NOT NULL,
+    `down_payment` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `monthly_installment` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `total_months` INT NOT NULL DEFAULT 1,
+    `months_paid` INT NOT NULL DEFAULT 0,
+    `paid_amount` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `remaining_balance` DECIMAL(10,2) NOT NULL,
+    `status` ENUM('active', 'completed', 'cancelled') NOT NULL DEFAULT 'active',
+    `start_date` DATE NOT NULL,
+    `notes` TEXT NULL,
+    `created_by` INT NOT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`patient_id`) REFERENCES `patients`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`branch_id`) REFERENCES `branches`(`id`),
+    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- 9. Billing Invoices & Balances for Ongoing Treatments
 CREATE TABLE `billing_invoices` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
@@ -167,8 +191,16 @@ CREATE TABLE `billing_invoices` (
     `appointment_id` INT NOT NULL,
     `patient_id` INT NULL,
     `branch_id` INT NOT NULL,
+    `payment_plan_id` INT NULL,
+    `original_fee_total` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `additional_fee_total` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     `subtotal` DECIMAL(10,2) NOT NULL,
+    `discount_type` ENUM('fixed', 'percent') NOT NULL DEFAULT 'fixed',
+    `discount_value` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     `discount_amount` DECIMAL(10,2) DEFAULT 0.00,
+    `discount_status` ENUM('none', 'pending', 'approved', 'rejected') NOT NULL DEFAULT 'none',
+    `discount_reason` VARCHAR(255) NULL,
+    `discount_approved_by` INT NULL,
     `total_amount` DECIMAL(10,2) NOT NULL,
     `paid_amount` DECIMAL(10,2) DEFAULT 0.00,
     `balance_amount` DECIMAL(10,2) NOT NULL,
@@ -177,16 +209,19 @@ CREATE TABLE `billing_invoices` (
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (`appointment_id`) REFERENCES `appointments`(`id`),
     FOREIGN KEY (`patient_id`) REFERENCES `patients`(`id`) ON DELETE SET NULL,
-    FOREIGN KEY (`branch_id`) REFERENCES `branches`(`id`)
+    FOREIGN KEY (`branch_id`) REFERENCES `branches`(`id`),
+    FOREIGN KEY (`payment_plan_id`) REFERENCES `patient_payment_plans`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 10. Payment Transactions (Cash, Online, Card)
 CREATE TABLE `payments` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `receipt_number` VARCHAR(30) UNIQUE NOT NULL,
-    `invoice_id` INT NOT NULL,
+    `invoice_id` INT NULL,
     `patient_id` INT NULL,
     `branch_id` INT NOT NULL,
+    `payment_plan_id` INT NULL,
+    `payment_category` ENUM('original', 'additional', 'combined') NOT NULL DEFAULT 'combined',
     `amount_paid` DECIMAL(10,2) NOT NULL,
     `payment_method` ENUM('Cash', 'Online', 'Card') NOT NULL,
     `reference_number` VARCHAR(100) NULL,
@@ -196,6 +231,7 @@ CREATE TABLE `payments` (
     FOREIGN KEY (`invoice_id`) REFERENCES `billing_invoices`(`id`),
     FOREIGN KEY (`patient_id`) REFERENCES `patients`(`id`) ON DELETE SET NULL,
     FOREIGN KEY (`branch_id`) REFERENCES `branches`(`id`),
+    FOREIGN KEY (`payment_plan_id`) REFERENCES `patient_payment_plans`(`id`) ON DELETE SET NULL,
     FOREIGN KEY (`received_by`) REFERENCES `users`(`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

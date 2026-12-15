@@ -248,6 +248,18 @@ if (count($guestParts) === 2) {
                         <span>Invoice Number:</span>
                         <span class="font-mono font-bold text-slate-800"><?= htmlspecialchars($invoice['invoice_number']) ?></span>
                     </div>
+                    <?php if (!empty($feeBreakdown)): ?>
+                        <div class="flex justify-between text-slate-500">
+                            <span>Original / Plan Fee:</span>
+                            <span class="font-mono font-semibold text-slate-700"><?= APP_CURRENCY ?><?= number_format($feeBreakdown['original_billed'], 2) ?></span>
+                        </div>
+                        <?php if ($feeBreakdown['additional_billed'] > 0): ?>
+                            <div class="flex justify-between text-slate-500">
+                                <span>Additional Fees:</span>
+                                <span class="font-mono font-semibold text-amber-700"><?= APP_CURRENCY ?><?= number_format($feeBreakdown['additional_billed'], 2) ?></span>
+                            </div>
+                        <?php endif; ?>
+                    <?php endif; ?>
                     <div class="flex justify-between text-slate-500">
                         <span>Total Procedure Bill:</span>
                         <span class="font-bold text-slate-800"><?= APP_CURRENCY ?><?= number_format($invoice['total_amount'], 2) ?></span>
@@ -262,6 +274,18 @@ if (count($guestParts) === 2) {
                             <?= APP_CURRENCY ?><?= number_format($invoice['balance_amount'], 2) ?>
                         </span>
                     </div>
+                    <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
+                        <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1">
+                            <div class="flex justify-between font-bold">
+                                <span>Previous Balance Carry-Over:</span>
+                                <span class="font-mono text-rose-700"><?= APP_CURRENCY ?><?= number_format($prevBalances['total_previous_balance'], 2) ?></span>
+                            </div>
+                            <div class="flex justify-between font-bold text-slate-900 border-t border-amber-200/70 pt-1">
+                                <span>Combined Balance Due:</span>
+                                <span class="font-mono"><?= APP_CURRENCY ?><?= number_format((float)$invoice['balance_amount'] + (float)$prevBalances['total_previous_balance'], 2) ?></span>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
@@ -386,10 +410,19 @@ if (count($guestParts) === 2) {
                         <?php endif; ?>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Clinical Notes (Tooth #, surfaces, observations)</label>
-                        <input type="text" name="notes" placeholder="e.g. Tooth #36 occlusal surface composite filling" 
-                               class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Fee Classification</label>
+                            <select name="fee_category" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                <option value="original">Original / Plan Procedure</option>
+                                <option value="additional">Additional Fee (e.g., Extraction, Bracket Loss)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Clinical Notes (Tooth #, surfaces, observations)</label>
+                            <input type="text" name="notes" placeholder="e.g. Tooth #36 occlusal surface composite filling" 
+                                   class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                        </div>
                     </div>
 
                     <div class="flex justify-end space-x-2">

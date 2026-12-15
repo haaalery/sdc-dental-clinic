@@ -206,25 +206,27 @@ class Treatment {
      * Record a performed treatment under an appointment and calculate Net-of-Lab commission
      * Commission status defaults to 'pending' unless confirmed by admin.
      */
-    public static function recordPerformedTreatment(int $appointmentId, int $treatmentId, int $dentistId, float $actualPrice, ?float $customCommissionRate = null, ?string $notes = null, string $commissionStatus = 'pending', ?int $confirmedBy = null, float $labFee = 0.00): int {
+    public static function recordPerformedTreatment(int $appointmentId, int $treatmentId, int $dentistId, float $actualPrice, ?float $customCommissionRate = null, ?string $notes = null, string $commissionStatus = 'pending', ?int $confirmedBy = null, float $labFee = 0.00, string $feeCategory = 'original'): int {
         $treatment = self::findById($treatmentId);
         $dentist = User::getDentistById($dentistId);
 
         $commissionRate = self::resolveCommissionRate($dentistId, (string)($treatment['category'] ?? ''), $customCommissionRate, $treatment, $dentist);
 
+        $feeCategory = ($feeCategory === 'additional') ? 'additional' : 'original';
         $labFee = max(0.0, round($labFee, 2));
         $commissionable = max(0.0, round($actualPrice - $labFee, 2));
         $dentistCommission = round($commissionable * ($commissionRate / 100), 2);
         $clinicShare = round($commissionable - $dentistCommission, 2);
 
-        $sql = "INSERT INTO appointment_treatments (appointment_id, treatment_id, dentist_id, actual_price, lab_fee, commission_rate, dentist_commission_amount, clinic_share_amount, commission_status, confirmed_by, confirmed_at, notes) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO appointment_treatments (appointment_id, treatment_id, dentist_id, actual_price, lab_fee, fee_category, commission_rate, dentist_commission_amount, clinic_share_amount, commission_status, confirmed_by, confirmed_at, notes) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         Database::query($sql, [
             $appointmentId,
             $treatmentId,
             $dentistId,
             $actualPrice,
             $labFee,
+            $feeCategory,
             $commissionRate,
             $dentistCommission,
             $clinicShare,

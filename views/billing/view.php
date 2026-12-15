@@ -2,6 +2,8 @@
 $pageTitle = 'Invoice: ' . htmlspecialchars($invoice['invoice_number']);
 require_once __DIR__ . '/../layouts/header.php';
 $balance = (float)$invoice['balance_amount'];
+$isAdmin = (Session::role() === 'admin');
+$discStatus = $invoice['discount_status'] ?? 'none';
 ?>
 
 <!-- Header -->
@@ -30,6 +32,29 @@ $balance = (float)$invoice['balance_amount'];
     </a>
 </div>
 
+<?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
+    <div class="mb-6 bg-white rounded-xl border border-slate-200 border-l-4 border-l-rose-500 p-4 shadow-xs text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+            <div>
+                <h3 class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Carried-Over Balance from Previous Appointments</h3>
+                <p class="text-slate-500 mt-0.5">Unpaid balances from prior visits continue into subsequent appointments until settled.</p>
+            </div>
+            <span class="font-mono text-sm font-extrabold text-rose-600">
+                Prior Balance: <?= APP_CURRENCY ?><?= number_format($prevBalances['total_previous_balance'], 2) ?>
+            </span>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+            <?php foreach ($prevBalances['invoices'] as $prevInv): ?>
+                <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= (int)$prevInv['id'] ?>"
+                   class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg font-mono text-[11px] text-slate-700">
+                    <span><?= htmlspecialchars($prevInv['invoice_number']) ?> (<?= date('M d', strtotime($prevInv['appointment_date'])) ?>)</span>
+                    <strong class="text-rose-600"><?= APP_CURRENCY ?><?= number_format($prevInv['balance_amount'], 2) ?></strong>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+<?php endif; ?>
+
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
     <!-- Left Column: Record Payment Form -->
     <div class="space-y-6">
@@ -53,6 +78,15 @@ $balance = (float)$invoice['balance_amount'];
                         <input type="number" step="0.01" min="1" max="<?= $balance ?>" name="amount_paid" value="<?= $balance ?>" required
                                class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:bg-white focus:ring-1 focus:ring-teal-500">
                         <span class="text-[11px] text-slate-400 mt-1 block">Maximum remaining balance: <?= APP_CURRENCY ?><?= number_format($balance, 2) ?></span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Payment Allocation</label>
+                        <select name="payment_category" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:ring-1 focus:ring-teal-500">
+                            <option value="combined">Combined / Full Invoice</option>
+                            <option value="original">Original / Plan Fee Payment (Bal: <?= APP_CURRENCY ?><?= number_format($feeBreakdown['original_balance'] ?? $balance, 2) ?>)</option>
+                            <option value="additional">Additional Fee Payment (Bal: <?= APP_CURRENCY ?><?= number_format($feeBreakdown['additional_balance'] ?? 0, 2) ?>)</option>
+                        </select>
                     </div>
 
                     <!-- Payment Method (Cash, Online, Card) - Explicit Interview Requirement -->
@@ -91,11 +125,28 @@ $balance = (float)$invoice['balance_amount'];
             <span class="text-xs uppercase font-bold text-slate-400">Account Summary</span>
             <div class="mt-3 space-y-2 text-xs">
                 <div class="flex justify-between text-slate-300">
+                    <span>Original / Plan Fee:</span>
+                    <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($feeBreakdown['original_billed'] ?? $invoice['subtotal'], 2) ?></span>
+                </div>
+                <?php if (($feeBreakdown['additional_billed'] ?? 0) > 0): ?>
+                    <div class="flex justify-between text-amber-300">
+                        <span>Additional Fees (Add-ons):</span>
+                        <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($feeBreakdown['additional_billed'], 2) ?></span>
+                    </div>
+                <?php endif; ?>
+                <div class="flex justify-between text-slate-300 pt-1 border-t border-slate-700/70">
                     <span>Subtotal:</span>
                     <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($invoice['subtotal'], 2) ?></span>
                 </div>
                 <div class="flex justify-between text-slate-300">
-                    <span>Discount:</span>
+                    <span>
+                        Discount
+                        <?php if ($discStatus === 'pending'): ?>
+                            <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">Pending Admin</span>
+                        <?php elseif ($discStatus === 'rejected'): ?>
+                            <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">Rejected</span>
+                        <?php endif; ?>:
+                    </span>
                     <span class="font-mono text-amber-400">-<?= APP_CURRENCY ?><?= number_format($invoice['discount_amount'], 2) ?></span>
                 </div>
                 <div class="flex justify-between font-bold text-white border-t border-slate-700 pt-1">
@@ -110,8 +161,67 @@ $balance = (float)$invoice['balance_amount'];
                     <span>Remaining Balance:</span>
                     <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($balance, 2) ?></span>
                 </div>
+                <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
+                    <div class="flex justify-between text-xs text-rose-300 border-t border-slate-700 pt-2">
+                        <span>Combined w/ Prior Balance:</span>
+                        <span class="font-mono font-bold"><?= APP_CURRENCY ?><?= number_format($balance + (float)$prevBalances['total_previous_balance'], 2) ?></span>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
+
+        <!-- Optional Discount & Admin Approval Card -->
+        <?php if (Session::hasRole(['admin', 'front_desk'])): ?>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 text-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Optional Discount</h3>
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold uppercase"><?= htmlspecialchars($discStatus) ?></span>
+                </div>
+
+                <?php if ($discStatus === 'pending'): ?>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2">
+                        <p class="font-semibold">
+                            Requested Discount:
+                            <?= ($invoice['discount_type'] ?? 'fixed') === 'percent' ? number_format((float)$invoice['discount_value'], 2) . '%' : (APP_CURRENCY . number_format((float)$invoice['discount_value'], 2)) ?>
+                        </p>
+                        <?php if (!empty($invoice['discount_reason'])): ?>
+                            <p class="text-[11px]">Reason: <?= htmlspecialchars($invoice['discount_reason']) ?></p>
+                        <?php endif; ?>
+                        <?php if ($isAdmin): ?>
+                            <div class="flex gap-2 pt-1">
+                                <form action="<?= BASE_URL ?>/index.php?page=billing_decide_discount" method="POST" class="flex-1">
+                                    <input type="hidden" name="invoice_id" value="<?= $invoice['id'] ?>">
+                                    <input type="hidden" name="decision" value="approved">
+                                    <button type="submit" class="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg">Approve</button>
+                                </form>
+                                <form action="<?= BASE_URL ?>/index.php?page=billing_decide_discount" method="POST" class="flex-1">
+                                    <input type="hidden" name="invoice_id" value="<?= $invoice['id'] ?>">
+                                    <input type="hidden" name="decision" value="rejected">
+                                    <button type="submit" class="w-full py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-lg">Reject</button>
+                                </form>
+                            </div>
+                        <?php else: ?>
+                            <p class="text-[11px] text-amber-700 italic">Waiting for Admin approval before reducing balance.</p>
+                        <?php endif; ?>
+                    </div>
+                <?php elseif ($balance > 0): ?>
+                    <form action="<?= BASE_URL ?>/index.php?page=billing_request_discount" method="POST" class="space-y-2.5">
+                        <input type="hidden" name="invoice_id" value="<?= $invoice['id'] ?>">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select name="discount_type" class="p-2 bg-slate-50 border border-slate-200 rounded-lg">
+                                <option value="fixed">Fixed (<?= APP_CURRENCY ?>)</option>
+                                <option value="percent">Percent (%)</option>
+                            </select>
+                            <input type="number" step="0.01" min="0.01" name="discount_value" required placeholder="Amount / %" class="p-2 bg-slate-50 border border-slate-200 rounded-lg font-mono font-bold">
+                        </div>
+                        <input type="text" name="discount_reason" placeholder="Reason (e.g. Senior / PWD / Promo)" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg">
+                        <button type="submit" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg transition">
+                            <?= $isAdmin ? 'Apply Approved Discount' : 'Submit Discount for Admin Approval' ?>
+                        </button>
+                    </form>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
     </div>
 
     <!-- Right 2 Columns: Itemized Treatments & Payment Transactions -->
@@ -133,6 +243,11 @@ $balance = (float)$invoice['balance_amount'];
                             <tr>
                                 <td class="py-2.5 px-3 font-semibold text-slate-800">
                                     <?= htmlspecialchars($t['treatment_name']) ?>
+                                    <?php if (($t['fee_category'] ?? 'original') === 'additional'): ?>
+                                        <span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold">Additional Fee</span>
+                                    <?php else: ?>
+                                        <span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium">Original / Plan</span>
+                                    <?php endif; ?>
                                     <?php if (!empty($t['notes'])): ?>
                                         <span class="text-[10px] text-slate-400 block"><?= htmlspecialchars($t['notes']) ?></span>
                                     <?php endif; ?>
@@ -174,6 +289,9 @@ $balance = (float)$invoice['balance_amount'];
                                     <td class="py-2.5 px-3">
                                         <span class="px-2 py-0.5 rounded font-semibold text-[10px] bg-slate-100 text-slate-700">
                                             <?= htmlspecialchars($pay['payment_method']) ?>
+                                        </span>
+                                        <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-medium <?= ($pay['payment_category'] ?? 'combined') === 'additional' ? 'bg-amber-50 text-amber-700' : 'bg-slate-50 text-slate-500' ?>">
+                                            <?= ucfirst($pay['payment_category'] ?? 'combined') ?>
                                         </span>
                                     </td>
                                     <td class="py-2.5 px-3 font-mono text-slate-500"><?= htmlspecialchars($pay['reference_number'] ?: '-') ?></td>

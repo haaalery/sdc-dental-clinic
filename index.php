@@ -173,6 +173,18 @@ switch ($page) {
     case 'record_payment':
         (new BillingController())->recordPayment();
         break;
+    case 'billing_request_discount':
+        (new BillingController())->requestDiscount();
+        break;
+    case 'billing_decide_discount':
+        (new BillingController())->decideDiscount();
+        break;
+    case 'billing_create_plan':
+        (new BillingController())->createPaymentPlan();
+        break;
+    case 'billing_pay_plan':
+        (new BillingController())->recordPlanInstallment();
+        break;
     case 'receipt':
         (new BillingController())->receipt();
         break;

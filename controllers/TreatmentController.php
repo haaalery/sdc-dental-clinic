@@ -269,6 +269,7 @@ class TreatmentController
         }
 
         $notes = trim($_POST['notes'] ?? '');
+        $feeCategory = (($_POST['fee_category'] ?? 'original') === 'additional') ? 'additional' : 'original';
 
         // Parse optional materials/tools used submitted alongside the procedure (Dentist & Admin only)
         $usedMaterials = [];
@@ -308,7 +309,7 @@ class TreatmentController
                 $materialLabels[] = "{$totalQty}x {$sup['item_name']} ({$sup['unit_of_measure']})";
             }
 
-            $aptTreatmentId = Treatment::recordPerformedTreatment($appointmentId, $treatmentId, $dentistId, $actualPrice, $customRate, $notes, $commissionStatus, $confirmedBy, $labFee);
+            $aptTreatmentId = Treatment::recordPerformedTreatment($appointmentId, $treatmentId, $dentistId, $actualPrice, $customRate, $notes, $commissionStatus, $confirmedBy, $labFee, $feeCategory);
 
             // Automatically update or generate invoice draft for this appointment
             Invoice::syncFromAppointment($appointmentId);

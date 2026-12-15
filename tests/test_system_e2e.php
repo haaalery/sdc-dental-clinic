@@ -462,6 +462,39 @@ try {
     check($newDocId > 0 && $newDocRow && $newDocSurgRate === 50.00,
         'Admin can register a new doctor with base rate and 50% Surgery/Extraction rule', 'Admin');
 
+    // 15. Billing: Monthly Payment Plan, Separate Additional Fees, Carry-Over Balance & Discount Approval
+    $planId = Invoice::createPaymentPlan([
+        'patient_id'            => $patientId,
+        'branch_id'             => $branchId,
+        'plan_title'            => 'E2E Braces Plan',
+        'total_contract_amount' => 30000.00,
+        'down_payment'          => 5000.00,
+        'total_months'          => 10,
+        'created_by'            => $adminId,
+    ]);
+    $createdIds['plan_id'] = $planId;
+    $planPayId = Invoice::recordPlanInstallment($planId, 2500.00, 'Cash', null, $adminId, 'Month 1');
+    $createdIds['payment_ids'][] = $planPayId;
+    $planAfter = Invoice::findPaymentPlanById($planId);
+
+    $e2eTrtId = (int)Database::fetchValue("SELECT id FROM treatments WHERE is_active = 1 LIMIT 1");
+    $addPerfId = Treatment::recordPerformedTreatment($clinicAptId, $e2eTrtId, $dentistId, 500.00, 40.0, 'Bracket loss fee', 'confirmed', $adminId, 0.00, 'additional');
+    $createdIds['add_perf_id'] = $addPerfId;
+    Invoice::syncFromAppointment($clinicAptId);
+    $bd = Invoice::getFeeBreakdown($invoiceId);
+
+    // Test Discount Request (pending -> approved)
+    Invoice::requestDiscount($invoiceId, 'fixed', 200.00, 'Senior/Promo', $adminId, false);
+    $invPend = Invoice::findById($invoiceId);
+    Invoice::decideDiscount($invoiceId, 'approved', $adminId);
+    $invAppr = Invoice::findById($invoiceId);
+
+    check($planAfter && (float)$planAfter['remaining_balance'] === 22500.00 && (int)$planAfter['months_paid'] === 1
+        && $bd['additional_billed'] === 500.00 && $bd['original_billed'] >= 2000.00
+        && ($invPend['discount_status'] ?? '') === 'pending' && (float)$invPend['discount_amount'] === 0.00
+        && ($invAppr['discount_status'] ?? '') === 'approved' && (float)$invAppr['discount_amount'] === 200.00,
+        'Monthly payment plan, separate original/additional fees, and pending->approved discount math work cleanly', 'Billing');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {
@@ -503,6 +536,12 @@ try {
     }
     if (!empty($createdIds['lab_perf_id'])) {
         Database::query("DELETE FROM appointment_treatments WHERE id = ?", [$createdIds['lab_perf_id']]);
+    }
+    if (!empty($createdIds['add_perf_id'])) {
+        Database::query("DELETE FROM appointment_treatments WHERE id = ?", [$createdIds['add_perf_id']]);
+    }
+    if (!empty($createdIds['plan_id'])) {
+        Database::query("DELETE FROM patient_payment_plans WHERE id = ?", [$createdIds['plan_id']]);
     }
     if (!empty($createdIds['stale_pat_id'])) {
         Database::query("DELETE FROM patients WHERE id = ?", [$createdIds['stale_pat_id']]);

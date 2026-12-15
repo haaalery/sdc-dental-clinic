@@ -465,8 +465,118 @@ $activeTab = in_array($_GET['tab'] ?? '', $allowedTabs, true) ? $_GET['tab'] : '
     </div>
 </div>
 
-<!-- TAB 5: INVOICES -->
-<div id="tab-panel-invoices" class="patient-tab-panel <?= $activeTab === 'invoices' ? '' : 'hidden' ?>">
+<!-- TAB 5: INVOICES & MONTHLY PAYMENT PLANS -->
+<div id="tab-panel-invoices" class="patient-tab-panel <?= $activeTab === 'invoices' ? '' : 'hidden' ?> space-y-6">
+    <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
+        <div class="bg-white rounded-xl border border-slate-200 border-l-4 border-l-rose-500 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-xs">
+            <div>
+                <span class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Total Unpaid Balance Carried Across Appointments</span>
+                <p class="text-slate-500 mt-0.5">This remaining balance automatically carries forward to subsequent visits until fully settled.</p>
+            </div>
+            <span class="font-mono text-base font-extrabold text-rose-600"><?= APP_CURRENCY ?><?= number_format($prevBalances['total_previous_balance'], 2) ?></span>
+        </div>
+    <?php endif; ?>
+
+    <!-- Monthly Payment Plans (Braces / Orthodontics) -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Monthly Payment Plans (Braces &amp; Ongoing Contracts)</h3>
+                <p class="text-xs text-slate-500">Track monthly orthodontic installments separately from ad-hoc additional fees (extraction, bracket loss).</p>
+            </div>
+            <?php if (Session::hasRole(['admin', 'front_desk'])): ?>
+                <button type="button" onclick="document.getElementById('newPaymentPlanForm').classList.toggle('hidden')"
+                        class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition cursor-pointer">
+                    + New Monthly Plan
+                </button>
+            <?php endif; ?>
+        </div>
+
+        <?php if (Session::hasRole(['admin', 'front_desk'])): ?>
+            <div id="newPaymentPlanForm" class="hidden mb-5 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                <form action="<?= BASE_URL ?>/index.php?page=billing_create_plan" method="POST" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <input type="hidden" name="patient_id" value="<?= $patient['id'] ?>">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Plan Title</label>
+                        <input type="text" name="plan_title" value="Orthodontic Braces Installment Plan" required class="w-full p-2 bg-white border border-slate-200 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Total Contract (<?= APP_CURRENCY ?>)</label>
+                        <input type="number" step="0.01" min="1" name="total_contract_amount" required placeholder="e.g. 45000.00" class="w-full p-2 bg-white border border-slate-200 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Initial Down Payment (<?= APP_CURRENCY ?>)</label>
+                        <input type="number" step="0.01" min="0" name="down_payment" value="0.00" class="w-full p-2 bg-white border border-slate-200 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Total Months</label>
+                        <input type="number" min="1" name="total_months" value="18" required class="w-full p-2 bg-white border border-slate-200 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Monthly Installment (<?= APP_CURRENCY ?>)</label>
+                        <input type="number" step="0.01" min="0" name="monthly_installment" placeholder="Auto-computed if blank" class="w-full p-2 bg-white border border-slate-200 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Start Date</label>
+                        <input type="date" name="start_date" value="<?= date('Y-m-d') ?>" class="w-full p-2 bg-white border border-slate-200 rounded-lg">
+                    </div>
+                    <div class="sm:col-span-3 flex justify-end gap-2 pt-1">
+                        <button type="button" onclick="document.getElementById('newPaymentPlanForm').classList.add('hidden')" class="px-3 py-1.5 bg-slate-200 text-slate-700 rounded-lg font-semibold">Cancel</button>
+                        <button type="submit" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold">Create Monthly Plan</button>
+                    </div>
+                </form>
+            </div>
+        <?php endif; ?>
+
+        <?php if (empty($paymentPlans)): ?>
+            <p class="text-xs text-slate-400 italic py-3">No active monthly payment plans recorded for this patient.</p>
+        <?php else: ?>
+            <div class="space-y-3">
+                <?php foreach ($paymentPlans as $pp): ?>
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 text-xs space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <span class="font-bold text-slate-900 text-sm"><?= htmlspecialchars($pp['plan_title']) ?></span>
+                                <span class="ml-2 px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold uppercase"><?= htmlspecialchars($pp['status']) ?></span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5">
+                                    Started <?= date('M d, Y', strtotime($pp['start_date'])) ?> •
+                                    Monthly: <strong><?= APP_CURRENCY ?><?= number_format($pp['monthly_installment'], 2) ?></strong> •
+                                    Progress: <strong><?= (int)$pp['months_paid'] ?> / <?= (int)$pp['total_months'] ?> months</strong>
+                                </span>
+                            </div>
+                            <div class="sm:text-right font-mono">
+                                <span class="text-slate-500">Contract: <?= APP_CURRENCY ?><?= number_format($pp['total_contract_amount'], 2) ?></span>
+                                <span class="block font-bold <?= (float)$pp['remaining_balance'] > 0 ? 'text-rose-600' : 'text-emerald-600' ?>">
+                                    Balance: <?= APP_CURRENCY ?><?= number_format($pp['remaining_balance'], 2) ?>
+                                </span>
+                            </div>
+                        </div>
+
+                        <?php if ((float)$pp['remaining_balance'] > 0 && Session::hasRole(['admin', 'front_desk'])): ?>
+                            <form action="<?= BASE_URL ?>/index.php?page=billing_pay_plan" method="POST" class="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-2 border-t border-slate-200">
+                                <input type="hidden" name="plan_id" value="<?= (int)$pp['id'] ?>">
+                                <input type="hidden" name="patient_id" value="<?= $patient['id'] ?>">
+                                <input type="number" step="0.01" min="1" max="<?= (float)$pp['remaining_balance'] ?>" name="amount_paid"
+                                       value="<?= min((float)$pp['monthly_installment'], (float)$pp['remaining_balance']) ?>" required
+                                       class="p-2 bg-white border border-slate-200 rounded-lg font-mono font-bold" placeholder="Amount">
+                                <select name="payment_method" class="p-2 bg-white border border-slate-200 rounded-lg">
+                                    <option value="Cash">Cash</option>
+                                    <option value="Online">Online</option>
+                                    <option value="Card">Card</option>
+                                </select>
+                                <input type="text" name="reference_number" placeholder="Ref # (optional)" class="p-2 bg-white border border-slate-200 rounded-lg font-mono">
+                                <input type="text" name="notes" placeholder="Month # / Note" class="p-2 bg-white border border-slate-200 rounded-lg">
+                                <button type="submit" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg transition cursor-pointer">
+                                    Pay Installment
+                                </button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
         <div class="flex items-center justify-between mb-4">
             <div>

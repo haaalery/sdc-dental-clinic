@@ -131,6 +131,10 @@ class AppointmentController {
         $dentists = User::getAllDentists();
         $invoice = Invoice::findByAppointment($id);
         $payments = $invoice ? Invoice::getPaymentsByInvoice($invoice['id']) : [];
+        $feeBreakdown = $invoice ? Invoice::getFeeBreakdown((int)$invoice['id']) : null;
+        $prevBalances = !empty($appointment['patient_id'])
+            ? Invoice::getPatientPreviousBalances((int)$appointment['patient_id'], $id)
+            : ['invoices' => [], 'total_previous_balance' => 0.0];
         $suppliesUsed = Supply::getUsageByAppointment($id);
         $availableSupplies = Supply::getActive();
 
