@@ -299,6 +299,23 @@ if (count($guestParts) === 2) {
                 <div class="text-center py-4 text-xs text-slate-400">
                     No treatments billed yet. Invoice generates automatically once clinical procedures are performed.
                 </div>
+                <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
+                    <div class="mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1.5">
+                        <div class="flex justify-between font-bold">
+                            <span>Previous Balance Carry-Over:</span>
+                            <span class="font-mono text-rose-700"><?= APP_CURRENCY ?><?= number_format($prevBalances['total_previous_balance'], 2) ?></span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 pt-1 border-t border-amber-200/70">
+                            <?php foreach ($prevBalances['invoices'] as $prevInv): ?>
+                                <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= (int)$prevInv['id'] ?>"
+                                   class="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-amber-200 rounded font-mono text-[10px] text-slate-700 hover:text-teal-700">
+                                    <span><?= htmlspecialchars($prevInv['invoice_number']) ?></span>
+                                    <strong class="text-rose-600"><?= APP_CURRENCY ?><?= number_format($prevInv['balance_amount'], 2) ?></strong>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
     </div>
