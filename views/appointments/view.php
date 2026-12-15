@@ -99,6 +99,60 @@ if (count($guestParts) === 2) {
     </div>
 </div>
 
+<!-- Guided Workflow Stepper & Next-Step Cue -->
+<?php
+$step1Done = !empty($appointment['patient_id']);
+$step2Done = !empty($appointment['assigned_dentist_id']) && in_array($appointment['status'], [STATUS_CONFIRMED, STATUS_IN_PROGRESS, STATUS_COMPLETED], true);
+$step3Done = ($appointment['status'] === STATUS_COMPLETED) && !empty($performedTreatments);
+$step4Done = ($invoice && ($invoice['payment_status'] ?? '') === 'paid');
+
+$nextCue = 'Appointment completed and settled.';
+$nextActionHtml = '';
+if (!$step1Done) {
+    $nextCue = 'Register this Online Guest as a Permanent Patient before confirming.';
+} elseif (empty($appointment['assigned_dentist_id'])) {
+    $nextCue = 'Assign an Attending Dentist, then click Confirm Appointment.';
+} elseif ($appointment['status'] === STATUS_PENDING) {
+    $nextCue = 'Front Desk: Click Confirm Appointment once patient schedule & contract are ready.';
+} elseif ($appointment['status'] === STATUS_CONFIRMED) {
+    $nextCue = 'Dentist: Review pre-op materials if needed, then click Mark In-Progress when patient is seated.';
+} elseif ($appointment['status'] === STATUS_IN_PROGRESS) {
+    $nextCue = 'Dentist: Record Clinical Treatments Performed, then click Complete Visit.';
+} elseif ($appointment['status'] === STATUS_COMPLETED && (!$invoice || ($invoice['payment_status'] ?? '') !== 'paid')) {
+    $nextCue = 'Front Desk: Proceed to Invoice to collect payment, apply discounts, or issue Official Receipt.';
+    if ($invoice) {
+        $nextActionHtml = '<a href="' . BASE_URL . '/index.php?page=invoice_view&id=' . (int)$invoice['id'] . '" class="px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg whitespace-nowrap transition">Go to Invoice &rarr;</a>';
+    }
+}
+?>
+<div class="mb-6 bg-white rounded-xl border border-slate-200 shadow-xs px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 text-xs">
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <span class="inline-flex items-center gap-1.5 font-semibold <?= $step1Done ? 'text-emerald-700' : 'text-slate-900' ?>">
+            <span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center <?= $step1Done ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white' ?>"><?= $step1Done ? '✓' : '1' ?></span>
+            Patient Intake
+        </span>
+        <span class="text-slate-300">&rarr;</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold <?= $step2Done ? 'text-emerald-700' : ($step1Done ? 'text-slate-900' : 'text-slate-400') ?>">
+            <span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center <?= $step2Done ? 'bg-emerald-600 text-white' : ($step1Done ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-500') ?>"><?= $step2Done ? '✓' : '2' ?></span>
+            Assign &amp; Confirm
+        </span>
+        <span class="text-slate-300">&rarr;</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold <?= $step3Done ? 'text-emerald-700' : ($step2Done ? 'text-slate-900' : 'text-slate-400') ?>">
+            <span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center <?= $step3Done ? 'bg-emerald-600 text-white' : ($step2Done ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-500') ?>"><?= $step3Done ? '✓' : '3' ?></span>
+            Procedure &amp; Complete
+        </span>
+        <span class="text-slate-300">&rarr;</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold <?= $step4Done ? 'text-emerald-700' : ($step3Done ? 'text-slate-900' : 'text-slate-400') ?>">
+            <span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center <?= $step4Done ? 'bg-emerald-600 text-white' : ($step3Done ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-500') ?>"><?= $step4Done ? '✓' : '4' ?></span>
+            Billing &amp; Receipt
+        </span>
+    </div>
+    <div class="flex items-center justify-between lg:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+        <span class="text-[11px] text-slate-600"><strong class="text-slate-900">Next:</strong> <?= htmlspecialchars($nextCue) ?></span>
+        <?= $nextActionHtml ?>
+    </div>
+</div>
+
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
     <!-- Left Column: Patient & Dentist Info -->
     <div class="space-y-6">

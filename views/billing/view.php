@@ -27,9 +27,21 @@ $discStatus = $invoice['discount_status'] ?? 'none';
         </p>
     </div>
 
-    <a href="<?= BASE_URL ?>/index.php?page=billing" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold rounded-xl transition">
-        &larr; Back to Invoices
-    </a>
+    <div class="flex flex-wrap items-center gap-2">
+        <?php if (!empty($invoice['appointment_id'])): ?>
+            <a href="<?= BASE_URL ?>/index.php?page=appointment_view&id=<?= (int)$invoice['appointment_id'] ?>" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl transition">
+                View Appointment (<?= htmlspecialchars($invoice['appointment_code'] ?? 'APT') ?>)
+            </a>
+        <?php endif; ?>
+        <?php if (!empty($invoice['patient_id'])): ?>
+            <a href="<?= BASE_URL ?>/index.php?page=patient_view&id=<?= (int)$invoice['patient_id'] ?>&tab=invoices" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl transition">
+                Patient Record &amp; Plans
+            </a>
+        <?php endif; ?>
+        <a href="<?= BASE_URL ?>/index.php?page=billing" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold rounded-xl transition">
+            &larr; Back to Invoices
+        </a>
+    </div>
 </div>
 
 <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
