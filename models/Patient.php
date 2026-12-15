@@ -199,5 +199,71 @@ class Patient {
         }
         return false;
     }
+
+    /**
+     * Detect possible existing permanent patient matches for an online guest booking
+     * (handles exact Patient ID hint, matching phone digits, and misspelled/similar names)
+     */
+    public static function findPossibleMatches(string $guestName, string $guestPhone = '', ?string $patientCodeHint = null): array {
+        $all = Database::fetchAll("SELECT id, patient_code, first_name, middle_initial, last_name, phone, email FROM patients ORDER BY id DESC");
+        if (empty($all)) {
+            return [];
+        }
+
+        $cleanGuestPhone = preg_replace('/\D+/', '', $guestPhone);
+        $guestPhoneTail  = strlen($cleanGuestPhone) >= 7 ? substr($cleanGuestPhone, -10) : $cleanGuestPhone;
+        $normGuestName   = strtolower(trim(preg_replace('/\s+/', ' ', $guestName)));
+        $guestParts      = array_values(array_filter(explode(' ', $normGuestName)));
+        $guestFirst      = $guestParts[0] ?? '';
+        $guestLast       = count($guestParts) > 1 ? end($guestParts) : '';
+        $codeHintNorm    = strtoupper(trim((string)$patientCodeHint));
+
+        $matches = [];
+        foreach ($all as $p) {
+            $score = 0;
+            $reasons = [];
+
+            if ($codeHintNorm !== '' && strtoupper(trim($p['patient_code'])) === $codeHintNorm) {
+                $score += 100;
+                $reasons[] = 'Exact Patient ID';
+            }
+
+            $pPhoneClean = preg_replace('/\D+/', '', (string)($p['phone'] ?? ''));
+            $pPhoneTail  = strlen($pPhoneClean) >= 7 ? substr($pPhoneClean, -10) : $pPhoneClean;
+            if ($guestPhoneTail !== '' && $pPhoneTail !== '' && $guestPhoneTail === $pPhoneTail) {
+                $score += 90;
+                $reasons[] = 'Matching Phone';
+            }
+
+            $pFull = strtolower(trim(preg_replace('/\s+/', ' ', $p['first_name'] . ' ' . $p['last_name'])));
+            $pFirst = strtolower(trim($p['first_name']));
+            $pLast  = strtolower(trim($p['last_name']));
+
+            if ($normGuestName !== '' && $pFull !== '') {
+                $fullDist = levenshtein($normGuestName, $pFull);
+                $firstDist = ($guestFirst !== '' && $pFirst !== '') ? levenshtein($guestFirst, $pFirst) : 99;
+                $lastDist  = ($guestLast !== '' && $pLast !== '') ? levenshtein($guestLast, $pLast) : 99;
+
+                if ($normGuestName === $pFull) {
+                    $score += 85;
+                    $reasons[] = 'Exact Name';
+                } elseif ($fullDist <= 3 || ($firstDist <= 2 && $lastDist <= 2) || (soundex($guestFirst) === soundex($pFirst) && soundex($guestLast) === soundex($pLast))) {
+                    $score += 75;
+                    $reasons[] = 'Similar Name (Possible Typo)';
+                }
+            }
+
+            if ($score > 0) {
+                $mi = !empty($p['middle_initial']) ? ' ' . $p['middle_initial'] : '';
+                $p['full_name'] = trim($p['first_name'] . $mi . ' ' . $p['last_name']);
+                $p['match_reason'] = implode(' + ', $reasons);
+                $p['match_score'] = $score;
+                $matches[] = $p;
+            }
+        }
+
+        usort($matches, fn($a, $b) => $b['match_score'] <=> $a['match_score']);
+        return array_slice($matches, 0, 5);
+    }
 }
 

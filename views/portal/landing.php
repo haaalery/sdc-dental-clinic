@@ -1357,6 +1357,30 @@ $currentUser = Session::user();
                 <?php endif; ?>
 
                 <form action="<?= BASE_URL ?>/index.php?page=portal_submit" method="POST" class="space-y-5">
+                    <!-- Patient Type Toggle: New vs Registered / Returning -->
+                    <div class="border border-[#DCD7CC] bg-[#FAF9F5] p-3.5 space-y-3">
+                        <span class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600">
+                            Patient Status
+                        </span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center gap-2 px-3 py-2 bg-white border border-stone-950 cursor-pointer text-xs font-semibold text-stone-900">
+                                <input type="radio" name="patient_type" value="new" checked onchange="toggleReturningPatientField(false)" class="accent-stone-950">
+                                <span>New Patient</span>
+                            </label>
+                            <label class="flex items-center gap-2 px-3 py-2 bg-white border border-[#DCD7CC] cursor-pointer text-xs font-semibold text-stone-900">
+                                <input type="radio" name="patient_type" value="returning" onchange="toggleReturningPatientField(true)" class="accent-stone-950">
+                                <span>Registered Patient</span>
+                            </label>
+                        </div>
+                        <div id="returningPatientCodeWrap" class="hidden">
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1">
+                                Patient ID (Optional — e.g. PAT-2026-001)
+                            </label>
+                            <input type="text" name="returning_patient_code" placeholder="PAT-2026-XXX (leave blank if forgotten)"
+                                class="w-full px-3.5 py-2 bg-white border border-[#DCD7CC] rounded-none text-xs font-mono text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-950 transition">
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
                         <!-- First Name -->
                         <div class="md:col-span-5">
@@ -1644,6 +1668,16 @@ $currentUser = Session::user();
                 container.classList.remove('scale-95');
                 container.classList.add('scale-100');
             });
+        }
+
+        function toggleReturningPatientField(isReturning) {
+            const wrap = document.getElementById('returningPatientCodeWrap');
+            if (!wrap) return;
+            if (isReturning) {
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
+            }
         }
 
         function closeBookingModal() {

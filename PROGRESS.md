@@ -263,7 +263,11 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 15, 2026 | *(current)* | Feat: Consultation Section 1 (#1-#5) — Monthly Payment Plans, separate Original vs. Additional Fees, Carry-Over Balance across visits, & Optional Discount w/ Admin Approval (`Invoice`, `BillingController`, `views/billing/`, `views/patients/view.php`, `views/appointments/view.php`) |
+| Dec 15, 2026 | *(current)* | Feat: Consultation Section 2 (#6-#7) — Registered vs. New patient portal booking toggle & fuzzy/phone/ID duplicate matching (`Patient::findPossibleMatches`, `AppointmentController::linkExistingPatient`, `views/portal/landing.php`, `views/appointments/view.php`) |
+| Dec 15, 2026 | `950c74e` | Fix: repair back link, plan ref, and item line on monthly payment plan receipts (`views/billing/receipt.php`) |
+| Dec 15, 2026 | `966b143` | UI: add guided 4-step workflow bar on appointments and cross-navigation links on invoices (`views/appointments/view.php`, `views/billing/view.php`) |
+| Dec 15, 2026 | `642787e` | Fix: display Previous Balance Carry-Over on new appointments before procedures are billed (`views/appointments/view.php`) |
+| Dec 15, 2026 | `325c159` | Feat: Consultation Section 1 (#1-#5) — Monthly Payment Plans, separate Original vs. Additional Fees, Carry-Over Balance across visits, & Optional Discount w/ Admin Approval (`Invoice`, `BillingController`, `views/billing/`, `views/patients/view.php`, `views/appointments/view.php`) |
 | Dec 6, 2026 | `012a3b6` | Feat: added Visit Date, Gender & Contract Status filters to Patient Directory (`views/patients/index.php`) and Client Search bar to Appointments (`views/appointments/index.php`) |
 | Dec 6, 2026 | `3e89cf7` | Docs: updated `RUNTHROUGH_TESTING_GUIDE.md` with contract signature pad & exported `RUNTHROUGH_TESTING_GUIDE.pdf` |
 | Dec 6, 2026 | `bd8af29` | Feat: added Informed Consent & Surgical Contract paper with tablet finger/touch digital signature pad under Patient **Contracts & PDA** tab (`views/patients/view.php`, `PatientController::saveClinical`) |

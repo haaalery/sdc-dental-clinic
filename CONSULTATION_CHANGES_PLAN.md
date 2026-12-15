@@ -42,13 +42,13 @@ Detailed analysis of the client consultation notes, organized by module and numb
 ## 2. Online Booking, Returning Patients & Duplicate Matching
 *(Notes: Online appointment for both Registered & New patients · What if the client booked again and misspelled his info?)*
 
-### 6. [ ] Returning Client / Misspelled Info Duplicate Matching
+### 6. [x] Returning Client / Misspelled Info Duplicate Matching
 * **Client Note:** *What if the client booked again and he misspelled his info (he already has a record in the system), what would happen in the system*
 * **Current Behavior:** Every online booking creates a brand-new **Online Guest** record (`patient_id = NULL`) — the system does **not** check for existing similar names or matching phone numbers. If the receptionist clicks *Register as Permanent Patient*, it creates a **duplicate `PAT-YYYY-XXX` record** unless caught manually.
 * **What Must Change:** Automatically run a **fuzzy/duplicate match** on phone number, email, or similar name against existing `patients` when a booking arrives, show Front Desk a warning banner (*"Possible existing patient match found"*), and provide a one-click **Link to Existing `PAT-XXXX` Patient** action instead of creating a duplicate.
 * **Affected Areas:** `models/Patient.php`, `models/Appointment.php`, `controllers/AppointmentController.php`, `views/appointments/view.php`
 
-### 7. [ ] Online Appointment Option for Both Registered & New Patients
+### 7. [x] Online Appointment Option for Both Registered & New Patients
 * **Client Note:** *Online appointment can be for registered patient and new patient*
 * **Current Behavior:** The public booking modal only collects name/phone/concern as a guest with no option to identify as a returning patient.
 * **What Must Change:** On the public booking form (`views/portal/landing.php`), add a choice: **New Patient** vs. **Registered / Returning Patient** (where returning patients can enter their `PAT-YYYY-XXX` code, email, or phone number to help match their existing record).

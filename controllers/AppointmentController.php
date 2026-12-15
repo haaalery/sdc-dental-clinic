@@ -135,6 +135,20 @@ class AppointmentController {
         $prevBalances = !empty($appointment['patient_id'])
             ? Invoice::getPatientPreviousBalances((int)$appointment['patient_id'], $id)
             : ['invoices' => [], 'total_previous_balance' => 0.0];
+        $possibleMatches = [];
+        $allPatientsForLink = [];
+        if (empty($appointment['patient_id'])) {
+            $codeHint = null;
+            if (!empty($appointment['notes']) && preg_match('/PAT-\d{4}-\d+/i', $appointment['notes'], $m)) {
+                $codeHint = $m[0];
+            }
+            $possibleMatches = Patient::findPossibleMatches(
+                (string)($appointment['guest_name'] ?? ''),
+                (string)($appointment['guest_phone'] ?? ''),
+                $codeHint
+            );
+            $allPatientsForLink = Patient::getAll();
+        }
         $suppliesUsed = Supply::getUsageByAppointment($id);
         $availableSupplies = Supply::getActive();
 
@@ -387,6 +401,12 @@ class AppointmentController {
             $concern = 'General Dental Consultation / Checkup';
         }
 
+        $patientType = ($_POST['patient_type'] ?? 'new') === 'returning' ? 'returning' : 'new';
+        $returningCode = strtoupper(trim($_POST['returning_patient_code'] ?? ''));
+        $bookingNote = $patientType === 'returning'
+            ? ('Returning Patient Online Booking.' . ($returningCode !== '' ? " [Patient Ref: {$returningCode}]" : ''))
+            : 'New Patient Online Booking.';
+
         $data = [
             'name'                 => $fullName,
             'phone'                => $phone,
@@ -395,7 +415,7 @@ class AppointmentController {
             'dental_concern'       => $concern,
             'branch_id'            => !empty($_POST['branch_id']) ? (int)$_POST['branch_id'] : 1,
             'preferred_dentist_id' => !empty($_POST['preferred_dentist_id']) ? (int)$_POST['preferred_dentist_id'] : null,
-            'notes'                => 'Online booking submitted by patient.'
+            'notes'                => $bookingNote
         ];
 
         $appointmentId = Appointment::createOnlineBooking($data);
@@ -422,6 +442,33 @@ class AppointmentController {
         } catch (Throwable $notifEx) {}
 
         require_once __DIR__ . '/../views/portal/success.php';
+    }
+
+    /**
+     * Link an Online Guest appointment to an existing permanent patient record
+     */
+    public function linkExistingPatient(): void {
+        Session::requireRole(['admin', 'front_desk']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $patientId = (int)($_POST['patient_id'] ?? 0);
+
+        if (!$appointmentId || !$patientId) {
+            Session::flash('error', 'Please select an existing patient record to link.');
+            header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+            exit;
+        }
+
+        Appointment::linkPatient($appointmentId, $patientId);
+        $pt = Patient::findById($patientId);
+        $code = $pt['patient_code'] ?? 'Patient';
+        Session::flash('success', "Online booking linked cleanly to existing permanent patient ({$code}) without creating a duplicate.");
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        exit;
     }
 }
 

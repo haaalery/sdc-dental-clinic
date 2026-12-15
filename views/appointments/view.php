@@ -187,10 +187,66 @@ if (!$step1Done) {
                     </a>
                 </div>
             <?php else: ?>
-                <div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
-                    Online Guest Booking. 
-                    <a href="<?= BASE_URL ?>/index.php?page=patient_create&first_name=<?= urlencode($guestFirst) ?>&middle_initial=<?= urlencode($guestMi) ?>&last_name=<?= urlencode($guestLast) ?>&phone=<?= urlencode($appointment['guest_phone']) ?>&link_appointment_id=<?= $appointment['id'] ?>" 
-                       class="font-bold underline block mt-1">Register as Permanent Patient &rarr;</a>
+                <div class="mt-4 space-y-3">
+                    <?php if (!empty($possibleMatches)): ?>
+                        <div class="p-3 bg-white border border-slate-300 border-l-4 border-l-amber-500 rounded-xl text-xs space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-slate-900">Possible Existing Patient Match Found</span>
+                                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Avoid Duplicate</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500">This booking matches an existing permanent record (by ID, phone, or similar/misspelled name):</p>
+                            <div class="space-y-1.5">
+                                <?php foreach ($possibleMatches as $pm): ?>
+                                    <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <span class="font-bold text-slate-900 block truncate"><?= htmlspecialchars($pm['full_name']) ?></span>
+                                            <span class="text-[10px] font-mono text-slate-500 block">
+                                                <?= htmlspecialchars($pm['patient_code']) ?> • <?= htmlspecialchars($pm['phone']) ?>
+                                            </span>
+                                            <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">
+                                                <?= htmlspecialchars($pm['match_reason']) ?>
+                                            </span>
+                                        </div>
+                                        <form action="<?= BASE_URL ?>/index.php?page=appointment_link_existing" method="POST" class="shrink-0">
+                                            <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                                            <input type="hidden" name="patient_id" value="<?= (int)$pm['id'] ?>">
+                                            <button type="submit" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg transition cursor-pointer">
+                                                Link Patient
+                                            </button>
+                                        </form>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 space-y-2">
+                        <div>
+                            <strong>Online Guest Booking.</strong>
+                            <?php if (!empty($appointment['notes']) && stripos($appointment['notes'], 'Returning Patient') !== false): ?>
+                                <span class="block text-[11px] text-amber-900 mt-0.5"><?= htmlspecialchars($appointment['notes']) ?></span>
+                            <?php endif; ?>
+                            <a href="<?= BASE_URL ?>/index.php?page=patient_create&first_name=<?= urlencode($guestFirst) ?>&middle_initial=<?= urlencode($guestMi) ?>&last_name=<?= urlencode($guestLast) ?>&phone=<?= urlencode($appointment['guest_phone']) ?>&link_appointment_id=<?= $appointment['id'] ?>" 
+                               class="font-bold underline block mt-1">Register as New Permanent Patient &rarr;</a>
+                        </div>
+
+                        <?php if (!empty($allPatientsForLink)): ?>
+                            <form action="<?= BASE_URL ?>/index.php?page=appointment_link_existing" method="POST" class="pt-2 border-t border-amber-200/80 flex items-center gap-1.5">
+                                <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                                <select name="patient_id" required class="flex-1 p-1.5 bg-white border border-amber-200 rounded-lg text-[11px] text-slate-800">
+                                    <option value="">-- Or link to existing patient --</option>
+                                    <?php foreach ($allPatientsForLink as $ap): ?>
+                                        <option value="<?= (int)$ap['id'] ?>">
+                                            <?= htmlspecialchars($ap['patient_code'] . ' — ' . $ap['first_name'] . ' ' . $ap['last_name'] . ' (' . $ap['phone'] . ')') ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <button type="submit" class="px-2.5 py-1.5 bg-amber-900 hover:bg-slate-900 text-white text-[11px] font-semibold rounded-lg shrink-0 cursor-pointer">
+                                    Link
+                                </button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
                 </div>
             <?php endif; ?>
         </div>

@@ -495,6 +495,19 @@ try {
         && ($invAppr['discount_status'] ?? '') === 'approved' && (float)$invAppr['discount_amount'] === 200.00,
         'Monthly payment plan, separate original/additional fees, and pending->approved discount math work cleanly', 'Billing');
 
+    // 16. Portal: Misspelled Returning Client Duplicate Matching
+    $ptRowForTypo = Patient::findById($patientId);
+    $misspelledName = substr($ptRowForTypo['first_name'], 0, -1) . 'a ' . $ptRowForTypo['last_name'] . 's';
+    $typoMatches = Patient::findPossibleMatches($misspelledName, '0917-000-9999', null);
+    $foundSelf = false;
+    foreach ($typoMatches as $tm) {
+        if ((int)$tm['id'] === $patientId && str_contains($tm['match_reason'], 'Similar Name')) {
+            $foundSelf = true;
+            break;
+        }
+    }
+    check($foundSelf, 'Fuzzy duplicate matcher detects misspelled returning guest name before creating duplicate patient', 'Portal');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {
