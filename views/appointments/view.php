@@ -614,7 +614,7 @@ if (!$step1Done) {
                             <div id="treatmentSupplyRowsContainer" class="space-y-2">
                                 <div class="trt-supply-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                                     <div class="sm:col-span-8">
-                                        <select name="supply_ids[]" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                                        <select name="supply_ids[]" onchange="onTreatmentSupplySelected(this)" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
                                             <option value="">-- Optional: Pick Additional Supply or Equipment --</option>
                                             <?php foreach ($availableSupplies as $sup):
                                                 $sStock = (int)$sup['current_stock'];
@@ -628,7 +628,7 @@ if (!$step1Done) {
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
-                                    <div class="sm:col-span-3">
+                                    <div class="trt-supply-qty-wrap sm:col-span-3 hidden">
                                         <input type="number" min="1" name="quantities[]" value="1" class="trt-supply-qty w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs" placeholder="Qty">
                                     </div>
                                     <div class="sm:col-span-1 flex justify-end">
@@ -929,7 +929,7 @@ if (!$step1Done) {
                                 <div class="supply-stock-notice text-[11px] font-semibold mt-1 hidden"></div>
                             </div>
 
-                            <div class="sm:col-span-3">
+                            <div class="supply-qty-wrap sm:col-span-3 hidden">
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Qty Requested</label>
                                 <input type="number" min="1" name="quantities[]" value="1" 
                                        class="supply-qty-input w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
@@ -1338,6 +1338,8 @@ function addManualReqRow() {
     const clone = firstRow.cloneNode(true);
     const sel = clone.querySelector('select');
     if (sel) sel.selectedIndex = 0;
+    const qtyWrap = clone.querySelector('.supply-qty-wrap');
+    if (qtyWrap) qtyWrap.classList.add('hidden');
     const qty = clone.querySelector('.supply-qty-input');
     if (qty) { qty.value = 1; qty.removeAttribute('max'); }
     const notice = clone.querySelector('.supply-stock-notice');
@@ -1387,9 +1389,11 @@ function onSupplySelected(select) {
     if (!row) return;
     const notice = row.querySelector('.supply-stock-notice');
     const qtyInput = row.querySelector('.supply-qty-input');
+    const qtyWrap = row.querySelector('.supply-qty-wrap');
     if (!notice || !qtyInput) return;
 
     if (opt && opt.value && opt.dataset.stock !== undefined) {
+        if (qtyWrap) qtyWrap.classList.remove('hidden');
         const stock = parseInt(opt.dataset.stock, 10);
         const unit = opt.dataset.unit || 'units';
         qtyInput.max = stock;
@@ -1405,6 +1409,9 @@ function onSupplySelected(select) {
             notice.textContent = `✓ Available in clinic inventory: ${stock} ${unit}`;
         }
     } else {
+        if (qtyWrap) qtyWrap.classList.add('hidden');
+        qtyInput.value = 1;
+        qtyInput.removeAttribute('max');
         notice.classList.add('hidden');
     }
 }
@@ -1441,6 +1448,19 @@ function removeSupplyBatchRow(btn) {
     }
 }
 
+function onTreatmentSupplySelected(select) {
+    const row = select.closest('.trt-supply-row');
+    if (!row) return;
+    const qtyWrap = row.querySelector('.trt-supply-qty-wrap');
+    const qtyInput = row.querySelector('.trt-supply-qty');
+    if (select.value) {
+        if (qtyWrap) qtyWrap.classList.remove('hidden');
+    } else {
+        if (qtyWrap) qtyWrap.classList.add('hidden');
+        if (qtyInput) qtyInput.value = 1;
+    }
+}
+
 function addTreatmentSupplyRow() {
     const container = document.getElementById('treatmentSupplyRowsContainer');
     if (!container) return;
@@ -1449,6 +1469,8 @@ function addTreatmentSupplyRow() {
     const clone = firstRow.cloneNode(true);
     const sel = clone.querySelector('select');
     if (sel) sel.selectedIndex = 0;
+    const qtyWrap = clone.querySelector('.trt-supply-qty-wrap');
+    if (qtyWrap) qtyWrap.classList.add('hidden');
     const qty = clone.querySelector('.trt-supply-qty');
     if (qty) qty.value = 1;
     const rmBtn = clone.querySelector('.remove-trt-supply-row');
