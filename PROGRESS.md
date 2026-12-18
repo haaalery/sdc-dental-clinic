@@ -263,7 +263,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 18, 2026 | *(current)* | Feat: Consultation Section 3 (#8-#10) — Doctor's Consultation Notes card, Assigned Assistant per appointment, & Assistant-prepared procedure tools auto-deducted from mother inventory (`views/appointments/view.php`, `views/patients/view.php`, `Supply`, `Appointment`, `InventoryController`) |
+| Dec 18, 2026 | *(current)* | Feat: added 1-click Quick Sign-In buttons for all 4 roles (`admin`, `reception`, `dr.maria`, `assistant`) on Staff Login (`views/auth/login.php`) |
+| Dec 18, 2026 | `efdf5a2` | Feat: Consultation Section 3 (#8-#10) — Doctor's Consultation Notes card, Assigned Assistant per appointment, & Assistant-prepared procedure tools auto-deducted from mother inventory (`views/appointments/view.php`, `views/patients/view.php`, `Supply`, `Appointment`, `InventoryController`) |
 | Dec 18, 2026 | `a3098bc` | Feat: added per-doctor **My Successful Patients Catered (Day / Week / Month / Year)** to Dentist Portal (`views/dashboard/dentist.php`, `Report::getSuccessfulPatientsSummary`) |
 | Dec 18, 2026 | `bf03dc5` | Feat: added **Successful Patients Count (Day / Week / Month / Year)** to Executive Dashboard (`views/dashboard/admin.php`) and Receptionist Appointments (`views/appointments/index.php`) via `Report::getSuccessfulPatientsSummary()` |
 | Dec 15, 2026 | `edc4116` | Feat: Consultation Section 2 (#6-#7) — Registered vs. New patient portal booking toggle & fuzzy/phone/ID duplicate matching (`Patient::findPossibleMatches`, `AppointmentController::linkExistingPatient`, `views/portal/landing.php`, `views/appointments/view.php`) |
