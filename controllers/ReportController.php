@@ -30,6 +30,7 @@ class ReportController {
         $activeTab = $_GET['tab'] ?? 'day';
 
         $summary = Report::getIncomeSummary($branchId);
+        $patientStats = Report::getSuccessfulPatientsSummary($branchId);
         $methodBreakdown = Report::getPaymentMethodBreakdown(date('Y-m-d'), $branchId);
         $branches = User::getAllBranches();
         $monthlyTrend = Report::getMonthlyTrend((int)date('Y'), $branchId);
@@ -70,6 +71,8 @@ class ReportController {
             'dentist_id' => $dentistId,
             'date'       => date('Y-m-d')
         ]);
+
+        $patientStats = Report::getSuccessfulPatientsSummary(null, $dentistId);
 
         require_once __DIR__ . '/../views/dashboard/dentist.php';
     }

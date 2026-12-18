@@ -49,8 +49,20 @@ if (count($guestParts) === 2) {
     <div>
         <div class="flex items-center space-x-3">
             <h2 class="text-2xl font-bold text-slate-900 tracking-tight"><?= htmlspecialchars($appointment['appointment_code']) ?></h2>
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-100 text-teal-800 border border-teal-200">
-                <?= str_replace('_', ' ', $appointment['status']) ?>
+            <?php
+            $aptDotMap = [
+                'pending_confirmation' => 'bg-amber-500',
+                'confirmed'            => 'bg-blue-500',
+                'in_progress'          => 'bg-violet-500',
+                'completed'            => 'bg-emerald-500',
+                'cancelled'            => 'bg-rose-500',
+                'no_show'              => 'bg-slate-400',
+            ];
+            $aptDot = $aptDotMap[$appointment['status']] ?? 'bg-slate-400';
+            ?>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-xs font-semibold text-slate-700 capitalize shadow-2xs">
+                <span class="w-1.5 h-1.5 rounded-full <?= $aptDot ?>"></span>
+                <span><?= str_replace('_', ' ', $appointment['status']) ?></span>
             </span>
         </div>
         <p class="text-xs text-slate-500 mt-1">
@@ -60,21 +72,21 @@ if (count($guestParts) === 2) {
 
     <!-- Quick Status Action Buttons -->
     <div class="flex items-center space-x-2">
-        <?php if ($appointment['status'] === STATUS_PENDING): ?>
+        <?php if ($appointment['status'] === STATUS_PENDING && in_array($userRole, ['admin', 'front_desk'])): ?>
             <a href="<?= BASE_URL ?>/index.php?page=appointment_status&id=<?= $appointment['id'] ?>&status=<?= STATUS_CONFIRMED ?>" 
                class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
                 Confirm Appointment
             </a>
         <?php endif; ?>
 
-        <?php if ($appointment['status'] === STATUS_CONFIRMED): ?>
+        <?php if ($appointment['status'] === STATUS_CONFIRMED && in_array($userRole, ['dentist', 'admin'])): ?>
             <a href="<?= BASE_URL ?>/index.php?page=appointment_status&id=<?= $appointment['id'] ?>&status=<?= STATUS_IN_PROGRESS ?>" 
                class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
                 Mark In-Progress
             </a>
         <?php endif; ?>
 
-        <?php if ($appointment['status'] === STATUS_IN_PROGRESS): ?>
+        <?php if ($appointment['status'] === STATUS_IN_PROGRESS && in_array($userRole, ['dentist', 'admin'])): ?>
             <a href="<?= BASE_URL ?>/index.php?page=appointment_status&id=<?= $appointment['id'] ?>&status=<?= STATUS_COMPLETED ?>" 
                class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
                 Complete Visit
@@ -84,6 +96,60 @@ if (count($guestParts) === 2) {
         <a href="<?= BASE_URL ?>/index.php?page=appointments" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold rounded-xl transition">
             Back
         </a>
+    </div>
+</div>
+
+<!-- Guided Workflow Stepper & Next-Step Cue -->
+<?php
+$step1Done = !empty($appointment['patient_id']);
+$step2Done = !empty($appointment['assigned_dentist_id']) && in_array($appointment['status'], [STATUS_CONFIRMED, STATUS_IN_PROGRESS, STATUS_COMPLETED], true);
+$step3Done = ($appointment['status'] === STATUS_COMPLETED) && !empty($performedTreatments);
+$step4Done = ($invoice && ($invoice['payment_status'] ?? '') === 'paid');
+
+$nextCue = 'Appointment completed and settled.';
+$nextActionHtml = '';
+if (!$step1Done) {
+    $nextCue = 'Register this Online Guest as a Permanent Patient before confirming.';
+} elseif (empty($appointment['assigned_dentist_id'])) {
+    $nextCue = 'Assign an Attending Dentist, then click Confirm Appointment.';
+} elseif ($appointment['status'] === STATUS_PENDING) {
+    $nextCue = 'Front Desk: Click Confirm Appointment once patient schedule & contract are ready.';
+} elseif ($appointment['status'] === STATUS_CONFIRMED) {
+    $nextCue = 'Dentist: Review pre-op materials if needed, then click Mark In-Progress when patient is seated.';
+} elseif ($appointment['status'] === STATUS_IN_PROGRESS) {
+    $nextCue = 'Dentist: Record Clinical Treatments Performed, then click Complete Visit.';
+} elseif ($appointment['status'] === STATUS_COMPLETED && (!$invoice || ($invoice['payment_status'] ?? '') !== 'paid')) {
+    $nextCue = 'Front Desk: Proceed to Invoice to collect payment, apply discounts, or issue Official Receipt.';
+    if ($invoice) {
+        $nextActionHtml = '<a href="' . BASE_URL . '/index.php?page=invoice_view&id=' . (int)$invoice['id'] . '" class="px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg whitespace-nowrap transition">Go to Invoice &rarr;</a>';
+    }
+}
+?>
+<div class="mb-6 bg-white rounded-xl border border-slate-200 shadow-xs px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 text-xs">
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <span class="inline-flex items-center gap-1.5 font-semibold <?= $step1Done ? 'text-emerald-700' : 'text-slate-900' ?>">
+            <span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center <?= $step1Done ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white' ?>"><?= $step1Done ? '✓' : '1' ?></span>
+            Patient Intake
+        </span>
+        <span class="text-slate-300">&rarr;</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold <?= $step2Done ? 'text-emerald-700' : ($step1Done ? 'text-slate-900' : 'text-slate-400') ?>">
+            <span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center <?= $step2Done ? 'bg-emerald-600 text-white' : ($step1Done ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-500') ?>"><?= $step2Done ? '✓' : '2' ?></span>
+            Assign &amp; Confirm
+        </span>
+        <span class="text-slate-300">&rarr;</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold <?= $step3Done ? 'text-emerald-700' : ($step2Done ? 'text-slate-900' : 'text-slate-400') ?>">
+            <span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center <?= $step3Done ? 'bg-emerald-600 text-white' : ($step2Done ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-500') ?>"><?= $step3Done ? '✓' : '3' ?></span>
+            Procedure &amp; Complete
+        </span>
+        <span class="text-slate-300">&rarr;</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold <?= $step4Done ? 'text-emerald-700' : ($step3Done ? 'text-slate-900' : 'text-slate-400') ?>">
+            <span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center <?= $step4Done ? 'bg-emerald-600 text-white' : ($step3Done ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-500') ?>"><?= $step4Done ? '✓' : '4' ?></span>
+            Billing &amp; Receipt
+        </span>
+    </div>
+    <div class="flex items-center justify-between lg:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+        <span class="text-[11px] text-slate-600"><strong class="text-slate-900">Next:</strong> <?= htmlspecialchars($nextCue) ?></span>
+        <?= $nextActionHtml ?>
     </div>
 </div>
 
@@ -121,33 +187,90 @@ if (count($guestParts) === 2) {
                     </a>
                 </div>
             <?php else: ?>
-                <div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
-                    Online Guest Booking. 
-                    <a href="<?= BASE_URL ?>/index.php?page=patient_create&first_name=<?= urlencode($guestFirst) ?>&middle_initial=<?= urlencode($guestMi) ?>&last_name=<?= urlencode($guestLast) ?>&phone=<?= urlencode($appointment['guest_phone']) ?>&link_appointment_id=<?= $appointment['id'] ?>" 
-                       class="font-bold underline block mt-1">Register as Permanent Patient &rarr;</a>
+                <div class="mt-4 space-y-3">
+                    <?php if (!empty($possibleMatches)): ?>
+                        <div class="p-3 bg-white border border-slate-300 border-l-4 border-l-amber-500 rounded-xl text-xs space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-slate-900">Possible Existing Patient Match Found</span>
+                                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Avoid Duplicate</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500">This booking matches an existing permanent record (by ID, phone, or similar/misspelled name):</p>
+                            <div class="space-y-1.5">
+                                <?php foreach ($possibleMatches as $pm): ?>
+                                    <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <span class="font-bold text-slate-900 block truncate"><?= htmlspecialchars($pm['full_name']) ?></span>
+                                            <span class="text-[10px] font-mono text-slate-500 block">
+                                                <?= htmlspecialchars($pm['patient_code']) ?> • <?= htmlspecialchars($pm['phone']) ?>
+                                            </span>
+                                            <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">
+                                                <?= htmlspecialchars($pm['match_reason']) ?>
+                                            </span>
+                                        </div>
+                                        <form action="<?= BASE_URL ?>/index.php?page=appointment_link_existing" method="POST" class="shrink-0">
+                                            <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                                            <input type="hidden" name="patient_id" value="<?= (int)$pm['id'] ?>">
+                                            <button type="submit" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg transition cursor-pointer">
+                                                Link Patient
+                                            </button>
+                                        </form>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 space-y-2">
+                        <div>
+                            <strong>Online Guest Booking.</strong>
+                            <?php if (!empty($appointment['notes']) && stripos($appointment['notes'], 'Returning Patient') !== false): ?>
+                                <span class="block text-[11px] text-amber-900 mt-0.5"><?= htmlspecialchars($appointment['notes']) ?></span>
+                            <?php endif; ?>
+                            <a href="<?= BASE_URL ?>/index.php?page=patient_create&first_name=<?= urlencode($guestFirst) ?>&middle_initial=<?= urlencode($guestMi) ?>&last_name=<?= urlencode($guestLast) ?>&phone=<?= urlencode($appointment['guest_phone']) ?>&link_appointment_id=<?= $appointment['id'] ?>" 
+                               class="font-bold underline block mt-1">Register as New Permanent Patient &rarr;</a>
+                        </div>
+
+                        <?php if (!empty($allPatientsForLink)): ?>
+                            <form action="<?= BASE_URL ?>/index.php?page=appointment_link_existing" method="POST" class="pt-2 border-t border-amber-200/80 flex items-center gap-1.5">
+                                <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                                <select name="patient_id" required class="flex-1 p-1.5 bg-white border border-amber-200 rounded-lg text-[11px] text-slate-800">
+                                    <option value="">-- Or link to existing patient --</option>
+                                    <?php foreach ($allPatientsForLink as $ap): ?>
+                                        <option value="<?= (int)$ap['id'] ?>">
+                                            <?= htmlspecialchars($ap['patient_code'] . ' — ' . $ap['first_name'] . ' ' . $ap['last_name'] . ' (' . $ap['phone'] . ')') ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <button type="submit" class="px-2.5 py-1.5 bg-amber-900 hover:bg-slate-900 text-white text-[11px] font-semibold rounded-lg shrink-0 cursor-pointer">
+                                    Link
+                                </button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
                 </div>
             <?php endif; ?>
         </div>
 
-        <!-- Dentist Assignment & Reassignment Card (Explicit Interview Requirement) -->
+        <!-- Dentist & Assistant Assignment Card -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center space-x-2">
                 <i data-lucide="stethoscope" class="w-4 h-4 text-teal-600"></i>
-                <span>Dentist Assignment</span>
+                <span>Dentist &amp; Assistant Assignment</span>
             </h3>
 
             <div class="space-y-3 text-xs">
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                     <span class="text-[11px] text-slate-500 font-bold uppercase block">Preferred Dentist</span>
                     <span class="font-semibold text-slate-800 text-sm">
-                        <?= !empty($appointment['preferred_dentist_name']) ? 'Dr. ' . htmlspecialchars($appointment['preferred_dentist_name']) : 'No specific preference' ?>
+                        <?= !empty($appointment['preferred_dentist_name']) ? htmlspecialchars((stripos(trim($appointment['preferred_dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $appointment['preferred_dentist_name']) : 'No specific preference' ?>
                     </span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
                     <span class="text-[11px] text-teal-700 font-bold uppercase block">Attending Dentist</span>
                     <span class="font-bold text-teal-900 text-sm">
-                        Dr. <?= htmlspecialchars($appointment['assigned_dentist_name'] ?? 'Not Yet Assigned') ?>
+                        <?php $asgnDoc = $appointment['assigned_dentist_name'] ?? 'Not Yet Assigned'; ?>
+                        <?= htmlspecialchars((stripos(trim($asgnDoc), 'Dr.') === 0 || $asgnDoc === 'Not Yet Assigned' ? '' : 'Dr. ') . $asgnDoc) ?>
                     </span>
                     <?php if (!empty($appointment['assigned_license_no'])): ?>
                         <span class="text-[10px] text-teal-600 block mt-0.5">License: <?= htmlspecialchars($appointment['assigned_license_no']) ?></span>
@@ -165,13 +288,14 @@ if (count($guestParts) === 2) {
                 <?php endif; ?>
             </div>
 
-            <!-- Reassign Form Toggle -->
+            <!-- Assign / Reassign Form Toggle -->
             <?php if (in_array($userRole, ['admin', 'front_desk'])): ?>
+                <?php $isFirstAssignment = empty($appointment['assigned_dentist_id']); ?>
                 <div class="mt-4 pt-3 border-t border-slate-100">
                     <button onclick="document.getElementById('reassignSection').classList.toggle('hidden')" 
-                            class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center justify-center space-x-1.5">
-                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
-                        <span>Reassign Dentist</span>
+                            class="w-full py-2 <?= $isFirstAssignment ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' ?> text-xs font-semibold rounded-xl transition flex items-center justify-center space-x-1.5">
+                        <i data-lucide="<?= $isFirstAssignment ? 'user-plus' : 'user-check' ?>" class="w-3.5 h-3.5"></i>
+                        <span><?= $isFirstAssignment ? 'Assign a Dentist' : 'Reassign Dentist' ?></span>
                     </button>
 
                     <div id="reassignSection" class="hidden mt-3 p-4 bg-slate-50 border border-slate-200 rounded-xl">
@@ -179,8 +303,13 @@ if (count($guestParts) === 2) {
                             <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
 
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">New Attending Dentist</label>
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                                    <?= $isFirstAssignment ? 'Select Attending Dentist' : 'New Attending Dentist' ?>
+                                </label>
                                 <select name="new_dentist_id" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                    <?php if ($isFirstAssignment): ?>
+                                        <option value="">-- Select Dentist --</option>
+                                    <?php endif; ?>
                                     <?php foreach ($dentists as $d): ?>
                                         <option value="<?= $d['dentist_id'] ?>" <?= ($appointment['assigned_dentist_id'] == $d['dentist_id']) ? 'selected' : '' ?>>
                                             <?= htmlspecialchars($d['full_name']) ?> (<?= htmlspecialchars($d['specialization']) ?>)
@@ -190,18 +319,47 @@ if (count($guestParts) === 2) {
                             </div>
 
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Reason for Reassignment</label>
-                                <textarea name="reassignment_reason" rows="2" required placeholder="e.g. Preferred dentist on emergency leave or schedule conflict; confirmed with patient."
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                                    <?= $isFirstAssignment ? 'Assignment Note (Optional)' : 'Reason for Reassignment' ?>
+                                </label>
+                                <textarea name="reassignment_reason" rows="2" <?= $isFirstAssignment ? '' : 'required' ?>
+                                          placeholder="<?= $isFirstAssignment ? 'e.g. Initial assignment based on schedule availability or patient concern.' : 'e.g. Preferred dentist on emergency leave or schedule conflict; confirmed with patient.' ?>"
                                           class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"></textarea>
                             </div>
 
                             <button type="submit" class="w-full py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg text-xs transition">
-                                Confirm Reassignment
+                                <?= $isFirstAssignment ? 'Assign Dentist' : 'Confirm Reassignment' ?>
                             </button>
                         </form>
                     </div>
                 </div>
             <?php endif; ?>
+
+            <!-- Assigned Dental Assistant (#9) -->
+            <div class="mt-4 pt-3 border-t border-slate-100 space-y-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="text-[11px] text-slate-500 font-bold uppercase block">Assigned Assistant (Tool Prep)</span>
+                    <span class="font-bold text-slate-900 text-sm">
+                        <?= !empty($appointment['assigned_assistant_name']) ? htmlspecialchars($appointment['assigned_assistant_name']) : 'Not Yet Assigned' ?>
+                    </span>
+                </div>
+                <?php if (in_array($userRole, ['admin', 'front_desk']) && !empty($assistants)): ?>
+                    <form action="<?= BASE_URL ?>/index.php?page=appointment_assign_assistant" method="POST" class="flex items-center gap-2">
+                        <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                        <select name="assigned_assistant_id" required class="flex-1 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                            <option value="">-- Assign Assistant --</option>
+                            <?php foreach ($assistants as $ast): ?>
+                                <option value="<?= (int)$ast['user_id'] ?>" <?= ((int)($appointment['assigned_assistant_id'] ?? 0) === (int)$ast['user_id']) ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($ast['full_name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button type="submit" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shrink-0 transition">
+                            Assign
+                        </button>
+                    </form>
+                <?php endif; ?>
+            </div>
         </div>
 
         <!-- Billing & Balance Summary Card -->
@@ -212,8 +370,10 @@ if (count($guestParts) === 2) {
                     <span>Billing & Balance Due</span>
                 </h3>
                 <?php if ($invoice): ?>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider <?= $invoice['payment_status'] === 'paid' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-100 text-amber-800 border border-amber-200' ?>">
-                        <?= str_replace('_', ' ', $invoice['payment_status']) ?>
+                    <?php $invDot = $invoice['payment_status'] === 'paid' ? 'bg-emerald-500' : ((float)$invoice['paid_amount'] > 0 ? 'bg-amber-500' : 'bg-rose-500'); ?>
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 capitalize">
+                        <span class="w-1.5 h-1.5 rounded-full <?= $invDot ?>"></span>
+                        <span><?= str_replace('_', ' ', $invoice['payment_status']) ?></span>
                     </span>
                 <?php endif; ?>
             </div>
@@ -224,6 +384,18 @@ if (count($guestParts) === 2) {
                         <span>Invoice Number:</span>
                         <span class="font-mono font-bold text-slate-800"><?= htmlspecialchars($invoice['invoice_number']) ?></span>
                     </div>
+                    <?php if (!empty($feeBreakdown)): ?>
+                        <div class="flex justify-between text-slate-500">
+                            <span>Original / Plan Fee:</span>
+                            <span class="font-mono font-semibold text-slate-700"><?= APP_CURRENCY ?><?= number_format($feeBreakdown['original_billed'], 2) ?></span>
+                        </div>
+                        <?php if ($feeBreakdown['additional_billed'] > 0): ?>
+                            <div class="flex justify-between text-slate-500">
+                                <span>Additional Fees:</span>
+                                <span class="font-mono font-semibold text-amber-700"><?= APP_CURRENCY ?><?= number_format($feeBreakdown['additional_billed'], 2) ?></span>
+                            </div>
+                        <?php endif; ?>
+                    <?php endif; ?>
                     <div class="flex justify-between text-slate-500">
                         <span>Total Procedure Bill:</span>
                         <span class="font-bold text-slate-800"><?= APP_CURRENCY ?><?= number_format($invoice['total_amount'], 2) ?></span>
@@ -238,6 +410,18 @@ if (count($guestParts) === 2) {
                             <?= APP_CURRENCY ?><?= number_format($invoice['balance_amount'], 2) ?>
                         </span>
                     </div>
+                    <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
+                        <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1">
+                            <div class="flex justify-between font-bold">
+                                <span>Previous Balance Carry-Over:</span>
+                                <span class="font-mono text-rose-700"><?= APP_CURRENCY ?><?= number_format($prevBalances['total_previous_balance'], 2) ?></span>
+                            </div>
+                            <div class="flex justify-between font-bold text-slate-900 border-t border-amber-200/70 pt-1">
+                                <span>Combined Balance Due:</span>
+                                <span class="font-mono"><?= APP_CURRENCY ?><?= number_format((float)$invoice['balance_amount'] + (float)$prevBalances['total_previous_balance'], 2) ?></span>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
@@ -251,6 +435,23 @@ if (count($guestParts) === 2) {
                 <div class="text-center py-4 text-xs text-slate-400">
                     No treatments billed yet. Invoice generates automatically once clinical procedures are performed.
                 </div>
+                <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
+                    <div class="mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1.5">
+                        <div class="flex justify-between font-bold">
+                            <span>Previous Balance Carry-Over:</span>
+                            <span class="font-mono text-rose-700"><?= APP_CURRENCY ?><?= number_format($prevBalances['total_previous_balance'], 2) ?></span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 pt-1 border-t border-amber-200/70">
+                            <?php foreach ($prevBalances['invoices'] as $prevInv): ?>
+                                <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= (int)$prevInv['id'] ?>"
+                                   class="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-amber-200 rounded font-mono text-[10px] text-slate-700 hover:text-teal-700">
+                                    <span><?= htmlspecialchars($prevInv['invoice_number']) ?></span>
+                                    <strong class="text-rose-600"><?= APP_CURRENCY ?><?= number_format($prevInv['balance_amount'], 2) ?></strong>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
     </div>
@@ -294,8 +495,8 @@ if (count($guestParts) === 2) {
                             <select name="treatment_id" id="selTreatment" onchange="updatePriceFromTreatment(this)" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
                                 <option value="">-- Choose Procedure --</option>
                                 <?php foreach ($activeTreatments as $trt): ?>
-                                    <option value="<?= $trt['id'] ?>" data-price="<?= $trt['standard_price'] ?>" data-rate="<?= $trt['fixed_commission_rate'] ?>">
-                                        <?= htmlspecialchars($trt['treatment_name']) ?> (<?= APP_CURRENCY ?><?= number_format($trt['standard_price'], 2) ?><?= $isAdmin ? ' | Split: ' . (int)$trt['fixed_commission_rate'] . '%' : '' ?>)
+                                    <option value="<?= $trt['id'] ?>" data-price="<?= $trt['standard_price'] ?>">
+                                        <?= htmlspecialchars($trt['treatment_name']) ?> (<?= APP_CURRENCY ?><?= number_format($trt['standard_price'], 2) ?>)
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -316,7 +517,7 @@ if (count($guestParts) === 2) {
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Attending Clinician</label>
                                 <div class="p-2 bg-white border border-slate-200 rounded-lg text-xs flex items-center justify-between">
-                                    <span class="font-bold text-slate-800">Dr. <?= htmlspecialchars($defaultDentistName) ?></span>
+                                    <span class="font-bold text-slate-800"><?= htmlspecialchars((stripos(trim($defaultDentistName), 'Dr.') === 0 ? '' : 'Dr. ') . $defaultDentistName) ?></span>
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Attending Doctor</span>
                                 </div>
                                 <input type="hidden" name="dentist_id" value="<?= $defaultDentistId ?>">
@@ -335,10 +536,16 @@ if (count($guestParts) === 2) {
                         <?php endif; ?>
                     </div>
 
-                    <div class="grid grid-cols-1 <?= $isAdmin ? 'sm:grid-cols-2' : '' ?> gap-4">
+                    <div class="grid grid-cols-1 <?= $isAdmin ? 'sm:grid-cols-3' : 'sm:grid-cols-2' ?> gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Actual Charged Fee (<?= APP_CURRENCY ?>)</label>
                             <input type="number" step="0.01" name="actual_price" id="inpActualPrice" required 
+                                   class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Laboratory Fee (<?= APP_CURRENCY ?>)</label>
+                            <input type="number" step="0.01" min="0" name="lab_fee" value="0.00" placeholder="0.00"
                                    class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold">
                         </div>
 
@@ -346,8 +553,9 @@ if (count($guestParts) === 2) {
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Commission Split %</label>
                                 <select name="custom_commission_rate" id="selCommRate" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                    <option value="" selected>Auto (Dentist Rule)</option>
                                     <option value="20">20% Dentist / 80% Clinic</option>
-                                    <option value="30" selected>30% Dentist / 70% Clinic</option>
+                                    <option value="30">30% Dentist / 70% Clinic</option>
                                     <option value="40">40% Dentist / 60% Clinic</option>
                                     <option value="50">50% Dentist / 50% Clinic</option>
                                 </select>
@@ -355,10 +563,19 @@ if (count($guestParts) === 2) {
                         <?php endif; ?>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Clinical Notes (Tooth #, surfaces, observations)</label>
-                        <input type="text" name="notes" placeholder="e.g. Tooth #36 occlusal surface composite filling" 
-                               class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Fee Classification</label>
+                            <select name="fee_category" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                <option value="original">Original / Plan Procedure</option>
+                                <option value="additional">Additional Fee (e.g., Extraction, Bracket Loss)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Clinical Notes (Tooth #, surfaces, observations)</label>
+                            <input type="text" name="notes" placeholder="e.g. Tooth #36 occlusal surface composite filling" 
+                                   class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                        </div>
                     </div>
 
                     <div class="flex justify-end space-x-2">
@@ -409,8 +626,13 @@ if (count($guestParts) === 2) {
                                             <span class="block text-[10px] text-slate-400 font-normal"><?= htmlspecialchars($pt['notes']) ?></span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">Dr. <?= htmlspecialchars($pt['dentist_name']) ?></td>
-                                    <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap"><?= APP_CURRENCY ?><?= number_format($pt['actual_price'], 2) ?></td>
+                                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap"><?= htmlspecialchars((stripos(trim($pt['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $pt['dentist_name']) ?></td>
+                                    <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
+                                        <?= APP_CURRENCY ?><?= number_format($pt['actual_price'], 2) ?>
+                                        <?php if ((float)($pt['lab_fee'] ?? 0) > 0): ?>
+                                            <span class="block text-[10px] text-amber-700 font-normal">Lab: -<?= APP_CURRENCY ?><?= number_format($pt['lab_fee'], 2) ?></span>
+                                        <?php endif; ?>
+                                    </td>
                                     
                                     <?php if ($isAdmin): ?>
                                         <td class="py-2.5 px-3 text-center font-bold text-teal-600 whitespace-nowrap"><?= (int)$pt['commission_rate'] ?>%</td>
@@ -425,10 +647,9 @@ if (count($guestParts) === 2) {
                                                     <input type="hidden" name="id" value="<?= $pt['id'] ?>">
                                                     <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
                                                     <select name="commission_rate" class="p-1 text-[10px] bg-white border border-slate-200 rounded font-bold text-teal-700">
-                                                        <option value="20" <?= (int)$pt['commission_rate'] === 20 ? 'selected' : '' ?>>20%</option>
-                                                        <option value="30" <?= (int)$pt['commission_rate'] === 30 ? 'selected' : '' ?>>30%</option>
-                                                        <option value="40" <?= (int)$pt['commission_rate'] === 40 ? 'selected' : '' ?>>40%</option>
-                                                        <option value="50" <?= (int)$pt['commission_rate'] === 50 ? 'selected' : '' ?>>50%</option>
+                                                        <?php foreach ([20, 25, 30, 35, 40, 45, 50] as $rOpt): ?>
+                                                            <option value="<?= $rOpt ?>" <?= (int)$pt['commission_rate'] === $rOpt ? 'selected' : '' ?>><?= $rOpt ?>%</option>
+                                                        <?php endforeach; ?>
                                                     </select>
                                                     <button type="submit" title="Confirm and release split" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs whitespace-nowrap transition">
                                                         Confirm
@@ -437,7 +658,7 @@ if (count($guestParts) === 2) {
                                             <?php endif; ?>
                                         </td>
                                         <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                                            <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>)" 
+                                            <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>, <?= (float)($pt['lab_fee'] ?? 0) ?>)" 
                                                     class="inline-flex items-center space-x-1 px-2 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded border border-slate-200 whitespace-nowrap transition">
                                                 <i data-lucide="calculator" class="w-3 h-3"></i>
                                                 <span>View Math</span>
@@ -464,7 +685,7 @@ if (count($guestParts) === 2) {
                                         </td>
                                         <td class="py-2.5 px-3 text-center whitespace-nowrap">
                                             <?php if ($isConfirmed): ?>
-                                                <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>)" 
+                                                <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>, <?= (float)($pt['lab_fee'] ?? 0) ?>)" 
                                                         class="inline-flex items-center space-x-1 px-2 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded border border-slate-200 whitespace-nowrap transition">
                                                     <i data-lucide="calculator" class="w-3 h-3"></i>
                                                     <span>Breakdown</span>
@@ -492,12 +713,44 @@ if (count($guestParts) === 2) {
             </div>
         </div>
 
-        <!-- Dental Supply Usage Tracking (Explicit Assistant Feature) -->
+        <!-- Doctor's Consultation Notes (#8) -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center justify-between mb-3">
                 <div>
-                    <h3 class="text-base font-bold text-slate-900">Dental Supplies Consumed (Assistant Log)</h3>
-                    <p class="text-xs text-slate-500">Track supplies utilized during treatment to deduct clinic inventory.</p>
+                    <h3 class="text-base font-bold text-slate-900">Doctor's Consultation Notes</h3>
+                    <p class="text-xs text-slate-500">Clinical findings, diagnosis, or post-visit instructions recorded for this consultation.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider">
+                    Per Consultation
+                </span>
+            </div>
+
+            <?php if ($isDoctor || $isAdmin): ?>
+                <form action="<?= BASE_URL ?>/index.php?page=appointment_save_doctor_notes" method="POST" class="space-y-3">
+                    <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                    <textarea name="doctor_notes" rows="4"
+                              placeholder="Enter doctor's consultation notes, diagnosis, tooth observations, or follow-up plan..."
+                              class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-500"><?= htmlspecialchars($appointment['doctor_notes'] ?? '') ?></textarea>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition cursor-pointer">
+                            Save Doctor's Notes
+                        </button>
+                    </div>
+                </form>
+            <?php else: ?>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+                    <?= !empty($appointment['doctor_notes']) ? nl2br(htmlspecialchars($appointment['doctor_notes'])) : '<span class="text-slate-400 italic">No doctor consultation notes recorded for this visit yet.</span>' ?>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <?php if (in_array($userRole, ['assistant', 'admin'])): ?>
+        <!-- Dental Supply, Tools & Materials Usage Tracking (Assistant & Admin Only — Excluded from Dentists) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Supplies, Tools &amp; Materials Used (Assistant Log)</h3>
+                    <p class="text-xs text-slate-500">Assistant prepares tools based on procedure and logs items used to deduct clinic mother inventory.</p>
                 </div>
                 <button onclick="document.getElementById('addSupplyUsageForm').classList.toggle('hidden')" 
                         class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition">
@@ -506,40 +759,95 @@ if (count($guestParts) === 2) {
                 </button>
             </div>
 
-            <!-- Supply Usage Entry Form -->
+            <!-- Assistant 1-Click Procedure Tool Preparation (Auto-Deduct from Mother Inventory) -->
+            <div class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <form action="<?= BASE_URL ?>/index.php?page=inventory_prepare_procedure" method="POST" class="flex flex-col sm:flex-row sm:items-end gap-3 text-xs">
+                    <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                    <div class="flex-1">
+                        <label class="block font-bold text-slate-700 mb-1">Prepare Default Tools &amp; Materials by Procedure</label>
+                        <select name="treatment_id" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                            <option value="">-- Select Procedure to Auto-Prepare &amp; Deduct Tools --</option>
+                            <?php foreach ($activeTreatments as $trtOpt):
+                                $hasTpl = !empty($procedureTemplates[(int)$trtOpt['id']]);
+                            ?>
+                                <option value="<?= (int)$trtOpt['id'] ?>">
+                                    <?= htmlspecialchars($trtOpt['treatment_name']) ?><?= $hasTpl ? ' (Template Ready)' : '' ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <button type="submit" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg whitespace-nowrap transition cursor-pointer">
+                        Prepare &amp; Deduct from Inventory
+                    </button>
+                </form>
+            </div>
+
+            <!-- Supply Usage Entry Form (Multi-Item Batch + Procedure Link) -->
             <div id="addSupplyUsageForm" class="hidden mb-6 p-4 bg-slate-50 border border-slate-200 rounded-xl">
                 <form action="<?= BASE_URL ?>/index.php?page=inventory_record_usage" method="POST" class="space-y-3">
                     <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
                     <input type="hidden" name="patient_id" value="<?= $appointment['patient_id'] ?? '' ?>">
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Select Supply Item</label>
-                            <select name="supply_id" id="selSupplyItem" onchange="onSupplySelected(this)" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
-                                <option value="">-- Choose Item From Clinic Inventory --</option>
-                                <?php foreach ($availableSupplies as $sup): 
-                                    $stock = (int)$sup['current_stock'];
-                                    $reorder = (int)$sup['reorder_level'];
-                                    $stockTag = ($stock <= 0) ? ' [OUT OF STOCK]' : (($stock <= $reorder) ? ' [LOW STOCK]' : '');
-                                ?>
-                                    <option value="<?= $sup['id'] ?>" data-stock="<?= $stock ?>" data-unit="<?= htmlspecialchars($sup['unit_of_measure']) ?>" <?= $stock <= 0 ? 'disabled' : '' ?>>
-                                        <?= htmlspecialchars($sup['item_name']) ?> — <?= $stock ?> <?= htmlspecialchars($sup['unit_of_measure']) ?> available<?= $stockTag ?>
+                    <?php if (!empty($performedTreatments)): ?>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">For Dentist Procedure (Optional)</label>
+                            <select name="appointment_treatment_id" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                <option value="">-- General Session Materials / Tools --</option>
+                                <?php foreach ($performedTreatments as $ptOpt): ?>
+                                    <option value="<?= (int)$ptOpt['id'] ?>">
+                                        <?= htmlspecialchars($ptOpt['treatment_name']) ?> (<?= htmlspecialchars((stripos(trim($ptOpt['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $ptOpt['dentist_name']) ?>)
                                     </option>
                                 <?php endforeach; ?>
                             </select>
-                            <div id="supplyStockNotice" class="text-[11px] font-semibold mt-1 hidden"></div>
                         </div>
+                    <?php endif; ?>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Quantity Used</label>
-                            <input type="number" min="1" name="quantity_used" id="inpSupplyQty" value="1" required 
-                                   class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                    <div id="supplyRowsContainer" class="space-y-2.5">
+                        <div class="supply-row grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
+                            <div class="sm:col-span-8">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Material / Tool Item</label>
+                                <select name="supply_ids[]" onchange="onSupplySelected(this)" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                    <option value="">-- Choose Item From Clinic Inventory --</option>
+                                    <?php foreach ($availableSupplies as $sup): 
+                                        $stock = (int)$sup['current_stock'];
+                                        $reorder = (int)$sup['reorder_level'];
+                                        $typeTag = ($sup['item_type'] ?? 'Material') === 'Tool' ? '[Tool] ' : '';
+                                        $stockTag = ($stock <= 0) ? ' [OUT OF STOCK]' : (($stock <= $reorder) ? ' [LOW STOCK]' : '');
+                                    ?>
+                                        <option value="<?= $sup['id'] ?>" data-stock="<?= $stock ?>" data-unit="<?= htmlspecialchars($sup['unit_of_measure']) ?>" <?= $stock <= 0 ? 'disabled' : '' ?>>
+                                            <?= $typeTag . htmlspecialchars($sup['item_name']) ?> — <?= $stock ?> <?= htmlspecialchars($sup['unit_of_measure']) ?> available<?= $stockTag ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <div id="supplyStockNotice" class="supply-stock-notice text-[11px] font-semibold mt-1 hidden"></div>
+                            </div>
+
+                            <div class="sm:col-span-3">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Quantity Used</label>
+                                <input type="number" min="1" name="quantities[]" value="1" required 
+                                       class="supply-qty-input w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                            </div>
+
+                            <div class="sm:col-span-1 sm:pt-6 flex justify-end">
+                                <button type="button" onclick="removeSupplyBatchRow(this)" title="Remove row"
+                                        class="hidden remove-supply-row p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
                     <div>
+                        <button type="button" onclick="addSupplyBatchRow()"
+                                class="inline-flex items-center space-x-1 text-xs font-semibold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-lg border border-teal-200 transition cursor-pointer">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Add Another Material / Tool</span>
+                        </button>
+                    </div>
+
+                    <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Usage Notes / Details</label>
-                        <input type="text" name="notes" placeholder="e.g. 2 carpules for local infiltration" 
+                        <input type="text" name="notes" placeholder="e.g. 2 carpules for local infiltration, 1 pair gloves" 
                                class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
                     </div>
 
@@ -547,8 +855,8 @@ if (count($guestParts) === 2) {
                         <button type="button" onclick="document.getElementById('addSupplyUsageForm').classList.add('hidden')" class="px-3 py-1.5 bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">
                             Cancel
                         </button>
-                        <button type="submit" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg">
-                            Log Consumption
+                        <button type="submit" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg cursor-pointer">
+                            Log &amp; Deduct Stock
                         </button>
                     </div>
                 </form>
@@ -573,7 +881,12 @@ if (count($guestParts) === 2) {
                         <?php else: ?>
                             <?php foreach ($suppliesUsed as $su): ?>
                                 <tr class="hover:bg-slate-50 transition">
-                                    <td class="py-2.5 px-3 font-semibold text-slate-800 min-w-[150px]"><?= htmlspecialchars($su['item_name']) ?></td>
+                                    <td class="py-2.5 px-3 font-semibold text-slate-800 min-w-[150px]">
+                                        <?= htmlspecialchars($su['item_name']) ?>
+                                        <?php if (!empty($su['procedure_name'])): ?>
+                                            <span class="block text-[10px] text-teal-700 font-normal">For: <?= htmlspecialchars($su['procedure_name']) ?></span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td class="py-2.5 px-3 text-center font-bold text-teal-700 whitespace-nowrap"><?= $su['quantity_used'] ?> <?= htmlspecialchars($su['unit_of_measure']) ?></td>
                                     <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap"><?= htmlspecialchars($su['recorded_by_name']) ?></td>
                                     <td class="py-2.5 px-3 text-slate-400"><?= htmlspecialchars($su['notes'] ?: '-') ?></td>
@@ -584,6 +897,7 @@ if (count($guestParts) === 2) {
                 </table>
             </div>
         </div>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -593,17 +907,15 @@ function updatePriceFromTreatment(select) {
     if (opt && opt.dataset.price) {
         const inpPrice = document.getElementById('inpActualPrice');
         if (inpPrice) inpPrice.value = opt.dataset.price;
-        const selRate = document.getElementById('selCommRate');
-        if (selRate && opt.dataset.rate) {
-            selRate.value = parseInt(opt.dataset.rate, 10);
-        }
     }
 }
 
 function onSupplySelected(select) {
     const opt = select.options[select.selectedIndex];
-    const notice = document.getElementById('supplyStockNotice');
-    const qtyInput = document.getElementById('inpSupplyQty');
+    const row = select.closest('.supply-row');
+    if (!row) return;
+    const notice = row.querySelector('.supply-stock-notice');
+    const qtyInput = row.querySelector('.supply-qty-input');
     if (!notice || !qtyInput) return;
 
     if (opt && opt.value && opt.dataset.stock !== undefined) {
@@ -612,17 +924,73 @@ function onSupplySelected(select) {
         qtyInput.max = stock;
         notice.classList.remove('hidden');
         if (stock <= 0) {
-            notice.className = 'text-[11px] font-semibold mt-1 text-rose-600';
+            notice.className = 'supply-stock-notice text-[11px] font-semibold mt-1 text-rose-600';
             notice.textContent = '❌ Out of stock in clinic inventory.';
         } else if (stock <= 10) {
-            notice.className = 'text-[11px] font-semibold mt-1 text-amber-600';
+            notice.className = 'supply-stock-notice text-[11px] font-semibold mt-1 text-amber-600';
             notice.textContent = `⚠️ Available in clinic inventory: ${stock} ${unit} (Low Stock)`;
         } else {
-            notice.className = 'text-[11px] font-semibold mt-1 text-emerald-600';
+            notice.className = 'supply-stock-notice text-[11px] font-semibold mt-1 text-emerald-600';
             notice.textContent = `✓ Available in clinic inventory: ${stock} ${unit}`;
         }
     } else {
         notice.classList.add('hidden');
+    }
+}
+
+function addSupplyBatchRow() {
+    const container = document.getElementById('supplyRowsContainer');
+    if (!container) return;
+    const firstRow = container.querySelector('.supply-row');
+    if (!firstRow) return;
+    const clone = firstRow.cloneNode(true);
+    const sel = clone.querySelector('select');
+    if (sel) sel.selectedIndex = 0;
+    const qty = clone.querySelector('.supply-qty-input');
+    if (qty) {
+        qty.value = 1;
+        qty.removeAttribute('max');
+    }
+    const notice = clone.querySelector('.supply-stock-notice');
+    if (notice) {
+        notice.classList.add('hidden');
+        notice.textContent = '';
+    }
+    const rmBtn = clone.querySelector('.remove-supply-row');
+    if (rmBtn) rmBtn.classList.remove('hidden');
+    container.appendChild(clone);
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function removeSupplyBatchRow(btn) {
+    const container = document.getElementById('supplyRowsContainer');
+    const row = btn.closest('.supply-row');
+    if (container && row && container.querySelectorAll('.supply-row').length > 1) {
+        row.remove();
+    }
+}
+
+function addTreatmentSupplyRow() {
+    const container = document.getElementById('treatmentSupplyRowsContainer');
+    if (!container) return;
+    const firstRow = container.querySelector('.trt-supply-row');
+    if (!firstRow) return;
+    const clone = firstRow.cloneNode(true);
+    const sel = clone.querySelector('select');
+    if (sel) sel.selectedIndex = 0;
+    const qty = clone.querySelector('.trt-supply-qty');
+    if (qty) qty.value = 1;
+    const rmBtn = clone.querySelector('.remove-trt-supply-row');
+    if (rmBtn) rmBtn.classList.remove('hidden');
+    container.appendChild(clone);
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function removeTreatmentSupplyRow(btn) {
+    const container = document.getElementById('treatmentSupplyRowsContainer');
+    const row = btn.closest('.trt-supply-row');
+    if (container && row && container.querySelectorAll('.trt-supply-row').length > 1) {
+        row.remove();
     }
 }
 </script>

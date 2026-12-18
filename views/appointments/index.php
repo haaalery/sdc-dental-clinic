@@ -2,6 +2,7 @@
 $pageTitle = 'Appointments Management';
 require_once __DIR__ . '/../layouts/header.php';
 
+$filterSearch = $_GET['search'] ?? '';
 $filterStatus = $_GET['status'] ?? '';
 $filterDate = $_GET['date'] ?? '';
 ?>
@@ -21,10 +22,53 @@ $filterDate = $_GET['date'] ?? '';
     </div>
 </div>
 
-<!-- Filters Bar -->
+<!-- Successful Patients Summary (Visible to Receptionist & Admin) -->
+<?php if (!empty($patientStats) && is_array($patientStats)): ?>
+<div class="mb-6 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+    <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center space-x-2">
+            <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Successful Patients (Completed Appointments)</h3>
+        </div>
+        <span class="text-[11px] text-slate-400">Day · Week · Month · Year</span>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="font-semibold text-slate-600">Today</span>
+            <span class="font-mono text-base font-extrabold text-slate-900"><?= (int)$patientStats['day'] ?></span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="font-semibold text-slate-600">This Week</span>
+            <span class="font-mono text-base font-extrabold text-slate-900"><?= (int)$patientStats['week'] ?></span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="font-semibold text-slate-600">This Month</span>
+            <span class="font-mono text-base font-extrabold text-slate-900"><?= (int)$patientStats['month'] ?></span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="font-semibold text-slate-600">This Year</span>
+            <span class="font-mono text-base font-extrabold text-slate-900"><?= (int)$patientStats['year'] ?></span>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+<!-- Filters & Search Bar -->
 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mb-6">
-    <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+    <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
         <input type="hidden" name="page" value="appointments">
+
+        <div>
+            <label class="block font-semibold text-slate-600 mb-1">Search Client</label>
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                </span>
+                <input type="text" name="search" value="<?= htmlspecialchars($filterSearch) ?>" 
+                       placeholder="Name, APT code, phone, concern..." 
+                       class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500">
+            </div>
+        </div>
 
         <div>
             <label class="block font-semibold text-slate-600 mb-1">Date</label>
@@ -90,15 +134,15 @@ $filterDate = $_GET['date'] ?? '';
                     </tr>
                 <?php else: ?>
                     <?php foreach ($appointments as $apt): 
-                        $statusColors = [
-                            'pending_confirmation' => 'bg-amber-100 text-amber-800 border-amber-200',
-                            'confirmed'            => 'bg-blue-100 text-blue-800 border-blue-200',
-                            'in_progress'          => 'bg-purple-100 text-purple-800 border-purple-200',
-                            'completed'            => 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                            'cancelled'            => 'bg-rose-100 text-rose-800 border-rose-200',
-                            'no_show'              => 'bg-slate-100 text-slate-800 border-slate-200',
+                        $statusDots = [
+                            'pending_confirmation' => 'bg-amber-500',
+                            'confirmed'            => 'bg-blue-500',
+                            'in_progress'          => 'bg-violet-500',
+                            'completed'            => 'bg-emerald-500',
+                            'cancelled'            => 'bg-rose-500',
+                            'no_show'              => 'bg-slate-400',
                         ];
-                        $badge = $statusColors[$apt['status']] ?? 'bg-slate-100 text-slate-800';
+                        $dotColor = $statusDots[$apt['status']] ?? 'bg-slate-400';
                         $patientName = $apt['patient_id'] ? ($apt['first_name'] . ' ' . $apt['last_name']) : $apt['guest_name'];
                     ?>
                         <tr class="hover:bg-slate-50/80 transition">
@@ -116,10 +160,11 @@ $filterDate = $_GET['date'] ?? '';
                                 </p>
                             </td>
                             <td class="py-3 px-4 whitespace-nowrap">
-                                <span class="font-medium text-slate-800 block">Dr. <?= htmlspecialchars($apt['assigned_dentist_name'] ?? 'Not Assigned') ?></span>
+                                <?php $asgnName = $apt['assigned_dentist_name'] ?? 'Not Assigned'; ?>
+                                <span class="font-medium text-slate-800 block"><?= htmlspecialchars((stripos(trim($asgnName), 'Dr.') === 0 || $asgnName === 'Not Assigned' ? '' : 'Dr. ') . $asgnName) ?></span>
                                 <?php if (!empty($apt['preferred_dentist_name']) && $apt['preferred_dentist_name'] !== $apt['assigned_dentist_name']): ?>
                                     <span class="text-[10px] text-amber-600 block" title="Reassigned from preferred dentist">
-                                        (Pref: Dr. <?= htmlspecialchars($apt['preferred_dentist_name']) ?>)
+                                        (Pref: <?= htmlspecialchars((stripos(trim($apt['preferred_dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $apt['preferred_dentist_name']) ?>)
                                     </span>
                                 <?php endif; ?>
                             </td>
@@ -127,8 +172,9 @@ $filterDate = $_GET['date'] ?? '';
                                 <span class="capitalize text-slate-500"><?= str_replace('_', ' ', $apt['source']) ?></span>
                             </td>
                             <td class="py-3 px-4 whitespace-nowrap">
-                                <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border whitespace-nowrap <?= $badge ?>">
-                                    <?= str_replace('_', ' ', $apt['status']) ?>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 capitalize whitespace-nowrap shadow-2xs">
+                                    <span class="w-1.5 h-1.5 rounded-full <?= $dotColor ?>"></span>
+                                    <span><?= str_replace('_', ' ', $apt['status']) ?></span>
                                 </span>
                             </td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">

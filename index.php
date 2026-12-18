@@ -18,6 +18,7 @@ require_once __DIR__ . '/controllers/ExpenseController.php';
 require_once __DIR__ . '/controllers/InventoryController.php';
 require_once __DIR__ . '/controllers/ReportController.php';
 require_once __DIR__ . '/controllers/NotificationController.php';
+require_once __DIR__ . '/controllers/AdminController.php';
 
 // Auto-check Database Connection
 try {
@@ -42,6 +43,15 @@ switch ($page) {
         break;
     case 'logout':
         (new AuthController())->logout();
+        break;
+    case 'profile':
+        (new AuthController())->profile();
+        break;
+    case 'profile_avatar':
+        (new AuthController())->uploadAvatar();
+        break;
+    case 'profile_update':
+        (new AuthController())->updateProfile();
         break;
 
     // Dashboards
@@ -71,6 +81,18 @@ switch ($page) {
     case 'appointment_status':
         (new AppointmentController())->updateStatus();
         break;
+    case 'appointment_log_materials':
+        (new AppointmentController())->logDentistMaterials();
+        break;
+    case 'appointment_link_existing':
+        (new AppointmentController())->linkExistingPatient();
+        break;
+    case 'appointment_assign_assistant':
+        (new AppointmentController())->assignAssistant();
+        break;
+    case 'appointment_save_doctor_notes':
+        (new AppointmentController())->saveDoctorNotes();
+        break;
 
     // Patients EMR
     case 'patients':
@@ -91,6 +113,12 @@ switch ($page) {
     case 'patient_delete_file':
         (new PatientController())->deleteFile();
         break;
+    case 'patient_save_clinical':
+        (new PatientController())->saveClinical();
+        break;
+    case 'patient_retention_purge':
+        (new PatientController())->retentionPurge();
+        break;
 
     // Treatments & Performed Procedures
     case 'treatments':
@@ -101,6 +129,38 @@ switch ($page) {
         break;
     case 'treatment_update':
         (new TreatmentController())->update();
+        break;
+    case 'treatment_propose':
+        (new TreatmentController())->propose();
+        break;
+    case 'treatment_approve':
+        (new TreatmentController())->approveProposal();
+        break;
+    case 'treatment_reject':
+        (new TreatmentController())->rejectProposal();
+        break;
+    case 'dentist_rates':
+        (new TreatmentController())->dentistRates();
+        break;
+    case 'dentist_rates_save':
+        (new TreatmentController())->saveDentistRates();
+        break;
+
+    // Admin: Doctors & Branches Management
+    case 'admin_doctors':
+        (new AdminController())->doctors();
+        break;
+    case 'admin_doctor_store':
+        (new AdminController())->storeDoctor();
+        break;
+    case 'admin_branches':
+        (new AdminController())->branches();
+        break;
+    case 'admin_branch_store':
+        (new AdminController())->storeBranch();
+        break;
+    case 'admin_branch_toggle':
+        (new AdminController())->toggleBranch();
         break;
     case 'treatment_record_performed':
         (new TreatmentController())->recordPerformed();
@@ -121,6 +181,18 @@ switch ($page) {
         break;
     case 'record_payment':
         (new BillingController())->recordPayment();
+        break;
+    case 'billing_request_discount':
+        (new BillingController())->requestDiscount();
+        break;
+    case 'billing_decide_discount':
+        (new BillingController())->decideDiscount();
+        break;
+    case 'billing_create_plan':
+        (new BillingController())->createPaymentPlan();
+        break;
+    case 'billing_pay_plan':
+        (new BillingController())->recordPlanInstallment();
         break;
     case 'receipt':
         (new BillingController())->receipt();
@@ -149,6 +221,9 @@ switch ($page) {
         break;
     case 'inventory_record_usage':
         (new InventoryController())->recordUsage();
+        break;
+    case 'inventory_prepare_procedure':
+        (new InventoryController())->prepareProcedureTools();
         break;
 
     // Reports & Commissions

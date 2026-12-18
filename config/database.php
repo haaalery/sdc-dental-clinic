@@ -85,6 +85,111 @@ class Database {
                 `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 INDEX `idx_notif_user` (`user_id`, `role`, `is_read`, `created_at`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+            // 7. Ensure treatments supports dentist proposal & admin approval workflow
+            $approvalCol = self::$instance->query("SHOW COLUMNS FROM `treatments` LIKE 'approval_status'")->fetch();
+            if (!$approvalCol) {
+                self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `approval_status` ENUM('approved', 'pending', 'rejected') NOT NULL DEFAULT 'approved' AFTER `is_active`");
+                self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `proposed_by` INT NULL AFTER `approval_status`");
+                self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `approved_by` INT NULL AFTER `proposed_by`");
+                self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `rejection_reason` VARCHAR(255) NULL AFTER `approved_by`");
+                self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `approved_at` TIMESTAMP NULL AFTER `rejection_reason`");
+            }
+
+            // 8. Ensure users supports profile avatar
+            $avatarCol = self::$instance->query("SHOW COLUMNS FROM `users` LIKE 'avatar_path'")->fetch();
+            if (!$avatarCol) {
+                self::$instance->exec("ALTER TABLE `users` ADD COLUMN `avatar_path` VARCHAR(255) NULL DEFAULT NULL AFTER `phone`");
+            }
+
+            // 9. Ensure appointment_treatments supports lab_fee
+            $labCol = self::$instance->query("SHOW COLUMNS FROM `appointment_treatments` LIKE 'lab_fee'")->fetch();
+            if (!$labCol) {
+                self::$instance->exec("ALTER TABLE `appointment_treatments` ADD COLUMN `lab_fee` DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER `actual_price`");
+            }
+
+            // 10. Ensure patients supports PDA Medical History, Contract tracking, and 3-year purge timestamp
+            $pdaCol = self::$instance->query("SHOW COLUMNS FROM `patients` LIKE 'pda_medical_history'")->fetch();
+            if (!$pdaCol) {
+                self::$instance->exec("ALTER TABLE `patients` ADD COLUMN `pda_medical_history` TEXT NULL AFTER `medical_history`");
+                self::$instance->exec("ALTER TABLE `patients` ADD COLUMN `contract_signed` TINYINT(1) NOT NULL DEFAULT 0 AFTER `pda_medical_history`");
+                self::$instance->exec("ALTER TABLE `patients` ADD COLUMN `contract_signed_at` DATE NULL AFTER `contract_signed`");
+                self::$instance->exec("ALTER TABLE `patients` ADD COLUMN `contract_notes` VARCHAR(255) NULL AFTER `contract_signed_at`");
+                self::$instance->exec("ALTER TABLE `patients` ADD COLUMN `medical_history_purged_at` TIMESTAMP NULL AFTER `contract_notes`");
+            }
+
+            // 11. Ensure patient_files supports document_type (Contract, PDA Medical History, X-Ray, Other)
+            $docTypeCol = self::$instance->query("SHOW COLUMNS FROM `patient_files` LIKE 'document_type'")->fetch();
+            if (!$docTypeCol) {
+                self::$instance->exec("ALTER TABLE `patient_files` ADD COLUMN `document_type` ENUM('Contract', 'PDA Medical History', 'X-Ray', 'Other') NOT NULL DEFAULT 'Other' AFTER `file_type`");
+            }
+
+            // 12. Ensure supplies supports item_type (Material vs Tool)
+            $itemTypeCol = self::$instance->query("SHOW COLUMNS FROM `supplies` LIKE 'item_type'")->fetch();
+            if (!$itemTypeCol) {
+                self::$instance->exec("ALTER TABLE `supplies` ADD COLUMN `item_type` ENUM('Material', 'Tool') NOT NULL DEFAULT 'Material' AFTER `category`");
+            }
+
+            // 13. Ensure dentist_commission_rules table exists & seed Dr. Zack, Dr. Sison, Dr. Marwa rules
+            self::$instance->exec("CREATE TABLE IF NOT EXISTS `dentist_commission_rules` (
+                `id` INT AUTO_INCREMENT PRIMARY KEY,
+                `dentist_id` INT NOT NULL,
+                `category` VARCHAR(80) NOT NULL,
+                `commission_rate` DECIMAL(5,2) NOT NULL,
+                UNIQUE KEY `uniq_dentist_cat` (`dentist_id`, `category`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+            $ruleCount = (int)self::$instance->query("SELECT COUNT(*) FROM `dentist_commission_rules`")->fetchColumn();
+            if ($ruleCount === 0) {
+                $demoHash = password_hash('password123', PASSWORD_BCRYPT);
+                $clinicDoctors = [
+                    ['username' => 'dr.zack',  'name' => 'Dr. Zack, DMD',  'email' => 'zack@sdcdental.com',  'spec' => 'General Dentistry & Oral Surgery', 'rate' => 30.00, 'surgery50' => true],
+                    ['username' => 'dr.sison', 'name' => 'Dr. Sison, DMD', 'email' => 'sison@sdcdental.com', 'spec' => 'General Dentistry & Oral Surgery', 'rate' => 30.00, 'surgery50' => true],
+                    ['username' => 'dr.marwa', 'name' => 'Dr. Marwa, DMD', 'email' => 'marwa@sdcdental.com', 'spec' => 'General Dentistry',                'rate' => 20.00, 'surgery50' => false],
+                ];
+                foreach ($clinicDoctors as $doc) {
+                    $uStmt = self::$instance->prepare("SELECT id FROM `users` WHERE `username` = ?");
+                    $uStmt->execute([$doc['username']]);
+                    $uId = $uStmt->fetchColumn();
+                    if (!$uId) {
+                        $insU = self::$instance->prepare("INSERT INTO `users` (`branch_id`, `role`, `username`, `password_hash`, `full_name`, `email`, `status`) VALUES (1, 'dentist', ?, ?, ?, ?, 'active')");
+                        $insU->execute([$doc['username'], $demoHash, $doc['name'], $doc['email']]);
+                        $uId = self::$instance->lastInsertId();
+                    }
+                    $dStmt = self::$instance->prepare("SELECT id FROM `dentists` WHERE `user_id` = ?");
+                    $dStmt->execute([$uId]);
+                    $dId = $dStmt->fetchColumn();
+                    if (!$dId) {
+                        $insD = self::$instance->prepare("INSERT INTO `dentists` (`user_id`, `license_no`, `specialization`, `default_commission_rate`) VALUES (?, ?, ?, ?)");
+                        $insD->execute([$uId, 'PRC-' . strtoupper(substr($doc['username'], 3)) . '-01', $doc['spec'], $doc['rate']]);
+                        $dId = self::$instance->lastInsertId();
+                    } else {
+                        $updD = self::$instance->prepare("UPDATE `dentists` SET `default_commission_rate` = ? WHERE `id` = ?");
+                        $updD->execute([$doc['rate'], $dId]);
+                    }
+                    if ($doc['surgery50']) {
+                        foreach (['Oral Surgery', 'Surgery', 'Extraction'] as $catRule) {
+                            $insR = self::$instance->prepare("INSERT IGNORE INTO `dentist_commission_rules` (`dentist_id`, `category`, `commission_rate`) VALUES (?, ?, 50.00)");
+                            $insR->execute([$dId, $catRule]);
+                        }
+                    }
+                }
+            }
+
+            // 14. Ensure dentist_treatment_rates table exists (per-dentist x per-treatment custom %)
+            self::$instance->exec("CREATE TABLE IF NOT EXISTS `dentist_treatment_rates` (
+                `id` INT AUTO_INCREMENT PRIMARY KEY,
+                `dentist_id` INT NOT NULL,
+                `treatment_id` INT NOT NULL,
+                `commission_rate` DECIMAL(5,2) NOT NULL,
+                UNIQUE KEY `uniq_dentist_treatment` (`dentist_id`, `treatment_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+            // 15. Ensure patient_supply_usage supports appointment_treatment_id link
+            $psuCol = self::$instance->query("SHOW COLUMNS FROM `patient_supply_usage` LIKE 'appointment_treatment_id'")->fetch();
+            if (!$psuCol) {
+                self::$instance->exec("ALTER TABLE `patient_supply_usage` ADD COLUMN `appointment_treatment_id` INT NULL AFTER `appointment_id`");
+            }
         } catch (Throwable $e) {
             // Gracefully ignore if tables do not exist yet or privileges restricted
         }

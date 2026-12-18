@@ -95,16 +95,24 @@
                     <span class="text-slate-500">1. Actual Treatment Price:</span>
                     <span id="tModActualPrice" class="font-bold text-slate-800">₱0.00</span>
                 </div>
+                <div id="tModLabFeeRow" class="flex justify-between hidden">
+                    <span class="text-amber-700">2. Less Laboratory Fee:</span>
+                    <span id="tModLabFee" class="font-bold text-amber-700">-₱0.00</span>
+                </div>
                 <div class="flex justify-between">
-                    <span class="text-slate-500">2. Commission Split Rate:</span>
+                    <span class="text-slate-500">Commissionable Amount:</span>
+                    <span id="tModCommissionable" class="font-bold text-slate-800">₱0.00</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Commission Split Rate:</span>
                     <span id="tModCommissionRate" class="font-bold text-teal-600">0%</span>
                 </div>
                 <div class="flex justify-between text-emerald-700 bg-emerald-50 p-2 rounded">
-                    <span>Dentist Share (Price × Rate%):</span>
+                    <span>Dentist Share (Net × Rate%):</span>
                     <span id="tModDentistShare" class="font-bold">₱0.00</span>
                 </div>
                 <div class="flex justify-between text-slate-800 bg-slate-100 p-2 rounded">
-                    <span>Clinic Share (Price - Dentist Share):</span>
+                    <span>Clinic Share (Net - Dentist Share):</span>
                     <span id="tModClinicShare" class="font-bold">₱0.00</span>
                 </div>
             </div>

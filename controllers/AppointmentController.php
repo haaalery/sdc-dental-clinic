@@ -19,6 +19,9 @@ class AppointmentController {
         $user = Session::user();
 
         $filters = [];
+        if (!empty($_GET['search'])) {
+            $filters['search'] = trim($_GET['search']);
+        }
         if (!empty($_GET['date'])) {
             $filters['date'] = $_GET['date'];
         }
@@ -41,6 +44,12 @@ class AppointmentController {
         $appointments = Appointment::getAll($filters);
         $dentists = User::getAllDentists();
         $branches = User::getAllBranches();
+        $patientStats = null;
+        if (in_array($user['role'], ['admin', 'front_desk'], true)) {
+            require_once __DIR__ . '/../models/Report.php';
+            $statBranchId = !empty($filters['branch_id']) ? (int)$filters['branch_id'] : null;
+            $patientStats = Report::getSuccessfulPatientsSummary($statBranchId);
+        }
 
         require_once __DIR__ . '/../views/appointments/index.php';
     }
@@ -128,8 +137,28 @@ class AppointmentController {
         $dentists = User::getAllDentists();
         $invoice = Invoice::findByAppointment($id);
         $payments = $invoice ? Invoice::getPaymentsByInvoice($invoice['id']) : [];
+        $feeBreakdown = $invoice ? Invoice::getFeeBreakdown((int)$invoice['id']) : null;
+        $prevBalances = !empty($appointment['patient_id'])
+            ? Invoice::getPatientPreviousBalances((int)$appointment['patient_id'], $id)
+            : ['invoices' => [], 'total_previous_balance' => 0.0];
+        $possibleMatches = [];
+        $allPatientsForLink = [];
+        if (empty($appointment['patient_id'])) {
+            $codeHint = null;
+            if (!empty($appointment['notes']) && preg_match('/PAT-\d{4}-\d+/i', $appointment['notes'], $m)) {
+                $codeHint = $m[0];
+            }
+            $possibleMatches = Patient::findPossibleMatches(
+                (string)($appointment['guest_name'] ?? ''),
+                (string)($appointment['guest_phone'] ?? ''),
+                $codeHint
+            );
+            $allPatientsForLink = Patient::getAll();
+        }
         $suppliesUsed = Supply::getUsageByAppointment($id);
         $availableSupplies = Supply::getActive();
+        $assistants = User::getAllAssistants();
+        $procedureTemplates = Supply::getAllTemplatesSummary();
 
         require_once __DIR__ . '/../views/appointments/view.php';
     }
@@ -145,8 +174,13 @@ class AppointmentController {
         $newDentistId = (int)($_POST['new_dentist_id'] ?? 0);
         $reason = trim($_POST['reassignment_reason'] ?? '');
 
-        if (!$appointmentId || !$newDentistId || empty($reason)) {
-            Session::flash('error', 'Please provide the new dentist and reason for reassignment.');
+        $existingAppt = $appointmentId ? Appointment::findById($appointmentId) : null;
+        $isFirstAssignment = empty($existingAppt['assigned_dentist_id']);
+
+        if (!$appointmentId || !$newDentistId || (!$isFirstAssignment && empty($reason))) {
+            Session::flash('error', $isFirstAssignment
+                ? 'Please select an attending dentist to assign.'
+                : 'Please provide the new dentist and reason for reassignment.');
             header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
             exit;
         }
@@ -156,17 +190,24 @@ class AppointmentController {
         try {
             $dentistUser = Database::fetchOne("SELECT user_id FROM dentists WHERE id = ?", [$newDentistId]);
             if ($dentistUser && !empty($dentistUser['user_id'])) {
+                $notifTitle = $isFirstAssignment ? 'New Patient Assigned to You' : 'Patient Reassigned to You';
+                $notifBody  = $isFirstAssignment
+                    ? 'A patient appointment has been assigned to you.' . ($reason !== '' ? " Note: {$reason}" : '')
+                    : "A patient appointment has been reassigned to you. Reason: {$reason}";
+
                 Notification::sendToUser(
                     (int)$dentistUser['user_id'],
                     'appointment',
-                    'Patient Reassigned to You',
-                    "A patient appointment has been reassigned to you. Reason: {$reason}",
+                    $notifTitle,
+                    $notifBody,
                     BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId
                 );
             }
         } catch (Throwable $notifEx) {}
 
-        Session::flash('success', 'Dentist reassigned successfully. Reason logged for clinic audit.');
+        Session::flash('success', $isFirstAssignment
+            ? 'Dentist assigned successfully.'
+            : 'Dentist reassigned successfully. Reason logged for clinic audit.');
         header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
         exit;
     }
@@ -175,8 +216,20 @@ class AppointmentController {
         Session::requireLogin();
         $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
         $status = $_GET['status'] ?? $_POST['status'] ?? '';
+        $role = Session::role();
 
         if ($id && in_array($status, [STATUS_CONFIRMED, STATUS_IN_PROGRESS, STATUS_COMPLETED, STATUS_CANCELLED, STATUS_NO_SHOW])) {
+            if (in_array($status, [STATUS_IN_PROGRESS, STATUS_COMPLETED]) && !in_array($role, ['dentist', 'admin'])) {
+                Session::flash('error', 'Only the attending Dentist or Admin can mark an appointment In-Progress or Completed.');
+                header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $id);
+                exit;
+            }
+            if (in_array($status, [STATUS_CONFIRMED, STATUS_CANCELLED, STATUS_NO_SHOW]) && !in_array($role, ['admin', 'front_desk'])) {
+                Session::flash('error', 'Only Reception (Front Desk) or Admin can update booking confirmation status.');
+                header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $id);
+                exit;
+            }
+
             Appointment::updateStatus($id, $status);
 
             // Automatically generate or sync invoice if session is completed or in progress
@@ -212,6 +265,104 @@ class AppointmentController {
         }
 
         header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $id);
+        exit;
+    }
+
+    /**
+     * Dentist (or Admin) submits a standalone list of materials/tools needed or used for an appointment.
+     * Automatically deducts clinic inventory and notifies the Assistant.
+     */
+    public function logDentistMaterials(): void {
+        Session::requireRole(['dentist', 'admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $notes = trim($_POST['notes'] ?? '');
+        $rawSupplyIds = $_POST['supply_ids'] ?? [];
+        $rawQuantities = $_POST['quantities'] ?? [];
+
+        $usedMaterials = [];
+        $aggregatedQty = [];
+        if (is_array($rawSupplyIds) && is_array($rawQuantities)) {
+            foreach ($rawSupplyIds as $idx => $sIdRaw) {
+                $sId = (int)$sIdRaw;
+                $qty = (int)($rawQuantities[$idx] ?? 0);
+                if ($sId > 0 && $qty > 0) {
+                    $usedMaterials[] = ['supply_id' => $sId, 'quantity_used' => $qty];
+                    $aggregatedQty[$sId] = ($aggregatedQty[$sId] ?? 0) + $qty;
+                }
+            }
+        }
+
+        if (!$appointmentId || empty($usedMaterials)) {
+            Session::flash('error', 'Please select at least one material or tool with a valid quantity.');
+            header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+            exit;
+        }
+
+        try {
+            $apt = Appointment::findById($appointmentId);
+            if (!$apt) {
+                throw new Exception('Appointment not found.');
+            }
+
+            $patientId = !empty($apt['patient_id']) ? (int)$apt['patient_id'] : null;
+            $bId = !empty($apt['branch_id']) ? (int)$apt['branch_id'] : 1;
+            $currentUser = Session::user();
+
+            $materialLabels = [];
+            foreach ($aggregatedQty as $sId => $totalQty) {
+                $sup = Supply::findById($sId);
+                if (!$sup) {
+                    throw new Exception("Selected item (ID {$sId}) was not found in inventory.");
+                }
+                $materialLabels[] = "{$totalQty}x {$sup['item_name']} ({$sup['unit_of_measure']})";
+            }
+
+            $loggedSupplyIds = Supply::recordBatchUsage(
+                $appointmentId,
+                $patientId,
+                $usedMaterials,
+                (int)$currentUser['id'],
+                null,
+                $notes !== '' ? $notes : null
+            );
+
+            $aptUrl = BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId;
+            $invUrl = BASE_URL . '/index.php?page=inventory';
+            $pName = !empty($apt['first_name']) ? ($apt['first_name'] . ' ' . $apt['last_name']) : ($apt['guest_name'] ?? 'Patient');
+            $docName = $currentUser['full_name'] ?? 'Dentist';
+            $materialsSummary = implode(', ', $materialLabels);
+
+            try {
+                Notification::sendToRole(
+                    'assistant',
+                    'inventory',
+                    'Materials Listed by Dentist',
+                    "{$docName} listed materials for {$pName} ({$apt['appointment_code']}): {$materialsSummary}. Inventory stock has been automatically deducted.",
+                    $aptUrl,
+                    $bId
+                );
+
+                foreach ($loggedSupplyIds as $sId) {
+                    $supAfter = Supply::findById($sId);
+                    if ($supAfter && (int)$supAfter['current_stock'] <= (int)$supAfter['reorder_level']) {
+                        $stockMsg = "Low stock alert: {$supAfter['item_name']} has only {$supAfter['current_stock']} {$supAfter['unit_of_measure']} left.";
+                        Notification::sendToRole('assistant', 'inventory', 'Low Stock Warning', $stockMsg, $invUrl, $bId);
+                        Notification::sendToRole('admin', 'inventory', 'Low Stock Warning', $stockMsg, $invUrl, $bId);
+                    }
+                }
+            } catch (Throwable $notifEx) {}
+
+            Session::flash('success', 'Materials listed, Assistant notified, and clinic inventory stock updated.');
+        } catch (Throwable $e) {
+            Session::flash('error', 'Unable to log materials: ' . $e->getMessage());
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
         exit;
     }
 
@@ -258,6 +409,12 @@ class AppointmentController {
             $concern = 'General Dental Consultation / Checkup';
         }
 
+        $patientType = ($_POST['patient_type'] ?? 'new') === 'returning' ? 'returning' : 'new';
+        $returningCode = strtoupper(trim($_POST['returning_patient_code'] ?? ''));
+        $bookingNote = $patientType === 'returning'
+            ? ('Returning Patient Online Booking.' . ($returningCode !== '' ? " [Patient Ref: {$returningCode}]" : ''))
+            : 'New Patient Online Booking.';
+
         $data = [
             'name'                 => $fullName,
             'phone'                => $phone,
@@ -266,7 +423,7 @@ class AppointmentController {
             'dental_concern'       => $concern,
             'branch_id'            => !empty($_POST['branch_id']) ? (int)$_POST['branch_id'] : 1,
             'preferred_dentist_id' => !empty($_POST['preferred_dentist_id']) ? (int)$_POST['preferred_dentist_id'] : null,
-            'notes'                => 'Online booking submitted by patient.'
+            'notes'                => $bookingNote
         ];
 
         $appointmentId = Appointment::createOnlineBooking($data);
@@ -293,6 +450,97 @@ class AppointmentController {
         } catch (Throwable $notifEx) {}
 
         require_once __DIR__ . '/../views/portal/success.php';
+    }
+
+    /**
+     * Link an Online Guest appointment to an existing permanent patient record
+     */
+    public function linkExistingPatient(): void {
+        Session::requireRole(['admin', 'front_desk']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $patientId = (int)($_POST['patient_id'] ?? 0);
+
+        if (!$appointmentId || !$patientId) {
+            Session::flash('error', 'Please select an existing patient record to link.');
+            header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+            exit;
+        }
+
+        Appointment::linkPatient($appointmentId, $patientId);
+        $pt = Patient::findById($patientId);
+        $code = $pt['patient_code'] ?? 'Patient';
+        Session::flash('success', "Online booking linked cleanly to existing permanent patient ({$code}) without creating a duplicate.");
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        exit;
+    }
+
+    /**
+     * Assign a Dental Assistant to prepare tools/materials for an appointment
+     */
+    public function assignAssistant(): void {
+        Session::requireRole(['admin', 'front_desk']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $assistantId   = (int)($_POST['assigned_assistant_id'] ?? 0);
+
+        if (!$appointmentId || !$assistantId) {
+            Session::flash('error', 'Please select a dental assistant to assign.');
+            header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+            exit;
+        }
+
+        Appointment::assignAssistant($appointmentId, $assistantId);
+
+        try {
+            $apt = Appointment::findById($appointmentId);
+            $pName = !empty($apt['first_name']) ? ($apt['first_name'] . ' ' . $apt['last_name']) : ($apt['guest_name'] ?? 'Patient');
+            $bId = !empty($apt['branch_id']) ? (int)$apt['branch_id'] : null;
+            Notification::sendToUser(
+                $assistantId,
+                'inventory',
+                'Assigned to Prepare Procedure Tools',
+                "You are assigned to prepare tools & materials for {$pName} ({$apt['appointment_code']}).",
+                BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId,
+                $bId
+            );
+        } catch (Throwable $notifEx) {}
+
+        Session::flash('success', 'Dental Assistant assigned to appointment.');
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        exit;
+    }
+
+    /**
+     * Save Doctor's Consultation Notes per Appointment
+     */
+    public function saveDoctorNotes(): void {
+        Session::requireRole(['dentist', 'admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $doctorNotes   = trim($_POST['doctor_notes'] ?? '');
+
+        if (!$appointmentId) {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        Appointment::saveDoctorNotes($appointmentId, $doctorNotes);
+        Session::flash('success', "Doctor's consultation notes saved.");
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        exit;
     }
 }
 

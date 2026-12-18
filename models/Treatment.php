@@ -9,11 +9,43 @@ require_once __DIR__ . '/User.php';
 
 class Treatment {
     public static function getAll(): array {
-        return Database::fetchAll("SELECT * FROM treatments ORDER BY category ASC, treatment_name ASC");
+        return Database::fetchAll("SELECT t.*, u.full_name as proposed_by_name 
+                                   FROM treatments t 
+                                   LEFT JOIN users u ON t.proposed_by = u.id 
+                                   ORDER BY t.category ASC, t.treatment_name ASC");
+    }
+
+    public static function getApproved(): array {
+        return Database::fetchAll("SELECT t.*, u.full_name as proposed_by_name 
+                                   FROM treatments t 
+                                   LEFT JOIN users u ON t.proposed_by = u.id 
+                                   WHERE t.approval_status = 'approved' 
+                                   ORDER BY t.category ASC, t.treatment_name ASC");
     }
 
     public static function getActive(): array {
-        return Database::fetchAll("SELECT * FROM treatments WHERE is_active = 1 ORDER BY category ASC, treatment_name ASC");
+        return Database::fetchAll("SELECT * FROM treatments WHERE is_active = 1 AND approval_status = 'approved' ORDER BY category ASC, treatment_name ASC");
+    }
+
+    public static function getPendingProposals(): array {
+        return Database::fetchAll("SELECT t.*, u.full_name as proposed_by_name 
+                                   FROM treatments t 
+                                   LEFT JOIN users u ON t.proposed_by = u.id 
+                                   WHERE t.approval_status = 'pending' 
+                                   ORDER BY t.id DESC");
+    }
+
+    public static function getProposedByUser(int $userId): array {
+        return Database::fetchAll("SELECT * FROM treatments WHERE proposed_by = ? ORDER BY id DESC", [$userId]);
+    }
+
+    public static function generateCode(): string {
+        $last = Database::fetchValue("SELECT treatment_code FROM treatments WHERE treatment_code LIKE 'TRT-%' ORDER BY id DESC LIMIT 1");
+        $nextNum = 1;
+        if ($last && preg_match('/TRT-(\d+)/', $last, $m)) {
+            $nextNum = (int)$m[1] + 1;
+        }
+        return 'TRT-' . str_pad((string)$nextNum, 3, '0', STR_PAD_LEFT);
     }
 
     public static function findById(int $id): ?array {
@@ -21,8 +53,8 @@ class Treatment {
     }
 
     public static function create(array $data): int {
-        $sql = "INSERT INTO treatments (treatment_code, treatment_name, category, standard_price, fixed_commission_rate, description, is_active) 
-                VALUES (?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO treatments (treatment_code, treatment_name, category, standard_price, fixed_commission_rate, description, is_active, approval_status) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'approved')";
         Database::query($sql, [
             $data['treatment_code'],
             $data['treatment_name'],
@@ -33,6 +65,48 @@ class Treatment {
             isset($data['is_active']) ? (int)$data['is_active'] : 1
         ]);
         return (int) Database::lastInsertId();
+    }
+
+    public static function propose(array $data, int $proposedByUserId): int {
+        $code = !empty($data['treatment_code']) ? $data['treatment_code'] : self::generateCode();
+        $sql = "INSERT INTO treatments (treatment_code, treatment_name, category, standard_price, fixed_commission_rate, description, is_active, approval_status, proposed_by) 
+                VALUES (?, ?, ?, ?, 30.00, ?, 0, 'pending', ?)";
+        Database::query($sql, [
+            $code,
+            $data['treatment_name'],
+            $data['category'] ?? 'General',
+            $data['standard_price'],
+            $data['description'] ?? null,
+            $proposedByUserId
+        ]);
+        return (int) Database::lastInsertId();
+    }
+
+    public static function approveProposal(int $id, array $data, int $adminUserId): bool {
+        $sql = "UPDATE treatments 
+                SET treatment_code = ?, treatment_name = ?, category = ?, standard_price = ?, fixed_commission_rate = ?, 
+                    description = ?, is_active = ?, approval_status = 'approved', approved_by = ?, rejection_reason = NULL, approved_at = NOW() 
+                WHERE id = ?";
+        Database::query($sql, [
+            $data['treatment_code'],
+            $data['treatment_name'],
+            $data['category'] ?? 'General',
+            $data['standard_price'],
+            $data['fixed_commission_rate'] ?? 30.00,
+            $data['description'] ?? null,
+            isset($data['is_active']) ? (int)$data['is_active'] : 1,
+            $adminUserId,
+            $id
+        ]);
+        return true;
+    }
+
+    public static function rejectProposal(int $id, ?string $reason, int $adminUserId): bool {
+        $sql = "UPDATE treatments 
+                SET is_active = 0, approval_status = 'rejected', approved_by = ?, rejection_reason = ?, approved_at = NOW() 
+                WHERE id = ?";
+        Database::query($sql, [$adminUserId, $reason ?: 'Declined by Admin', $id]);
+        return true;
     }
 
     public static function update(int $id, array $data): bool {
@@ -52,34 +126,107 @@ class Treatment {
     }
 
     /**
-     * Record a performed treatment under an appointment and calculate commission
+     * Resolve commission rate:
+     * 1. Admin custom override
+     * 2. Dentist-specific per-treatment rate (dentist_treatment_rates)
+     * 3. Dentist-specific category/procedure rule (e.g. Dr. Zack/Sison Surgery/Extraction = 50%)
+     * 4. Dentist's base rate (e.g. Dr. Zack/Sison = 30%, Dr. Marwa = 20%)
+     * 5. Treatment catalog fixed rate / 30% fallback
+     */
+    public static function resolveCommissionRate(int $dentistId, string $category, ?float $customCommissionRate = null, ?array $treatment = null, ?array $dentist = null): float {
+        if ($customCommissionRate !== null && $customCommissionRate > 0) {
+            return (float)$customCommissionRate;
+        }
+
+        // Check dentist + specific treatment override first
+        if (!empty($treatment['id'])) {
+            $specific = Database::fetchValue(
+                "SELECT commission_rate FROM dentist_treatment_rates WHERE dentist_id = ? AND treatment_id = ?",
+                [$dentistId, (int)$treatment['id']]
+            );
+            if ($specific !== null && $specific !== false) {
+                return (float)$specific;
+            }
+        }
+
+        // Check dentist-specific category/keyword rules
+        $rules = Database::fetchAll("SELECT category, commission_rate FROM dentist_commission_rules WHERE dentist_id = ?", [$dentistId]);
+        $tName = strtolower($treatment['treatment_name'] ?? '');
+        $catLower = strtolower($category);
+        foreach ($rules as $rule) {
+            $ruleKey = strtolower(trim($rule['category']));
+            if ($ruleKey !== '' && (str_contains($catLower, $ruleKey) || str_contains($tName, $ruleKey))) {
+                return (float)$rule['commission_rate'];
+            }
+        }
+
+        if (!empty($dentist['default_commission_rate'])) {
+            return (float)$dentist['default_commission_rate'];
+        }
+        if (!empty($treatment['fixed_commission_rate'])) {
+            return (float)$treatment['fixed_commission_rate'];
+        }
+        return 30.00;
+    }
+
+    public static function getDentistTreatmentRates(int $dentistId): array {
+        $rows = Database::fetchAll("SELECT treatment_id, commission_rate FROM dentist_treatment_rates WHERE dentist_id = ?", [$dentistId]);
+        $map = [];
+        foreach ($rows as $r) {
+            $map[(int)$r['treatment_id']] = (float)$r['commission_rate'];
+        }
+        return $map;
+    }
+
+    public static function getDentistCategoryRules(int $dentistId): array {
+        return Database::fetchAll("SELECT category, commission_rate FROM dentist_commission_rules WHERE dentist_id = ?", [$dentistId]);
+    }
+
+    public static function saveDentistRates(int $dentistId, float $baseRate, array $treatmentRates): bool {
+        Database::query("UPDATE dentists SET default_commission_rate = ? WHERE id = ?", [$baseRate, $dentistId]);
+
+        foreach ($treatmentRates as $treatmentId => $rateVal) {
+            $tId = (int)$treatmentId;
+            if ($tId <= 0) continue;
+            if ($rateVal === '' || $rateVal === null) {
+                Database::query("DELETE FROM dentist_treatment_rates WHERE dentist_id = ? AND treatment_id = ?", [$dentistId, $tId]);
+            } else {
+                $rate = max(0.0, min(100.0, (float)$rateVal));
+                Database::query(
+                    "INSERT INTO dentist_treatment_rates (dentist_id, treatment_id, commission_rate) VALUES (?, ?, ?)
+                     ON DUPLICATE KEY UPDATE commission_rate = VALUES(commission_rate)",
+                    [$dentistId, $tId, $rate]
+                );
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Record a performed treatment under an appointment and calculate Net-of-Lab commission
      * Commission status defaults to 'pending' unless confirmed by admin.
      */
-    public static function recordPerformedTreatment(int $appointmentId, int $treatmentId, int $dentistId, float $actualPrice, ?float $customCommissionRate = null, ?string $notes = null, string $commissionStatus = 'pending', ?int $confirmedBy = null): int {
+    public static function recordPerformedTreatment(int $appointmentId, int $treatmentId, int $dentistId, float $actualPrice, ?float $customCommissionRate = null, ?string $notes = null, string $commissionStatus = 'pending', ?int $confirmedBy = null, float $labFee = 0.00, string $feeCategory = 'original'): int {
         $treatment = self::findById($treatmentId);
         $dentist = User::getDentistById($dentistId);
 
-        // Determine rate: Custom Rate > Treatment Fixed Rate > Dentist Default Rate > 30%
-        if ($customCommissionRate !== null && $customCommissionRate > 0) {
-            $commissionRate = $customCommissionRate;
-        } elseif (!empty($treatment['fixed_commission_rate'])) {
-            $commissionRate = (float)$treatment['fixed_commission_rate'];
-        } elseif (!empty($dentist['default_commission_rate'])) {
-            $commissionRate = (float)$dentist['default_commission_rate'];
-        } else {
-            $commissionRate = 30.00;
-        }
+        $commissionRate = self::resolveCommissionRate($dentistId, (string)($treatment['category'] ?? ''), $customCommissionRate, $treatment, $dentist);
 
-        $dentistCommission = round($actualPrice * ($commissionRate / 100), 2);
-        $clinicShare = round($actualPrice - $dentistCommission, 2);
+        $feeCategory = ($feeCategory === 'additional') ? 'additional' : 'original';
+        $labFee = max(0.0, round($labFee, 2));
+        $commissionable = max(0.0, round($actualPrice - $labFee, 2));
+        $dentistCommission = round($commissionable * ($commissionRate / 100), 2);
+        $clinicShare = round($commissionable - $dentistCommission, 2);
 
-        $sql = "INSERT INTO appointment_treatments (appointment_id, treatment_id, dentist_id, actual_price, commission_rate, dentist_commission_amount, clinic_share_amount, commission_status, confirmed_by, confirmed_at, notes) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO appointment_treatments (appointment_id, treatment_id, dentist_id, actual_price, lab_fee, fee_category, commission_rate, dentist_commission_amount, clinic_share_amount, commission_status, confirmed_by, confirmed_at, notes) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         Database::query($sql, [
             $appointmentId,
             $treatmentId,
             $dentistId,
             $actualPrice,
+            $labFee,
+            $feeCategory,
             $commissionRate,
             $dentistCommission,
             $clinicShare,
@@ -93,24 +240,26 @@ class Treatment {
     }
 
     /**
-     * Admin Confirms and Performs Commission Split for a treatment
+     * Admin Confirms and Performs Commission Split for a treatment (Net of Lab Fee)
      */
-    public static function confirmCommissionSplit(int $id, ?float $newRate = null, ?int $confirmedBy = null): bool {
+    public static function confirmCommissionSplit(int $id, ?float $newRate = null, ?int $confirmedBy = null, ?float $newLabFee = null): bool {
         $item = Database::fetch("SELECT * FROM appointment_treatments WHERE id = ?", [$id]);
         if (!$item) {
             throw new Exception("Performed procedure not found.");
         }
 
         $actualPrice = (float)$item['actual_price'];
+        $labFee = ($newLabFee !== null && $newLabFee >= 0) ? round($newLabFee, 2) : (float)($item['lab_fee'] ?? 0.00);
         $rate = ($newRate !== null && $newRate > 0) ? $newRate : (float)$item['commission_rate'];
-        $dentistCommission = round($actualPrice * ($rate / 100), 2);
-        $clinicShare = round($actualPrice - $dentistCommission, 2);
+        $commissionable = max(0.0, round($actualPrice - $labFee, 2));
+        $dentistCommission = round($commissionable * ($rate / 100), 2);
+        $clinicShare = round($commissionable - $dentistCommission, 2);
 
         $sql = "UPDATE appointment_treatments 
-                SET commission_rate = ?, dentist_commission_amount = ?, clinic_share_amount = ?, 
+                SET lab_fee = ?, commission_rate = ?, dentist_commission_amount = ?, clinic_share_amount = ?, 
                     commission_status = 'confirmed', confirmed_by = ?, confirmed_at = NOW() 
                 WHERE id = ?";
-        Database::query($sql, [$rate, $dentistCommission, $clinicShare, $confirmedBy, $id]);
+        Database::query($sql, [$labFee, $rate, $dentistCommission, $clinicShare, $confirmedBy, $id]);
         return true;
     }
 

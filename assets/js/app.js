@@ -72,13 +72,32 @@ function closeCalculationModal() {
 }
 
 // Open Treatment Formula Inspector Modal
-function openTreatmentFormulaModal(treatmentName, dentistName, actualPrice, commissionRate, dentistShare, clinicShare) {
+function openTreatmentFormulaModal(treatmentName, dentistName, actualPrice, commissionRate, dentistShare, clinicShare, labFee = 0) {
     const modal = document.getElementById('treatmentFormulaModal');
     if (!modal) return;
 
+    const fee = Number(actualPrice) || 0;
+    const lab = Number(labFee) || 0;
+    const net = Math.max(0, fee - lab);
+
     document.getElementById('tModTreatmentName').innerText = treatmentName;
     document.getElementById('tModDentistName').innerText = 'Attending Dentist: ' + dentistName;
-    document.getElementById('tModActualPrice').innerText = '₱' + Number(actualPrice).toLocaleString(undefined, {minimumFractionDigits: 2});
+    document.getElementById('tModActualPrice').innerText = '₱' + fee.toLocaleString(undefined, {minimumFractionDigits: 2});
+
+    const labRow = document.getElementById('tModLabFeeRow');
+    const labEl = document.getElementById('tModLabFee');
+    if (labRow && labEl) {
+        if (lab > 0) {
+            labRow.classList.remove('hidden');
+            labEl.innerText = '-₱' + lab.toLocaleString(undefined, {minimumFractionDigits: 2});
+        } else {
+            labRow.classList.add('hidden');
+        }
+    }
+
+    const commEl = document.getElementById('tModCommissionable');
+    if (commEl) commEl.innerText = '₱' + net.toLocaleString(undefined, {minimumFractionDigits: 2});
+
     document.getElementById('tModCommissionRate').innerText = Number(commissionRate) + '%';
     document.getElementById('tModDentistShare').innerText = '₱' + Number(dentistShare).toLocaleString(undefined, {minimumFractionDigits: 2});
     document.getElementById('tModClinicShare').innerText = '₱' + Number(clinicShare).toLocaleString(undefined, {minimumFractionDigits: 2});

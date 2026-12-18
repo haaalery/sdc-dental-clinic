@@ -138,7 +138,7 @@ $currentUser = Session::user();
 
     <!-- Full Hero Section with Navigation Inside (Faithfully matching Image 1 Aesthetic & Image 2 Wireframe Layout, Zero Round Borders) -->
     <section id="heroSection"
-        class="relative w-full lg:h-screen min-h-screen bg-white border-b border-[#E5E1D8] flex flex-col justify-between overflow-hidden rounded-none select-none pt-[72px] group">
+        class="relative w-full h-[100svh] min-h-[680px] lg:h-screen bg-white border-b border-[#E5E1D8] flex flex-col justify-between overflow-hidden rounded-none select-none pt-[65px] sm:pt-[73px] group">
 
         <div
             class="absolute right-12 top-20 text-[18vw] font-black text-black/[0.015] pointer-events-none uppercase font-mono tracking-tighter z-0">
@@ -147,50 +147,47 @@ $currentUser = Session::user();
 
         <!-- 1. NAVIGATION BAR (Solid Opaque White, Sticky/Fixed Top across page, Integrated inside Hero, Image 1 Aesthetic, Zero Round Borders) -->
         <nav id="mainHeroNav"
-            class="fixed top-0 left-0 w-full z-40 bg-white border-b border-stone-200 px-4 sm:px-10 lg:px-14 py-3.5 sm:py-4 flex items-center justify-between transition-shadow duration-200 rounded-none">
+            class="fixed top-0 left-0 w-full z-40 bg-white border-b border-stone-200 px-4 sm:px-8 lg:px-14 py-3.5 sm:py-4 flex items-center justify-between gap-3 transition-shadow duration-200 rounded-none">
             <!-- Brand with Official Logo -->
-            <div class="flex items-center lg:pr-12 xl:pr-20 lg:border-r lg:border-stone-200/80 min-w-0">
+            <div class="flex items-center lg:pr-10 xl:pr-16 lg:border-r lg:border-stone-200/80 flex-shrink-0">
                 <a href="<?= BASE_URL ?>/index.php" id="brandLogoLink" onclick="handleBrandClick(event)"
                     class="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer select-none group" title="Return to top">
-                    <div
-                        class="w-9 h-9 sm:w-10 sm:h-10 rounded-none bg-black flex items-center justify-center p-1.5 shadow-xs flex-shrink-0">
-                        <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care"
-                            class="w-full h-full object-contain">
-                    </div>
-                    <div class="min-w-0">
-                        <h1 class="text-sm sm:text-base font-extrabold text-black tracking-tight leading-none uppercase truncate">SDC DENTAL
+                    <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care"
+                        class="w-9 h-9 sm:w-10 sm:h-10 object-contain flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+                    <div>
+                        <h1 class="text-sm sm:text-base font-extrabold text-black tracking-tight leading-none uppercase whitespace-nowrap">SDC DENTAL
                         </h1>
-                        <p class="text-[8px] sm:text-[9px] text-stone-500 font-mono tracking-[0.18em] sm:tracking-[0.2em] uppercase font-bold mt-1 truncate">Clinical
+                        <p class="text-[8px] sm:text-[9px] text-stone-500 font-mono tracking-[0.18em] sm:tracking-[0.2em] uppercase font-bold mt-1 whitespace-nowrap">Clinical
                             Atelier</p>
                     </div>
                 </a>
             </div>
 
-            <!-- Navigation Links (Matching Image 1 Style & Spacing) -->
+            <!-- Navigation Links (Desktop lg+ only so tablet uses drawer without colliding) -->
             <div
-                class="hidden md:flex items-center space-x-8 uppercase font-mono text-[11px] font-bold tracking-[0.2em] text-stone-600">
+                class="hidden lg:flex items-center space-x-6 xl:space-x-8 uppercase font-mono text-[11px] font-bold tracking-[0.18em] xl:tracking-[0.2em] text-stone-600 whitespace-nowrap">
                 <a href="#about" class="hover:text-black transition">About Us</a>
                 <a href="#services" class="hover:text-black transition">Services</a>
                 <a href="#dentists" class="hover:text-black transition">Doctors</a>
                 <a href="#locations" class="hover:text-black transition">Branches</a>
             </div>
 
-            <!-- Right Actions (Staff Login, Appointment CTA & Mobile Menu Toggle with zero rounded borders) -->
-            <div class="flex items-center space-x-2 sm:space-x-4 lg:pl-10 xl:pl-14 lg:border-l lg:border-stone-200/80 flex-shrink-0">
-                <div class="hidden xl:flex items-center space-x-2 text-[11px] font-mono text-stone-500 mr-2">
+            <!-- Right Actions (Staff Login, Appointment CTA & Mobile/Tablet Menu Toggle with zero rounded borders) -->
+            <div class="flex items-center space-x-2 sm:space-x-4 lg:pl-8 xl:pl-14 lg:border-l lg:border-stone-200/80 flex-shrink-0">
+                <div class="hidden xl:flex items-center space-x-2 text-[11px] font-mono text-stone-500 mr-2 whitespace-nowrap">
                     <i data-lucide="phone" class="w-3.5 h-3.5 text-stone-400"></i>
                     <span>+63 917 111 2233</span>
                 </div>
 
                 <?php if ($isLoggedIn): ?>
                     <a href="<?= BASE_URL ?>/index.php?page=dashboard"
-                        class="hidden sm:inline-flex items-center space-x-1.5 uppercase font-mono text-[11px] font-bold tracking-wider text-black hover:text-stone-600 transition">
+                        class="hidden sm:inline-flex items-center space-x-1.5 uppercase font-mono text-[11px] font-bold tracking-wider text-black hover:text-stone-600 transition whitespace-nowrap">
                         <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
                         <span>Dashboard</span>
                     </a>
                 <?php else: ?>
                     <a href="<?= BASE_URL ?>/index.php?page=login"
-                        class="hidden sm:inline-flex items-center space-x-1.5 uppercase font-mono text-[11px] font-bold tracking-wider text-stone-600 hover:text-black transition">
+                        class="hidden sm:inline-flex items-center space-x-1.5 uppercase font-mono text-[11px] font-bold tracking-wider text-stone-600 hover:text-black transition whitespace-nowrap">
                         <i data-lucide="lock" class="w-3 h-3 text-stone-400"></i>
                         <span>Staff Login</span>
                     </a>
@@ -204,14 +201,14 @@ $currentUser = Session::user();
                 </a>
 
                 <button type="button" onclick="toggleMobileLandingMenu()" aria-label="Toggle Menu"
-                    class="md:hidden inline-flex items-center justify-center p-2 border border-stone-300 text-stone-800 hover:bg-stone-100 rounded-none transition">
+                    class="lg:hidden inline-flex items-center justify-center p-2 border border-stone-300 text-stone-800 hover:bg-stone-100 rounded-none transition">
                     <i data-lucide="menu" class="w-4 h-4"></i>
                 </button>
             </div>
         </nav>
 
-        <!-- Mobile Slide-Down Navigation Drawer (Landing Page) -->
-        <div id="mobileLandingMenu" class="hidden md:hidden fixed top-[65px] left-0 w-full z-30 bg-white border-b border-stone-300 shadow-lg px-5 py-5 space-y-4">
+        <!-- Mobile / Tablet Slide-Down Navigation Drawer (Landing Page) -->
+        <div id="mobileLandingMenu" class="hidden lg:hidden fixed top-[65px] sm:top-[73px] left-0 w-full z-[45] bg-white border-b border-stone-300 shadow-lg px-5 sm:px-8 py-5 space-y-4">
             <div class="grid grid-cols-2 gap-3 uppercase font-mono text-[11px] font-bold tracking-[0.16em] text-stone-700">
                 <a href="#about" onclick="toggleMobileLandingMenu(false)" class="py-2 border-b border-stone-200 hover:text-black">About Us</a>
                 <a href="#services" onclick="toggleMobileLandingMenu(false)" class="py-2 border-b border-stone-200 hover:text-black">Services</a>
@@ -242,17 +239,17 @@ $currentUser = Session::user();
 
         <!-- 2. Main Hero Canvas: Cloned Multi-Layer 3D Porcelain Tooth & Mirror Composition -->
         <div
-            class="w-full flex-1 min-h-[640px] lg:min-h-0 relative flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-6 lg:py-8 overflow-hidden">
+            class="w-full flex-1 min-h-[620px] lg:min-h-[640px] relative flex flex-col justify-between px-5 sm:px-8 lg:px-14 py-4 sm:py-6 xl:py-8 overflow-hidden">
 
             <!-- Architectural Corner Crosshairs -->
             <span
-                class="absolute top-2 left-6 sm:left-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
+                class="absolute top-2 left-5 sm:left-8 lg:left-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
             <span
-                class="absolute top-2 right-6 sm:right-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
+                class="absolute top-2 right-5 sm:right-8 lg:right-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
             <span
-                class="absolute bottom-2 left-6 sm:left-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
+                class="absolute bottom-2 left-5 sm:left-8 lg:left-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
             <span
-                class="absolute bottom-2 right-6 sm:right-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
+                class="absolute bottom-2 right-5 sm:right-8 lg:right-10 text-stone-300 font-mono text-xs select-none pointer-events-none z-10">+</span>
 
             <!-- Technical Leader Line connecting Tooth Target Dot to 01 / OUR APPROACH Card (Desktop) -->
             <svg class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-[12]" viewBox="0 0 1440 760" preserveAspectRatio="none">
@@ -263,66 +260,66 @@ $currentUser = Session::user();
                 <span class="w-1.5 h-1.5 rounded-full bg-stone-800"></span>
             </div>
 
-            <!-- LAYER 1 (z-10): 3D Porcelain Molar Tooth Base & Glossy Studio Floor Reflection (Sits Behind SDC DENTAL CARE on Desktop) -->
+            <!-- LAYER 1 (z-10): 3D Porcelain Molar Tooth Base & Glossy Studio Floor Reflection (Centered in middle band on Mobile/Tablet, Full-Height on Desktop) -->
             <div
-                class="relative lg:absolute lg:inset-y-0 lg:left-[46%] lg:-translate-x-1/2 z-10 flex items-end justify-center pointer-events-none select-none mt-2 mb-1 lg:my-0 h-[280px] sm:h-[380px] lg:h-full">
+                class="absolute inset-x-0 top-24 bottom-36 sm:top-16 sm:bottom-24 lg:inset-y-0 lg:inset-x-auto lg:left-[46%] lg:-translate-x-1/2 z-10 flex items-center lg:items-end justify-center pointer-events-none select-none px-2 lg:px-0">
                 <img src="<?= BASE_URL ?>/assets/images/dental_tooth_mirror_base.png"
                     alt="SDC 3D Porcelain Molar Tooth and Dental Mirror"
-                    class="h-[97%] w-auto max-w-none object-contain rounded-none">
+                    class="w-full max-w-[500px] sm:max-w-[580px] max-h-full lg:max-w-none lg:w-auto lg:h-[97%] h-auto object-contain rounded-none">
             </div>
 
-            <!-- LAYER 2 (z-20): Giant Monumental Full-Width Typography (Stacked cleanly on Mobile; Centered over Tooth on Desktop) -->
+            <!-- LAYER 2 (z-20): Giant Monumental Full-Width Typography (Centered over Tooth on all viewports, clear of top copy on laptops) -->
             <div
-                class="relative lg:absolute lg:inset-x-0 lg:top-1/2 lg:-translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-2 sm:px-4 my-2 lg:my-0 overflow-hidden">
+                class="absolute inset-x-0 top-[52%] sm:top-[53%] lg:top-[58%] xl:top-[55%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 px-2 sm:px-4 overflow-hidden">
                 <h2
-                    class="text-[10.4vw] lg:text-[10.4vw] font-black uppercase tracking-tighter leading-none text-stone-950 whitespace-nowrap text-center">
+                    class="text-[9.4vw] sm:text-[9.8vw] lg:text-[9.4vw] xl:text-[10.2vw] font-black uppercase tracking-tighter leading-none text-stone-950 whitespace-nowrap text-center">
                     SDC&nbsp;DENTAL&nbsp;CARE
                 </h2>
             </div>
 
-            <!-- LAYER 3 (z-[25]): Foreground Chrome Dental Mirror Stem & Head (Slices Diagonally In Front of N and T) -->
+            <!-- LAYER 3 (z-[25]): Foreground Chrome Dental Mirror Stem & Head (Slices Diagonally In Front of SDC DENTAL CARE on all viewports) -->
             <div
-                class="hidden lg:flex lg:absolute lg:inset-y-0 lg:left-[46%] lg:-translate-x-1/2 z-[25] items-end justify-center pointer-events-none select-none lg:h-full">
+                class="absolute inset-x-0 top-24 bottom-36 sm:top-16 sm:bottom-24 lg:inset-y-0 lg:inset-x-auto lg:left-[46%] lg:-translate-x-1/2 z-[25] flex items-center lg:items-end justify-center pointer-events-none select-none px-2 lg:px-0">
                 <img src="<?= BASE_URL ?>/assets/images/dental_mirror_foreground.png"
                     alt=""
                     aria-hidden="true"
-                    class="h-[97%] w-auto max-w-none object-contain filter drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] rounded-none">
+                    class="w-full max-w-[500px] sm:max-w-[580px] max-h-full lg:max-w-none lg:w-auto lg:h-[97%] h-auto object-contain filter drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] rounded-none">
             </div>
 
             <!-- LAYER 3A (z-30): TOP ROW (Top-Left Display Headline + Subcopy & Top-Right 01 / OUR APPROACH Card) -->
             <div
-                class="relative z-30 flex flex-col lg:flex-row items-start justify-between gap-6 sm:pl-6 lg:pl-10 xl:pl-16 pt-2 lg:pt-3">
+                class="relative z-30 flex flex-row items-start justify-between gap-4 lg:pl-10 xl:pl-16 pt-1 xl:pt-3">
 
                 <!-- Top-Left: Large 3-Line Staggered Display Headline + Editorial Subcopy -->
                 <div class="bg-transparent p-0 rounded-none">
                     <h1
-                        class="text-4xl sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem] font-black tracking-tight uppercase leading-[0.92] text-black font-sans">
-                        <span class="block pl-6 sm:pl-10">CRAFTING</span>
+                        class="text-[1.95rem] sm:text-5xl lg:text-[2.75rem] xl:text-[3.75rem] font-black tracking-tight uppercase leading-[0.92] text-black font-sans">
+                        <span class="block pl-4 sm:pl-10">CRAFTING</span>
                         <span class="block">CONFIDENT</span>
-                        <span class="inline-flex items-center pl-6 sm:pl-10 gap-4">
+                        <span class="inline-flex items-center pl-4 sm:pl-10 gap-2.5 sm:gap-4">
                             <span>SMILES</span>
                             <span
-                                class="text-[9px] sm:text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-stone-500 leading-tight">
+                                class="text-[8px] sm:text-[10px] font-mono font-bold tracking-[0.14em] sm:tracking-[0.2em] uppercase text-stone-500 leading-tight">
                                 GENTLE CARE &amp;<br>MODERN DENTISTRY
                             </span>
                         </span>
                     </h1>
 
                     <!-- Short Divider Dash + Sub-Headline & Body Copy (Cloned from Reference) -->
-                    <div class="max-w-[270px] sm:max-w-[295px]">
-                        <div class="w-6 h-[1.5px] bg-stone-400 mt-4 mb-2.5"></div>
-                        <h3 class="text-sm sm:text-[15px] font-bold text-stone-950 tracking-tight leading-snug">
+                    <div class="max-w-[260px] sm:max-w-[295px] bg-white/80 sm:bg-transparent px-1 sm:px-0 py-0.5 sm:py-0">
+                        <div class="w-6 h-[1.5px] bg-stone-400 mt-2.5 sm:mt-3 xl:mt-4 mb-1.5 sm:mb-2 xl:mb-2.5"></div>
+                        <h3 class="text-[13px] sm:text-[15px] font-bold text-stone-950 tracking-tight leading-snug">
                             Dentistry, designed around you.
                         </h3>
-                        <p class="text-xs sm:text-[12.5px] text-stone-500 leading-relaxed mt-1 font-normal">
+                        <p class="text-[11px] sm:text-[12.5px] text-stone-500 leading-relaxed mt-1 font-normal">
                             Gentle care, modern techniques, and<br>personalized treatment for every smile.
                         </p>
                     </div>
                 </div>
 
-                <!-- Top-Right: 01 / OUR APPROACH Floating Callout Card (Cloned from Reference) -->
+                <!-- Top-Right: 01 / OUR APPROACH Floating Callout Card (Shown on Tablet md+ and Laptop) -->
                 <a href="#about"
-                    class="hidden lg:block w-[235px] xl:w-[248px] bg-white border border-stone-200/80 shadow-[0_18px_40px_rgba(0,0,0,0.06)] p-5 lg:mr-2 xl:mr-6 lg:mt-3 hover:border-stone-400 transition group/approach">
+                    class="hidden md:block w-[210px] lg:w-[235px] xl:w-[248px] bg-white border border-stone-200/80 shadow-[0_18px_40px_rgba(0,0,0,0.06)] p-4 lg:p-5 lg:mr-2 xl:mr-6 lg:mt-3 hover:border-stone-400 transition group/approach flex-shrink-0">
                     <div class="flex items-center justify-between text-[9px] font-mono tracking-[0.2em] uppercase text-stone-500 font-semibold">
                         <span>01 / OUR APPROACH</span>
                         <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-700 transition-transform group-hover/approach:translate-x-0.5 group-hover/approach:-translate-y-0.5"></i>
@@ -364,7 +361,7 @@ $currentUser = Session::user();
 
                 <!-- Bottom-Right: Sleek Solid Black Status & Booking Card (Inspo: Bottom-Right Dark Match Card, Zero Round Borders) -->
                 <div
-                    class="w-full sm:w-[340px] bg-stone-950 text-white border border-black p-5 shadow-xl rounded-none flex flex-col justify-between space-y-4">
+                    class="w-full sm:w-[340px] sm:ml-auto lg:ml-0 bg-stone-950 text-white border border-black p-4 sm:p-5 shadow-xl rounded-none flex flex-col justify-between space-y-3.5 sm:space-y-4">
 
                     <!-- Card Top Row: Badge + Clinic Hours -->
                     <div class="flex items-center justify-between">
@@ -439,44 +436,42 @@ $currentUser = Session::user();
 
     </section>
 
-    <!-- About Us Section (Open Editorial Spread — Zero Cards, Pure Unboxed Photography & Canvas Typography) -->
-    <section id="about" class="relative py-28 bg-[#FAF9F5] border-b border-[#E5E1D8] overflow-hidden select-none">
+    <!-- About Us Section (Sticky Side-by-Side Open Editorial Spread — Left Manifesto Follows Scroll) -->
+    <section id="about" class="relative py-24 lg:py-28 bg-[#FAF9F5] border-b border-[#E5E1D8] overflow-x-clip select-none">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
-            <!-- 1. Top Open Manifesto Row (Directly on Canvas, Zero Cards) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
-                <div class="lg:col-span-3 pt-1">
-                    <span class="text-[11px] font-mono uppercase tracking-[0.25em] font-semibold text-stone-500 block">
-                        01 / About Us
-                    </span>
-                    <div class="w-6 h-[1.5px] bg-stone-400 mt-3.5"></div>
-                </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
 
-                <div class="lg:col-span-9">
-                    <h3 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-stone-950 tracking-tight leading-[1.08]">
+                <!-- LEFT COLUMN (Sticky — Moves with user as they scroll down through the right column) -->
+                <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-[0.25em] font-semibold text-stone-500 block">
+                            01 / About Us
+                        </span>
+                        <div class="w-6 h-[1.5px] bg-stone-400 mt-3.5"></div>
+                    </div>
+
+                    <h3 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-stone-950 tracking-tight leading-[1.1]">
                         We believe visiting the dentist should feel calm, unhurried, and reassuring—where gentle care meets modern dentistry<span class="font-serif italic font-normal text-stone-500">.</span>
                     </h3>
-                </div>
-            </div>
 
-            <!-- 2. Middle Open Editorial Split (Single Hairline Rule, Pure Unboxed Picture + Open Canvas Copy) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start pt-14 mt-14 border-t border-[#DCD7CC]">
-
-                <!-- Left: Pure Unboxed Vertical Photograph (Zero Card, Zero Text, Zero Overlays) -->
-                <div class="lg:col-span-5">
-                    <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1000&q=85"
-                         alt="SDC Dental Care Patient Experience"
-                         class="w-full aspect-[4/5] object-cover filter grayscale contrast-110 hover:grayscale-0 transition-all duration-700 rounded-none">
+                    <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-stone-400 font-bold pt-2">
+                        SDC DENTAL CARE · ZAMBOANGA CITY
+                    </p>
                 </div>
 
-                <!-- Right: Open Editorial Narrative & Hairline Ledger (Directly on Canvas, Zero Cards) -->
-                <div class="lg:col-span-7 flex flex-col justify-between space-y-12">
+                <!-- RIGHT COLUMN (Scrollable Editorial Content: Pure Photo + Narrative + Hairline Ledger) -->
+                <div class="lg:col-span-7 space-y-14">
+
+                    <!-- Pure Unboxed Photograph (Zero Card, Zero Text, Zero Overlays) -->
+                    <div>
+                        <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85"
+                             alt="SDC Dental Care Patient Experience"
+                             class="w-full aspect-[16/11] object-cover filter grayscale contrast-110 hover:grayscale-0 transition-all duration-700 rounded-none">
+                    </div>
 
                     <!-- Narrative Text Directly on Canvas -->
-                    <div class="space-y-5 max-w-2xl">
-                        <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-stone-500 font-bold block">
-                            SDC DENTAL CARE · ZAMBOANGA CITY
-                        </span>
+                    <div class="space-y-5 max-w-2xl pt-2">
                         <h4 class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight uppercase leading-tight">
                             Dentistry designed around your comfort, clarity, and lasting oral health.
                         </h4>
@@ -652,7 +647,7 @@ $currentUser = Session::user();
                         Signature Treatments<span class="font-serif italic font-normal text-stone-500">.</span>
                     </h3>
                     <p class="text-stone-600 text-xs sm:text-sm mt-3 max-w-xl leading-relaxed">
-                        Nine focused dental disciplines across our Makati and Pasig clinics. Hover across each slice to
+                        Nine focused dental disciplines across our Downtown and Tugbungan clinics. Hover across each slice to
                         expand, or click any picture to open the full procedure lookbook.
                     </p>
                 </div>
@@ -708,7 +703,7 @@ $currentUser = Session::user();
         class="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6 md:p-8 hidden opacity-0 transition-opacity duration-300">
 
         <!-- Modal Container (Warm Linen Luxury Aesthetic from Reference Screenshot) -->
-        <div class="bg-[#f4efe8] text-stone-900 rounded-3xl overflow-hidden shadow-2xl max-w-6xl w-full max-h-[92vh] flex flex-col border border-stone-300 transform scale-95 transition-transform duration-300"
+        <div class="bg-[#f4efe8] text-stone-900 rounded-none overflow-hidden shadow-2xl max-w-6xl w-full max-h-[92vh] flex flex-col border border-stone-300 transform scale-95 transition-transform duration-300"
             id="modalContainer">
 
             <!-- Top Minimalist Catalogue Bar -->
@@ -716,7 +711,7 @@ $currentUser = Session::user();
                 class="flex items-center justify-between border-b border-stone-300/80 px-6 sm:px-8 py-4 text-[11px] uppercase tracking-[0.22em] font-mono text-stone-500 bg-[#f4efe8]">
                 <span id="modalTopCode">PROCEDURE // SPECIFICATION</span>
                 <span class="font-serif italic font-normal text-stone-800 text-sm normal-case hidden sm:inline">SDC
-                    Dental Atelier</span>
+                    Dental Care</span>
                 <div class="flex items-center space-x-4">
                     <span id="modalActiveCounter" class="font-semibold text-stone-800">VIEW 01 / 04</span>
                     <button type="button" onclick="closeProcedureModal()"
@@ -733,7 +728,7 @@ $currentUser = Session::user();
                     <!-- Left: Big Picture Display Frame (Swaps when clicking thumbnails below) -->
                     <div class="lg:col-span-5 relative">
                         <div
-                            class="relative w-full aspect-[3/4] sm:h-[460px] rounded-2xl overflow-hidden shadow-xl bg-stone-900 border border-stone-300/80 group">
+                            class="relative w-full aspect-[3/4] sm:h-[460px] rounded-none overflow-hidden shadow-xl bg-stone-900 border border-stone-300/80 group">
                             <img id="modalBigImage" src="" alt=""
                                 class="w-full h-full object-cover transition-all duration-500 ease-out filter brightness-95">
                         </div>
@@ -754,18 +749,9 @@ $currentUser = Session::user();
                             </h3>
                         </div>
 
-                        <!-- Upfront Fee -->
-                        <div class="flex items-baseline space-x-3 my-4">
-                            <span id="modalPrice"
-                                class="text-3xl sm:text-4xl font-mono font-bold text-stone-950 tracking-tight">
-                                ₱6,500.00
-                            </span>
-                            <span class="text-xs font-mono text-stone-500">standard clinical rate</span>
-                        </div>
-
                         <!-- Clinical Overview Description -->
                         <p id="modalDescription"
-                            class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-xl font-light mb-6">
+                            class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-xl font-light mt-4 mb-6">
                             Professional in-clinic clinical bleaching engineered to gently lift deep enamel
                             discoloration by up to 6–8 shades in a single sitting.
                         </p>
@@ -829,7 +815,6 @@ $currentUser = Session::user();
             const title = document.getElementById('modalTitle');
             const category = document.getElementById('modalCategory');
             const topCode = document.getElementById('modalTopCode');
-            const price = document.getElementById('modalPrice');
             const desc = document.getElementById('modalDescription');
             const duration = document.getElementById('modalDuration');
             const comfort = document.getElementById('modalComfort');
@@ -838,7 +823,6 @@ $currentUser = Session::user();
             if (title) title.innerText = t.name;
             if (category) category.innerText = `${t.index} / ${t.category.toUpperCase()}`;
             if (topCode) topCode.innerText = `${t.code} // ${t.category.toUpperCase()}`;
-            if (price) price.innerText = t.price;
             if (desc) desc.innerText = t.description;
             if (duration) duration.innerText = t.duration;
             if (comfort) comfort.innerText = t.comfort;
@@ -854,7 +838,7 @@ $currentUser = Session::user();
             t.gallery.forEach((photoUrl, pIdx) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `modal-photo-thumb group relative h-28 sm:h-32 w-20 sm:w-24 rounded-xl overflow-hidden border-2 ${pIdx === 0 ? 'border-stone-950 ring-2 ring-stone-950/20' : 'border-stone-300/80 hover:border-stone-800'} transition-all flex-shrink-0 cursor-pointer shadow-sm`;
+                btn.className = `modal-photo-thumb group relative h-28 sm:h-32 w-20 sm:w-24 rounded-none overflow-hidden border-2 ${pIdx === 0 ? 'border-stone-950 ring-2 ring-stone-950/20' : 'border-stone-300/80 hover:border-stone-800'} transition-all flex-shrink-0 cursor-pointer shadow-sm`;
                 btn.innerHTML = `
                     <img src="${photoUrl}" alt="${t.name} view ${pIdx + 1}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                 `;
@@ -1012,7 +996,7 @@ $currentUser = Session::user();
                     </h3>
                     <div class="w-6 h-[1.5px] bg-stone-400 mt-4 mb-2.5"></div>
                     <p class="text-stone-600 text-xs sm:text-sm max-w-xl leading-relaxed">
-                        Experienced dentists dedicated to gentle chairside care, natural tooth preservation, and confident smiles across our Makati and Pasig clinics.
+                        Experienced dentists dedicated to gentle chairside care, natural tooth preservation, and confident smiles across our Downtown and Tugbungan clinics.
                     </p>
                 </div>
             </div>
@@ -1070,14 +1054,6 @@ $currentUser = Session::user();
                     <p class="text-stone-600 text-xs sm:text-sm max-w-xl leading-relaxed">
                         Two conveniently accessible dental clinics in Zamboanga City equipped with modern clinical operatories and welcoming patient reception lounges.
                     </p>
-                </div>
-
-                <!-- Right Header Operating Schedule Badge -->
-                <div class="flex items-center space-x-3 bg-white border border-[#E5E1D8] px-4 py-2.5 shadow-2xs rounded-none">
-                    <span class="w-2 h-2 bg-emerald-500"></span>
-                    <span class="text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-stone-800">
-                        MON – SAT · 9:00 AM – 6:00 PM
-                    </span>
                 </div>
             </div>
 
@@ -1381,6 +1357,30 @@ $currentUser = Session::user();
                 <?php endif; ?>
 
                 <form action="<?= BASE_URL ?>/index.php?page=portal_submit" method="POST" class="space-y-5">
+                    <!-- Patient Type Toggle: New vs Registered / Returning -->
+                    <div class="border border-[#DCD7CC] bg-[#FAF9F5] p-3.5 space-y-3">
+                        <span class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600">
+                            Patient Status
+                        </span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center gap-2 px-3 py-2 bg-white border border-stone-950 cursor-pointer text-xs font-semibold text-stone-900">
+                                <input type="radio" name="patient_type" value="new" checked onchange="toggleReturningPatientField(false)" class="accent-stone-950">
+                                <span>New Patient</span>
+                            </label>
+                            <label class="flex items-center gap-2 px-3 py-2 bg-white border border-[#DCD7CC] cursor-pointer text-xs font-semibold text-stone-900">
+                                <input type="radio" name="patient_type" value="returning" onchange="toggleReturningPatientField(true)" class="accent-stone-950">
+                                <span>Registered Patient</span>
+                            </label>
+                        </div>
+                        <div id="returningPatientCodeWrap" class="hidden">
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1">
+                                Patient ID (Optional — e.g. PAT-2026-001)
+                            </label>
+                            <input type="text" name="returning_patient_code" placeholder="PAT-2026-XXX (leave blank if forgotten)"
+                                class="w-full px-3.5 py-2 bg-white border border-[#DCD7CC] rounded-none text-xs font-mono text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-950 transition">
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
                         <!-- First Name -->
                         <div class="md:col-span-5">
@@ -1507,21 +1507,124 @@ $currentUser = Session::user();
         </div>
     </div>
 
-    <!-- Clinic Footer with Logo (Warm Linen Tone) -->
-    <footer class="bg-[#EFECE6] text-stone-600 text-xs py-14 border-t border-[#E5E1D8]">
-        <div class="max-w-6xl mx-auto px-4 flex flex-col items-center justify-center text-center md:text-left md:flex-row md:justify-between gap-6">
-            <div class="flex items-center space-x-3.5 cursor-pointer select-none" onclick="handleBrandClick(event)"
-                title="Return to top">
-                <div
-                    class="w-10 h-10 rounded-none bg-stone-950 flex items-center justify-center p-1.5 shadow-xs flex-shrink-0">
-                    <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Logo"
-                        class="w-full h-full object-contain">
+    <!-- Clinic Footer (Luxury Monochrome Architectural Layout) -->
+    <footer class="bg-stone-950 text-stone-300 border-t border-stone-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+
+                <!-- Brand & Hours -->
+                <div class="sm:col-span-2 lg:col-span-4 space-y-5">
+                    <button type="button" onclick="handleBrandClick(event)" title="Return to top"
+                        class="inline-flex items-center space-x-3 text-left group cursor-pointer select-none">
+                        <img src="<?= BASE_URL ?>/assets/images/logo_mark_white.png" alt="SDC Logo"
+                            class="w-9 h-9 object-contain flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+                        <div>
+                            <p class="font-serif text-lg font-semibold text-white tracking-tight leading-none">
+                                <?= APP_NAME ?>
+                            </p>
+                            <p class="text-[9px] font-mono uppercase tracking-[0.22em] text-stone-400 mt-1.5">
+                                Clinical Dental Care
+                            </p>
+                        </div>
+                    </button>
+
+                    <p class="text-xs sm:text-[13px] text-stone-400 leading-relaxed max-w-sm">
+                        Gentle, evidence-based dentistry and modern clinical care across two accessible branches in Zamboanga City.
+                    </p>
                 </div>
-                <div class="text-left">
-                    <p class="font-extrabold text-stone-950 text-sm tracking-tight"><?= APP_NAME ?></p>
-                    <p class="text-[11px] text-stone-500 mt-0.5">Professional Healthcare & Clinical Dental Services</p>
-                    <p class="text-[11px] text-stone-400 mt-1">&copy; <?= date('Y') ?> <?= APP_NAME ?>. All rights
-                        reserved.</p>
+
+                <!-- Navigation -->
+                <div class="lg:col-span-2 space-y-4">
+                    <h4 class="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-stone-400">
+                        Navigate
+                    </h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#about" class="text-stone-300 hover:text-white transition">About Us</a></li>
+                        <li><a href="#services" class="text-stone-300 hover:text-white transition">Services</a></li>
+                        <li><a href="#dentists" class="text-stone-300 hover:text-white transition">Doctors</a></li>
+                        <li><a href="#locations" class="text-stone-300 hover:text-white transition">Branches</a></li>
+                        <li>
+                            <button type="button" onclick="openBookingModal(event)"
+                                class="text-stone-300 hover:text-white transition cursor-pointer">
+                                Book Appointment
+                            </button>
+                        </li>
+                        <li>
+                            <a href="<?= BASE_URL ?>/index.php?page=login"
+                                class="inline-flex items-center space-x-1.5 text-stone-400 hover:text-white transition">
+                                <i data-lucide="lock" class="w-3 h-3"></i>
+                                <span>Staff Portal</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Clinic 1: Downtown Branch -->
+                <div class="lg:col-span-3 space-y-3.5">
+                    <h4 class="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-stone-400">
+                        01 // Downtown Branch
+                    </h4>
+                    <p class="text-xs text-stone-200 font-medium leading-relaxed">
+                        3/F, Unit 4, Centro Capital Bldg, Campaner St., Zamboanga City
+                    </p>
+                    <p class="text-[11px] text-stone-400">
+                        Fronting Pasonanca Jeep Terminal
+                    </p>
+                    <div class="pt-1 flex flex-wrap items-center gap-4 text-xs">
+                        <a href="tel:09658355595"
+                            class="inline-flex items-center space-x-1.5 font-mono font-semibold text-white hover:text-stone-300 transition">
+                            <i data-lucide="phone" class="w-3.5 h-3.5 text-stone-400"></i>
+                            <span>09658355595</span>
+                        </a>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Centro+Capital+Bldg+Campaner+St+Zamboanga+City"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center space-x-1 text-[10px] font-mono uppercase tracking-[0.16em] text-stone-400 hover:text-white transition">
+                            <span>Directions</span>
+                            <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Clinic 2: Tugbungan Branch -->
+                <div class="lg:col-span-3 space-y-3.5">
+                    <h4 class="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-stone-400">
+                        02 // Tugbungan Branch
+                    </h4>
+                    <p class="text-xs text-stone-200 font-medium leading-relaxed">
+                        Corner Tugbungan Rd. and Morning Breeze, Zamboanga City
+                    </p>
+                    <p class="text-[11px] text-stone-400">
+                        Fronting Joan's Pharmacy
+                    </p>
+                    <div class="pt-1 flex flex-wrap items-center gap-4 text-xs">
+                        <a href="tel:09976303973"
+                            class="inline-flex items-center space-x-1.5 font-mono font-semibold text-white hover:text-stone-300 transition">
+                            <i data-lucide="phone" class="w-3.5 h-3.5 text-stone-400"></i>
+                            <span>09976303973</span>
+                        </a>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Corner+Tugbungan+Rd+Morning+Breeze+Zamboanga+City"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center space-x-1 text-[10px] font-mono uppercase tracking-[0.16em] text-stone-400 hover:text-white transition">
+                            <span>Directions</span>
+                            <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Legal & Back-to-Top Bar -->
+            <div class="mt-12 pt-6 border-t border-stone-800/90 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-stone-500">
+                <p>&copy; <?= date('Y') ?> <?= APP_NAME ?>. All rights reserved.</p>
+                <div class="flex items-center space-x-6">
+                    <span class="font-mono uppercase tracking-[0.18em] text-[10px] text-stone-500">
+                        Zamboanga City, PH
+                    </span>
+                    <button type="button" onclick="handleBrandClick(event)"
+                        class="inline-flex items-center space-x-1.5 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-stone-400 hover:text-white transition cursor-pointer">
+                        <span>Back to top</span>
+                        <i data-lucide="arrow-up" class="w-3 h-3"></i>
+                    </button>
                 </div>
             </div>
         </div>
@@ -1565,6 +1668,16 @@ $currentUser = Session::user();
                 container.classList.remove('scale-95');
                 container.classList.add('scale-100');
             });
+        }
+
+        function toggleReturningPatientField(isReturning) {
+            const wrap = document.getElementById('returningPatientCodeWrap');
+            if (!wrap) return;
+            if (isReturning) {
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
+            }
         }
 
         function closeBookingModal() {

@@ -1,6 +1,6 @@
 # SDC Dental Care Management System — Project Progress
 
-> **Branch:** `kitt` &nbsp;|&nbsp; **Last Updated:** November 30, 2026 &nbsp;|&nbsp; **Overall Progress: 84%**
+> **Branch:** `kitt` &nbsp;|&nbsp; **Last Updated:** December 5, 2026 &nbsp;|&nbsp; **Overall Progress: 86%**
 >
 > Progress is tracked against the full feature specification from `SDC_Dental_Care_Feature_List.md` and supplementary clinical workflow requirements agreed upon during development sessions.
 
@@ -56,6 +56,7 @@
 - [x] Role-specific sidebar navigation (each role only sees permitted modules)
 - [x] Role-specific topbar quick actions (New Appointment, Register Patient conditionally shown)
 - [x] Session flash messages (success, error) across all workflows
+- [x] User Profile & Avatar (`?page=profile`) — every role (`admin`, `dentist`, `front_desk`, `assistant`) can upload/remove a profile photo and edit contact info, displayed in sidebar & topbar
 
 ---
 
@@ -67,7 +68,9 @@
 - [x] File upload to patient profile (x-rays, documents) — `patient_files` table + file manager
 - [x] Patient search and filtering on patient index
 - [x] Patient list view with status and quick-action Manage buttons
-- [x] Edit patient profile
+- [x] Patient Contract & PDA Medical History Record tracking on patient EMR (`?page=patient_view` + tagged `Contract` / `PDA Medical History` uploads)
+- [x] Organized 5-tab Patient Record view (`Documents`, `Patient Profile`, `Contracts & PDA`, `Treatment`, `Invoices`) with persistent tab state
+- [x] 3-year inactive medical history auto-deletion (`Patient::purgeInactiveMedicalHistory(3)` on Admin login + manual trigger, preserving financial records)
 
 ---
 
@@ -88,6 +91,7 @@
 
 ### ✅ 5. Clinical Treatments & Procedures
 - [x] Treatment catalog management (admin-only create/edit)
+- [x] Dentist treatment proposal workflow — dentists can propose new treatments (`pending`), Admin verifies pricing/commission and approves or declines before activation (with bell notifications)
 - [x] Treatment categories, standard price, and fixed commission rate per treatment
 - [x] Dentist records performed treatment under appointment
 - [x] Actual price entry (can differ from standard)
@@ -109,7 +113,11 @@
 - [x] Per-dentist commission ledger (commissions report page)
 - [x] Filter commissions by treatment and dentist
 - [x] Commission privacy: Front Desk and other roles cannot see exact split percentages
-- [x] Report.php SQL disambiguation fix (branch_id ambiguous column resolved)
+- [x] Per-dentist commission rules & category exceptions (`dentist_commission_rules`: Dr. Zack & Dr. Sison 30% / 50% Surgery & Extraction; Dr. Marwa 20% all procedures)
+- [x] Admin **Dentists & Rates** matrix (`?page=dentist_rates`) — assign base rate & custom % per treatment for each dentist (`dentist_treatment_rates`)
+- [x] Laboratory fee (`lab_fee`) support on performed treatments with Net-of-Lab commission calculation
+- [x] Assistant-only Inventory (`Material` & `Tool` types) — Dentists excluded from Supply Tracking & appointment supply usage logging
+- [x] Assistant procedure alerts, **Procedures Awaiting Material Log** queue (`?page=inventory`), procedure-linked usage (`appointment_treatment_id`), and multi-item batch stock deduction (`?page=appointment_view`)
 
 ---
 
@@ -223,6 +231,7 @@
 - [x] Non-admin users locked to their assigned branch
 - [x] Branch-scoped filtering across appointments, billing, reports, and notifications
 - [x] Branch indicator displayed in topbar for all non-admin roles
+- [x] Admin **Register / Add Doctor** (`?page=admin_doctors`) & **Clinic Branches** (`?page=admin_branches`) management tabs
 
 ---
 
@@ -231,7 +240,7 @@
 - [x] `tests/test_notifications.php` — 12 assertions: table, role delivery, user delivery, unread count, timeAgo, markAsRead, markAllAsRead (all passing ✅)
 - [x] `tests/test_system_e2e.php` — 17 assertions: 42 routes, all view/JS buttons & `onclick` handlers, and live end-to-end DB workflow execution (all passing ✅)
 - [x] `TESTING_REPORT.md` — full testing report & step-by-step manual browser walkthrough
-- [x] `CLIENT_DEMO_GUIDE.md` — step-by-step client demonstration script & current system state summary
+- [x] `CLIENT_DEMO_GUIDE.md` & `CLIENT_DEMO_GUIDE.pdf` — complete page-by-page functionality showcase & live client demonstration flow (printable PDF)
 
 ---
 
@@ -243,7 +252,6 @@
 - [ ] Patient retention report (returning vs. new patients per period)
 - [ ] Appointment no-show rate tracking
 - [ ] SMS or email notification integration for patient appointment reminders
-- [ ] Patient portal login (patient account to view own appointment history and invoices)
 - [ ] Export reports to PDF or Excel (financial summary, commission report)
 - [ ] Audit log / activity trail (who performed what action and when)
 - [ ] Two-factor authentication (2FA) for admin accounts
@@ -255,7 +263,46 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Nov 30, 2026 | *(current)* | Fix: removed landing footer nav links & updated hero booking card to Downtown / Tugbungan Zamboanga City |
+| Dec 18, 2026 | *(current)* | Feat: Consultation Section 3 (#8-#10) — Doctor's Consultation Notes card, Assigned Assistant per appointment, & Assistant-prepared procedure tools auto-deducted from mother inventory (`views/appointments/view.php`, `views/patients/view.php`, `Supply`, `Appointment`, `InventoryController`) |
+| Dec 18, 2026 | `a3098bc` | Feat: added per-doctor **My Successful Patients Catered (Day / Week / Month / Year)** to Dentist Portal (`views/dashboard/dentist.php`, `Report::getSuccessfulPatientsSummary`) |
+| Dec 18, 2026 | `bf03dc5` | Feat: added **Successful Patients Count (Day / Week / Month / Year)** to Executive Dashboard (`views/dashboard/admin.php`) and Receptionist Appointments (`views/appointments/index.php`) via `Report::getSuccessfulPatientsSummary()` |
+| Dec 15, 2026 | `edc4116` | Feat: Consultation Section 2 (#6-#7) — Registered vs. New patient portal booking toggle & fuzzy/phone/ID duplicate matching (`Patient::findPossibleMatches`, `AppointmentController::linkExistingPatient`, `views/portal/landing.php`, `views/appointments/view.php`) |
+| Dec 15, 2026 | `950c74e` | Fix: repair back link, plan ref, and item line on monthly payment plan receipts (`views/billing/receipt.php`) |
+| Dec 15, 2026 | `966b143` | UI: add guided 4-step workflow bar on appointments and cross-navigation links on invoices (`views/appointments/view.php`, `views/billing/view.php`) |
+| Dec 15, 2026 | `642787e` | Fix: display Previous Balance Carry-Over on new appointments before procedures are billed (`views/appointments/view.php`) |
+| Dec 15, 2026 | `325c159` | Feat: Consultation Section 1 (#1-#5) — Monthly Payment Plans, separate Original vs. Additional Fees, Carry-Over Balance across visits, & Optional Discount w/ Admin Approval (`Invoice`, `BillingController`, `views/billing/`, `views/patients/view.php`, `views/appointments/view.php`) |
+| Dec 6, 2026 | `012a3b6` | Feat: added Visit Date, Gender & Contract Status filters to Patient Directory (`views/patients/index.php`) and Client Search bar to Appointments (`views/appointments/index.php`) |
+| Dec 6, 2026 | `3e89cf7` | Docs: updated `RUNTHROUGH_TESTING_GUIDE.md` with contract signature pad & exported `RUNTHROUGH_TESTING_GUIDE.pdf` |
+| Dec 6, 2026 | `bd8af29` | Feat: added Informed Consent & Surgical Contract paper with tablet finger/touch digital signature pad under Patient **Contracts & PDA** tab (`views/patients/view.php`, `PatientController::saveClinical`) |
+| Dec 6, 2026 | `60110ca` | Docs: added complete button-by-button `RUNTHROUGH_TESTING_GUIDE.md` for client consultation |
+| Dec 6, 2026 | `a7a5b7a` | UI: upgraded appointment & billing status pills to crisp neutral status-dot badges (`views/appointments/`, `views/billing/`) |
+| Dec 6, 2026 | `42e8c2a` | UI: redesigned pending material log queue, low-stock alerts (`views/inventory/index.php`), and pending proposals panel (`views/treatments/index.php`) into clean structured white/slate tables |
+| Dec 6, 2026 | `497cb34` | UI & Feat: separated **Materials & Tools Request / Used** into its own Dentist-only section (`?page=appointment_log_materials`, `AppointmentController::logDentistMaterials`) |
+| Dec 6, 2026 | `ec94f44` | RBAC: restricted **Materials & Tools Used** on procedure form to Dentist/Admin only (removed from Receptionist) |
+| Dec 6, 2026 | `2cee997` | Feat: allow Dentist to list materials/tools used on appointment procedures, auto-deduct inventory stock, and notify Assistant (`views/appointments/view.php`, `TreatmentController`) |
+| Dec 5, 2026 | `e34a519` | RBAC: restricted **Mark In-Progress** & **Complete Visit** to Dentist/Admin, and **Confirm Appointment** to Front Desk/Admin |
+| Dec 5, 2026 | `2eefede` | Fix: show **Assign a Dentist** (optional note) before **Reassign Dentist** when no attending dentist is assigned yet (`views/appointments/view.php`, `AppointmentController`) |
+| Dec 5, 2026 | `b42026f` | Fix: preserve appointment status when linking a guest to a permanent patient (`Appointment::linkPatient()`) |
+| Dec 5, 2026 | `da0b7d2` | UI: redesigned portal booking confirmation (`views/portal/success.php`) to match the architectural `#FAF9F5` / `stone-950` landing aesthetic |
+| Dec 5, 2026 | `d124200` | Feat: Admin **Register / Add Doctor** & **Clinic Branches** management tabs (`AdminController`, `views/admin/`) |
+| Dec 5, 2026 | `c22728d` | UI: renamed `Treatment` tab to `Treatment History` in patient record |
+| Dec 5, 2026 | `33a62e8` | UI: reorganized Patient Record view into 5 clean tabs (`Documents`, `Patient Profile`, `Contracts & PDA`, `Treatment`, `Invoices`) |
+| Dec 5, 2026 | `cfddaa2` | Feat: Assistant dentist-procedure alerts, pending material log queue, & multi-item batch supply deduction |
+| Dec 5, 2026 | `a3b9f7e` | Clean: removed outdated `| Split: XX%` from procedure dropdown & catalog table, removed `Dr. Dr.` duplicates, updated Formula modal with Lab Fee |
+| Dec 5, 2026 | `4e46a23` | Feat: Admin **Dentists & Rates** tab (`?page=dentist_rates`) to assign base & per-treatment % per dentist |
+| Dec 5, 2026 | `1a7273f` | Feat: post-demo client updates — per-dentist commission rules (Zack/Sison/Marwa), lab fees, PDA medical history & contracts, 3-yr purge, Assistant-only inventory/tools |
+| Dec 1, 2026 | `3537d71` | Docs: exported `CLIENT_DEMO_GUIDE.pdf` from `CLIENT_DEMO_GUIDE.md` |
+| Dec 1, 2026 | `686c67c` | Verify & Docs: full PHP syntax lint + 68/68 automated checks passing; updated `CLIENT_DEMO_GUIDE.md` with complete page showcase & demo flow |
+| Dec 1, 2026 | `51d49bc` | Fix: realigned hero typography & `SDC DENTAL CARE` vertical offset across laptops, tablets, and phones |
+| Dec 1, 2026 | `6f2b52e` | Feat: user profile & avatar upload for all roles (`admin`, `dentist`, `front_desk`, `assistant`) |
+| Dec 1, 2026 | `da01168` | Fix: order treatment proposals by `id DESC` instead of non-existent `created_at` |
+| Dec 1, 2026 | `6294562` | Feat: dentist treatment proposal & Admin verification/approval workflow (`TreatmentController`, `Treatment`, `views/treatments/index.php`) |
+| Dec 1, 2026 | `e7c034c` | Feat: added show/hide password eye toggle on login page (`views/auth/login.php`) |
+| Dec 1, 2026 | `b3faa42` | Fix: raised `#mobileLandingMenu` z-index to `z-[45]` so burger menu never renders behind hero headline |
+| Dec 1, 2026 | `bed0ff2` | Merge: `origin/rhon` (`f0062fd`) mobile/tablet hero centering & Downtown/Tugbungan branch seeders |
+| Nov 30, 2026 | `f126c7a` | Docs: removed out-of-scope Patient portal login from Section 16 of `PROGRESS.md` |
+| Nov 30, 2026 | `9c77aaa` | Chore: added InfinityFree-compatible `database/test-schema.sql` |
+| Nov 30, 2026 | `da02b07` | Fix: removed landing footer nav links & updated hero booking card to Downtown / Tugbungan Zamboanga City |
 | Nov 30, 2026 | `2001967` | Fix: mobile hero `SDC DENTAL CARE` overlap resolved while preserving desktop layered hero |
 | Nov 30, 2026 | `51b1967` | Fix: mobile responsive navigation drawer, topbar quick-action icons, notification drawer width, & landing page mobile menu |
 | Nov 30, 2026 | `5b91cb2` | Docs: added `CLIENT_DEMO_GUIDE.md` for client walkthrough |

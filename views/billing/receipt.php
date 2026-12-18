@@ -23,10 +23,22 @@ require_once __DIR__ . '/../../config/session.php';
 
     <!-- Action Toolbar (Hidden during print) -->
     <div class="max-w-md w-full mb-4 flex items-center justify-between no-print">
-        <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= $receipt['invoice_id'] ?>" class="text-xs text-slate-600 hover:text-slate-900 font-semibold flex items-center space-x-1">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            <span>Back to Invoice</span>
-        </a>
+        <?php if (!empty($receipt['invoice_id'])): ?>
+            <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= (int)$receipt['invoice_id'] ?>" class="text-xs text-slate-600 hover:text-slate-900 font-semibold flex items-center space-x-1">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Back to Invoice</span>
+            </a>
+        <?php elseif (!empty($receipt['patient_id'])): ?>
+            <a href="<?= BASE_URL ?>/index.php?page=patient_view&id=<?= (int)$receipt['patient_id'] ?>&tab=invoices" class="text-xs text-slate-600 hover:text-slate-900 font-semibold flex items-center space-x-1">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Back to Patient Plans</span>
+            </a>
+        <?php else: ?>
+            <a href="<?= BASE_URL ?>/index.php?page=billing" class="text-xs text-slate-600 hover:text-slate-900 font-semibold flex items-center space-x-1">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Back to Billing</span>
+            </a>
+        <?php endif; ?>
         <button onclick="window.print()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center space-x-1.5 btn-print">
             <i data-lucide="printer" class="w-4 h-4"></i>
             <span>Print Official Receipt</span>
@@ -55,8 +67,8 @@ require_once __DIR__ . '/../../config/session.php';
                 <span class="font-bold text-slate-900"><?= htmlspecialchars($receipt['receipt_number']) ?></span>
             </div>
             <div class="flex justify-between">
-                <span class="text-slate-500">Invoice Ref:</span>
-                <span class="font-bold text-slate-900"><?= htmlspecialchars($receipt['invoice_number']) ?></span>
+                <span class="text-slate-500"><?= !empty($receipt['invoice_number']) ? 'Invoice Ref:' : 'Plan Ref:' ?></span>
+                <span class="font-bold text-slate-900"><?= htmlspecialchars(!empty($receipt['invoice_number']) ? $receipt['invoice_number'] : ($receipt['plan_title'] ?? 'Monthly Plan')) ?></span>
             </div>
             <div class="flex justify-between">
                 <span class="text-slate-500">Date & Time:</span>
@@ -90,7 +102,7 @@ require_once __DIR__ . '/../../config/session.php';
             <?php endif; ?>
             <div class="flex justify-between">
                 <span class="text-slate-500">Attending Dentist:</span>
-                <span class="font-semibold text-slate-800">Dr. <?= htmlspecialchars($receipt['attending_dentist_name'] ?? 'Attending Clinician') ?></span>
+                <span class="font-semibold text-slate-800"><?= htmlspecialchars(!empty($receipt['attending_dentist_name']) ? ((stripos(trim($receipt['attending_dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $receipt['attending_dentist_name']) : 'Attending Clinician') ?></span>
             </div>
             <?php if (!empty($receipt['dentist_license'])): ?>
                 <div class="flex justify-between">
@@ -118,10 +130,15 @@ require_once __DIR__ . '/../../config/session.php';
                                 <td class="py-1 text-right receipt-mono font-semibold"><?= APP_CURRENCY ?><?= number_format($t['actual_price'], 2) ?></td>
                             </tr>
                         <?php endforeach; ?>
+                    <?php elseif (!empty($receipt['payment_plan_id'])): ?>
+                        <tr>
+                            <td class="py-1 text-slate-800"><?= htmlspecialchars($receipt['plan_title'] ?? 'Monthly Installment') ?> (Installment #<?= (int)($receipt['plan_months_paid'] ?? 1) ?>)</td>
+                            <td class="py-1 text-right receipt-mono font-semibold"><?= APP_CURRENCY ?><?= number_format((float)$receipt['amount_paid'], 2) ?></td>
+                        </tr>
                     <?php else: ?>
                         <tr>
                             <td class="py-1 text-slate-800">Dental Consultation & Services</td>
-                            <td class="py-1 text-right receipt-mono font-semibold"><?= APP_CURRENCY ?><?= number_format($receipt['total_amount'], 2) ?></td>
+                            <td class="py-1 text-right receipt-mono font-semibold"><?= APP_CURRENCY ?><?= number_format((float)($receipt['total_amount'] ?? $receipt['amount_paid']), 2) ?></td>
                         </tr>
                     <?php endif; ?>
                 </tbody>
@@ -130,18 +147,45 @@ require_once __DIR__ . '/../../config/session.php';
 
         <!-- Bill Totals & Payment Summary -->
         <div class="py-3 border-b border-dashed border-slate-300 text-xs space-y-1.5 receipt-mono">
-            <div class="flex justify-between text-slate-600">
-                <span>Treatment Total:</span>
-                <span><?= APP_CURRENCY ?><?= number_format($receipt['total_amount'], 2) ?></span>
-            </div>
-            <div class="flex justify-between text-slate-600">
-                <span>Total Accumulated Payments:</span>
-                <span><?= APP_CURRENCY ?><?= number_format($receipt['total_invoice_paid'], 2) ?></span>
-            </div>
+            <?php if (!empty($receipt['payment_plan_id']) && empty($receipt['invoice_id'])): ?>
+                <div class="flex justify-between text-slate-600">
+                    <span>Payment Plan:</span>
+                    <span><?= htmlspecialchars($receipt['plan_title'] ?? 'Monthly Plan') ?></span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span>Installment Progress:</span>
+                    <span><?= (int)($receipt['plan_months_paid'] ?? 0) ?> / <?= (int)($receipt['plan_total_months'] ?? 1) ?> mos</span>
+                </div>
+            <?php else: ?>
+                <div class="flex justify-between text-slate-600">
+                    <span>Original / Plan Fee:</span>
+                    <span><?= APP_CURRENCY ?><?= number_format((float)($receipt['original_fee_total'] ?? $receipt['subtotal']), 2) ?></span>
+                </div>
+                <?php if ((float)($receipt['additional_fee_total'] ?? 0) > 0): ?>
+                    <div class="flex justify-between text-amber-700">
+                        <span>Additional Fees:</span>
+                        <span><?= APP_CURRENCY ?><?= number_format((float)$receipt['additional_fee_total'], 2) ?></span>
+                    </div>
+                <?php endif; ?>
+                <?php if ((float)($receipt['discount_amount'] ?? 0) > 0): ?>
+                    <div class="flex justify-between text-emerald-700">
+                        <span>Approved Discount:</span>
+                        <span>-<?= APP_CURRENCY ?><?= number_format((float)$receipt['discount_amount'], 2) ?></span>
+                    </div>
+                <?php endif; ?>
+                <div class="flex justify-between text-slate-600">
+                    <span>Treatment Total:</span>
+                    <span><?= APP_CURRENCY ?><?= number_format((float)($receipt['total_amount'] ?? 0), 2) ?></span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span>Total Accumulated Payments:</span>
+                    <span><?= APP_CURRENCY ?><?= number_format((float)($receipt['total_invoice_paid'] ?? 0), 2) ?></span>
+                </div>
+            <?php endif; ?>
             
             <!-- This Transaction Payment -->
             <div class="flex justify-between text-sm font-bold text-slate-900 pt-1 border-t border-slate-200">
-                <span>THIS PAYMENT:</span>
+                <span>THIS PAYMENT (<?= strtoupper($receipt['payment_category'] ?? 'COMBINED') ?>):</span>
                 <span class="text-slate-900"><?= APP_CURRENCY ?><?= number_format($receipt['amount_paid'], 2) ?></span>
             </div>
             <div class="flex justify-between text-[11px] text-slate-500">
@@ -153,10 +197,17 @@ require_once __DIR__ . '/../../config/session.php';
             </div>
 
             <!-- Remaining Balance for Ongoing Treatment (Explicit Interview Requirement) -->
-            <div class="flex justify-between text-xs font-bold pt-2 border-t border-slate-200 <?= (float)$receipt['remaining_balance'] > 0 ? 'text-rose-600' : 'text-emerald-700' ?>">
+            <?php $remBal = !empty($receipt['invoice_id']) ? (float)$receipt['remaining_balance'] : (float)($receipt['plan_remaining_balance'] ?? 0); ?>
+            <div class="flex justify-between text-xs font-bold pt-2 border-t border-slate-200 <?= $remBal > 0 ? 'text-rose-600' : 'text-emerald-700' ?>">
                 <span>REMAINING BALANCE DUE:</span>
-                <span><?= APP_CURRENCY ?><?= number_format($receipt['remaining_balance'], 2) ?></span>
+                <span><?= APP_CURRENCY ?><?= number_format($remBal, 2) ?></span>
             </div>
+            <?php if (!empty($receipt['previous_balance']) && (float)$receipt['previous_balance'] > 0): ?>
+                <div class="flex justify-between text-[11px] font-bold text-amber-700">
+                    <span>PRIOR BALANCE CARRIED OVER:</span>
+                    <span><?= APP_CURRENCY ?><?= number_format((float)$receipt['previous_balance'], 2) ?></span>
+                </div>
+            <?php endif; ?>
         </div>
 
         <!-- Footer / Thank you note -->

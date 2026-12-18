@@ -5,8 +5,8 @@ USE `sdc_dental_db`;
 
 -- 1. Branches
 INSERT INTO `branches` (`id`, `branch_name`, `branch_code`, `address`, `contact_number`, `is_active`) VALUES
-(1, 'SDC Dental Care - Main Branch', 'SDC-MAIN', '123 Health Ave, Medical City', '+63 917 111 2233', 1),
-(2, 'SDC Dental Care - Uptown Branch', 'SDC-UPTOWN', '456 Business Blvd, Suite 2B', '+63 918 444 5566', 1);
+(1, 'SDC Dental Care - Downtown Branch', 'SDC-DOWNTOWN', '3/f, Unit 4, Centro Capital Bldg, Campaner St., Zamboanga City (fronting Pasonanca Jeep Terminal)', '09658355595', 1),
+(2, 'SDC Dental Care - Tugbungan Branch', 'SDC-TUGBUNGAN', 'Corner Tugbungan Rd. and Morning Breeze, Zamboanga City (fronting Joan''s Pharmacy)', '09976303973', 1);
 
 -- 2. Users (Password for all is 'password123', hashed with BCRYPT)
 INSERT INTO `users` (`id`, `branch_id`, `role`, `username`, `password_hash`, `full_name`, `email`, `phone`, `status`) VALUES

@@ -138,6 +138,13 @@ $createdIds = [
     'supply_id'       => null,
     'supply_orig'     => null,
     'notif_ids'       => [],
+    'proposed_trt_id' => null,
+    'stale_pat_id'    => null,
+    'tool_supply_id'  => null,
+    'lab_perf_id'     => null,
+    'new_dentist_id'  => null,
+    'new_doc_user_id' => null,
+    'new_branch_id'   => null,
 ];
 
 try {
@@ -305,6 +312,259 @@ try {
     $unreadAfter = Notification::getUnreadCount((int)$fdUser['id'], 'front_desk', (int)$fdUser['branch_id']);
     check($notifId > 0 && $unreadAfter < $unreadBefore, 'Notification delivery and markAsRead update unread counter accurately', 'Notifications');
 
+    // 9. Dentist Treatment Proposal & Admin Verification/Approval Workflow
+    $dentistUserId = (int)($dentist['user_id'] ?? 2);
+    $proposedTrtId = Treatment::propose([
+        'treatment_name' => 'E2E Zirconia Crown Proposal',
+        'category'       => 'Prosthodontics',
+        'standard_price' => 15000.00,
+        'description'    => 'E2E proposal test',
+    ], $dentistUserId);
+    $createdIds['proposed_trt_id'] = $proposedTrtId;
+    $activeIdsBefore = array_column(Treatment::getActive(), 'id');
+    $pendingIds = array_column(Treatment::getPendingProposals(), 'id');
+    $myProposalIds = array_column(Treatment::getProposedByUser($dentistUserId), 'id');
+    $proposedRow = Treatment::findById($proposedTrtId);
+    check($proposedRow && $proposedRow['approval_status'] === 'pending' && (int)$proposedRow['is_active'] === 0 && !in_array($proposedTrtId, $activeIdsBefore) && in_array($proposedTrtId, $pendingIds) && in_array($proposedTrtId, $myProposalIds),
+        'Dentist treatment proposal stays pending & hidden from active catalog until Admin approves', 'Treatments');
+
+    Treatment::approveProposal($proposedTrtId, [
+        'treatment_code'        => $proposedRow['treatment_code'],
+        'treatment_name'        => 'E2E Zirconia Crown Approved',
+        'category'              => 'Prosthodontics',
+        'standard_price'        => 16000.00,
+        'fixed_commission_rate' => 40.00,
+        'description'           => 'Verified by Admin',
+        'is_active'             => 1,
+    ], $adminId);
+    $approvedRow = Treatment::findById($proposedTrtId);
+    $activeIdsAfter = array_column(Treatment::getActive(), 'id');
+    check($approvedRow && $approvedRow['approval_status'] === 'approved' && (float)$approvedRow['standard_price'] === 16000.00 && (float)$approvedRow['fixed_commission_rate'] === 40.00 && in_array($proposedTrtId, $activeIdsAfter),
+        'Admin verifies & approves treatment proposal into active catalog', 'Treatments');
+
+    // 10. Dentist-Specific Commission Rules (Dr. Zack/Sison 30%/50% Surgery/Extraction, Dr. Marwa 20%) + Lab Fee
+    $zackRow = Database::fetchOne("SELECT d.id, d.default_commission_rate FROM dentists d JOIN users u ON d.user_id = u.id WHERE u.username = 'dr.zack'");
+    $marwaRow = Database::fetchOne("SELECT d.id, d.default_commission_rate FROM dentists d JOIN users u ON d.user_id = u.id WHERE u.username = 'dr.marwa'");
+    $zackGenRate = Treatment::resolveCommissionRate((int)$zackRow['id'], 'Restorative', null, ['treatment_name' => 'Composite Filling'], $zackRow);
+    $zackSurgRate = Treatment::resolveCommissionRate((int)$zackRow['id'], 'Oral Surgery', null, ['treatment_name' => 'Simple Tooth Extraction'], $zackRow);
+    $marwaSurgRate = Treatment::resolveCommissionRate((int)$marwaRow['id'], 'Oral Surgery', null, ['treatment_name' => 'Simple Tooth Extraction'], $marwaRow);
+    check($zackGenRate === (float)$zackRow['default_commission_rate'] && $zackSurgRate === 50.00 && $marwaSurgRate === (float)$marwaRow['default_commission_rate'],
+        'Dentist commission rules resolve correctly (Base Rate + 50% Surgery-Extraction exception)', 'Commissions');
+
+    // Test per-dentist x per-treatment override matrix
+    Treatment::saveDentistRates((int)$marwaRow['id'], 20.00, [$treatmentId => '45.00']);
+    $marwaCustomRate = Treatment::resolveCommissionRate((int)$marwaRow['id'], 'Preventive', null, ['id' => $treatmentId, 'treatment_name' => 'Consultation'], $marwaRow);
+    Treatment::saveDentistRates((int)$marwaRow['id'], 20.00, [$treatmentId => '']);
+    check($marwaCustomRate === 45.00,
+        'Admin Dentists & Rates matrix assigns and resolves per-dentist per-treatment custom % (45%)', 'Commissions');
+
+    $labPerfId = Treatment::recordPerformedTreatment($clinicAptId, $treatmentId, (int)$zackRow['id'], 10000.00, 30.00, 'E2E Lab Fee Test', 'confirmed', $adminId, 3000.00);
+    $createdIds['lab_perf_id'] = $labPerfId;
+    $labRow = Database::fetchOne("SELECT * FROM appointment_treatments WHERE id = ?", [$labPerfId]);
+    check($labRow && (float)$labRow['lab_fee'] === 3000.00 && (float)$labRow['dentist_commission_amount'] === 2100.00 && (float)$labRow['clinic_share_amount'] === 4900.00,
+        'Laboratory fee (₱3,000) deducts cleanly before 30% split on ₱10,000 (₱2,100 dentist / ₱4,900 clinic)', 'Commissions');
+
+    // 11. PDA Medical History, Contract & 3-Year Inactive Auto-Deletion
+    $stalePatId = Patient::create([
+        'first_name'      => 'E2EStale',
+        'last_name'       => 'InactivePatient',
+        'phone'           => '09170002222',
+        'medical_history' => 'Hypertension',
+        'allergies'       => 'Penicillin',
+    ]);
+    $createdIds['stale_pat_id'] = $stalePatId;
+    Patient::saveClinicalAndContract($stalePatId, [
+        'allergies'           => 'Penicillin',
+        'medical_history'     => 'Hypertension',
+        'pda_medical_history' => json_encode(['blood_pressure' => '130/80']),
+        'contract_signed'     => 1,
+        'contract_signed_at'  => '2020-01-10',
+        'contract_notes'      => 'E2E Contract',
+    ]);
+    Database::query("UPDATE patients SET created_at = DATE_SUB(CURDATE(), INTERVAL 4 YEAR) WHERE id = ?", [$stalePatId]);
+    $purgedCount = Patient::purgeInactiveMedicalHistory(3);
+    $staleAfter = Patient::findById($stalePatId);
+    check($purgedCount >= 1 && $staleAfter && $staleAfter['medical_history'] === null && $staleAfter['allergies'] === null && $staleAfter['pda_medical_history'] === null && !empty($staleAfter['medical_history_purged_at']) && (int)$staleAfter['contract_signed'] === 1,
+        '3-year inactive purge clears medical history while preserving patient & contract/accounting record', 'EMR');
+
+    // 12. Assistant-Only Inventory (Materials & Tools) & Dentist Exclusion
+    $toolId = Supply::create([
+        'item_code'       => 'E2E-TOOL-1',
+        'item_name'       => 'E2E Dental Explorer',
+        'category'        => 'Instruments',
+        'item_type'       => 'Tool',
+        'unit_of_measure' => 'piece',
+        'current_stock'   => 10,
+        'reorder_level'   => 2,
+    ]);
+    $createdIds['tool_supply_id'] = $toolId;
+    $toolRow = Supply::findById($toolId);
+    $invCtrlCode = file_get_contents(__DIR__ . '/../controllers/InventoryController.php');
+    $sidebarCode = file_get_contents(__DIR__ . '/../views/layouts/sidebar.php');
+    check($toolRow && $toolRow['item_type'] === 'Tool'
+        && str_contains($invCtrlCode, "Session::requireRole(['assistant', 'admin'])")
+        && str_contains($sidebarCode, "in_array(\$userRole, ['assistant', 'admin'])"),
+        'Inventory supports Tool/Material types and strictly excludes Dentists from supply access', 'Inventory');
+
+    // 13. Assistant Batch Supply Usage & Procedure Linking + Pending Queue
+    $toolOrigStock = (int)$toolRow['current_stock'];
+    $batchLogged = Supply::recordBatchUsage(
+        $clinicAptId,
+        $patientId,
+        [
+            ['supply_id' => $createdIds['supply_id'], 'quantity_used' => 1],
+            ['supply_id' => $toolId, 'quantity_used' => 2],
+        ],
+        $adminId,
+        $labPerfId,
+        'E2E batch usage'
+    );
+    $toolAfterBatch = Supply::findById($toolId);
+    $usageRows = Supply::getUsageByAppointment($clinicAptId);
+    $hasLinkedProc = false;
+    foreach ($usageRows as $ur) {
+        if (!empty($ur['procedure_name'])) $hasLinkedProc = true;
+    }
+    Database::query("DELETE FROM patient_supply_usage WHERE appointment_id = ? AND notes = 'E2E batch usage'", [$clinicAptId]);
+    check(count($batchLogged) === 2 && (int)$toolAfterBatch['current_stock'] === ($toolOrigStock - 2) && $hasLinkedProc,
+        'Assistant batch supply logging deducts multiple items and links to dentist procedure', 'Inventory');
+
+    // 14. Admin Doctor Registration & Branch Management
+    $newBranchId = User::createBranch([
+        'branch_name'    => 'E2E Test Branch',
+        'branch_code'    => 'SDC-E2E-BR',
+        'address'        => 'Zamboanga Test St.',
+        'contact_number' => '09170009999',
+        'is_active'      => 1,
+    ]);
+    $createdIds['new_branch_id'] = $newBranchId;
+    User::toggleBranchStatus($newBranchId);
+    $brAfterToggle = Database::fetchOne("SELECT is_active FROM branches WHERE id = ?", [$newBranchId]);
+    check($newBranchId > 0 && $brAfterToggle && (int)$brAfterToggle['is_active'] === 0,
+        'Admin can add a clinic branch and toggle its active status', 'Admin');
+
+    $newDocId = User::createDoctor([
+        'full_name'               => 'Dr. E2E Tester, DMD',
+        'username'                => 'dr.e2etest',
+        'password'                => 'password123',
+        'email'                   => 'e2edoc@sdcdental.com',
+        'phone'                   => '09170007777',
+        'branch_id'               => $branchId,
+        'license_no'              => 'PRC-E2E-99',
+        'specialization'          => 'Prosthodontics',
+        'default_commission_rate' => 30.00,
+        'surgery_50'              => true,
+    ]);
+    $createdIds['new_dentist_id'] = $newDocId;
+    $newDocRow = User::getDentistById($newDocId);
+    $createdIds['new_doc_user_id'] = (int)($newDocRow['user_id'] ?? 0);
+    $newDocSurgRate = Treatment::resolveCommissionRate($newDocId, 'Oral Surgery', null, ['treatment_name' => 'Extraction'], $newDocRow);
+    check($newDocId > 0 && $newDocRow && $newDocSurgRate === 50.00,
+        'Admin can register a new doctor with base rate and 50% Surgery/Extraction rule', 'Admin');
+
+    // 15. Billing: Monthly Payment Plan, Separate Additional Fees, Carry-Over Balance & Discount Approval
+    $planId = Invoice::createPaymentPlan([
+        'patient_id'            => $patientId,
+        'branch_id'             => $branchId,
+        'plan_title'            => 'E2E Braces Plan',
+        'total_contract_amount' => 30000.00,
+        'down_payment'          => 5000.00,
+        'total_months'          => 10,
+        'created_by'            => $adminId,
+    ]);
+    $createdIds['plan_id'] = $planId;
+    $planPayId = Invoice::recordPlanInstallment($planId, 2500.00, 'Cash', null, $adminId, 'Month 1');
+    $createdIds['payment_ids'][] = $planPayId;
+    $planAfter = Invoice::findPaymentPlanById($planId);
+
+    $e2eTrtId = (int)Database::fetchValue("SELECT id FROM treatments WHERE is_active = 1 LIMIT 1");
+    $addPerfId = Treatment::recordPerformedTreatment($clinicAptId, $e2eTrtId, $dentistId, 500.00, 40.0, 'Bracket loss fee', 'confirmed', $adminId, 0.00, 'additional');
+    $createdIds['add_perf_id'] = $addPerfId;
+    Invoice::syncFromAppointment($clinicAptId);
+    $bd = Invoice::getFeeBreakdown($invoiceId);
+
+    // Test Discount Request (pending -> approved)
+    Invoice::requestDiscount($invoiceId, 'fixed', 200.00, 'Senior/Promo', $adminId, false);
+    $invPend = Invoice::findById($invoiceId);
+    Invoice::decideDiscount($invoiceId, 'approved', $adminId);
+    $invAppr = Invoice::findById($invoiceId);
+
+    check($planAfter && (float)$planAfter['remaining_balance'] === 22500.00 && (int)$planAfter['months_paid'] === 1
+        && $bd['additional_billed'] === 500.00 && $bd['original_billed'] >= 2000.00
+        && ($invPend['discount_status'] ?? '') === 'pending' && (float)$invPend['discount_amount'] === 0.00
+        && ($invAppr['discount_status'] ?? '') === 'approved' && (float)$invAppr['discount_amount'] === 200.00,
+        'Monthly payment plan, separate original/additional fees, and pending->approved discount math work cleanly', 'Billing');
+
+    // 16. Portal: Misspelled Returning Client Duplicate Matching
+    $ptRowForTypo = Patient::findById($patientId);
+    $misspelledName = substr($ptRowForTypo['first_name'], 0, -1) . 'a ' . $ptRowForTypo['last_name'] . 's';
+    $typoMatches = Patient::findPossibleMatches($misspelledName, '0917-000-9999', null);
+    $foundSelf = false;
+    foreach ($typoMatches as $tm) {
+        if ((int)$tm['id'] === $patientId && str_contains($tm['match_reason'], 'Similar Name')) {
+            $foundSelf = true;
+            break;
+        }
+    }
+    check($foundSelf, 'Fuzzy duplicate matcher detects misspelled returning guest name before creating duplicate patient', 'Portal');
+
+    // 17. Reports: Successful Patients Count (Day / Week / Month / Year)
+    $beforeStats = Report::getSuccessfulPatientsSummary($branchId);
+    $beforeDocStats = Report::getSuccessfulPatientsSummary($branchId, $dentistId);
+    $statAptId = Appointment::create([
+        'branch_id'            => $branchId,
+        'patient_id'           => $patientId,
+        'preferred_dentist_id' => $dentistId,
+        'assigned_dentist_id'  => $dentistId,
+        'appointment_date'     => date('Y-m-d'),
+        'appointment_time'     => '16:00:00',
+        'dental_concern'       => 'E2E Successful Count Test',
+        'source'               => 'walk_in',
+        'status'               => 'confirmed',
+        'created_by'           => $adminId,
+    ]);
+    Appointment::updateStatus($statAptId, STATUS_COMPLETED);
+    $afterStats = Report::getSuccessfulPatientsSummary($branchId);
+    $afterDocStats = Report::getSuccessfulPatientsSummary($branchId, $dentistId);
+    Database::query("DELETE FROM appointments WHERE id = ?", [$statAptId]);
+    check($afterStats['day'] === ($beforeStats['day'] + 1)
+        && $afterStats['week'] === ($beforeStats['week'] + 1)
+        && $afterStats['month'] === ($beforeStats['month'] + 1)
+        && $afterStats['year'] === ($beforeStats['year'] + 1)
+        && $afterDocStats['day'] === ($beforeDocStats['day'] + 1),
+        'Successful Patients summary accurately counts completed visits across Day, Week, Month, and Year', 'Reports');
+
+    // 18. Clinical Section 3: Doctor Notes, Assigned Assistant & Procedure Tool Prep Auto-Deduction
+    $astUser = Database::fetchOne("SELECT id FROM users WHERE role = 'assistant' AND status = 'active' LIMIT 1");
+    $astId = (int)($astUser['id'] ?? $adminId);
+    Appointment::assignAssistant($clinicAptId, $astId);
+    Appointment::saveDoctorNotes($clinicAptId, 'E2E Consultation Note: monitor tooth #36');
+    $aptSec3 = Appointment::findById($clinicAptId);
+    $tplTrtId = (int)Database::fetchValue("SELECT treatment_id FROM treatment_supply_templates LIMIT 1");
+    $prepStockOk = true;
+    if ($tplTrtId > 0) {
+        $tplItems = Supply::getTemplatesByTreatment($tplTrtId);
+        $beforeStocks = [];
+        foreach ($tplItems as $ti) {
+            $beforeStocks[(int)$ti['supply_id']] = (int)$ti['current_stock'];
+        }
+        $prepLoggedIds = Supply::prepareProcedureTools($clinicAptId, $patientId, $tplTrtId, $astId);
+        foreach ($tplItems as $ti) {
+            $sId = (int)$ti['supply_id'];
+            $afterSup = Supply::findById($sId);
+            if ((int)$afterSup['current_stock'] !== ($beforeStocks[$sId] - (int)$ti['default_qty'])) {
+                $prepStockOk = false;
+            }
+            // Restore stock & remove usage log
+            Database::query("UPDATE supplies SET current_stock = ? WHERE id = ?", [$beforeStocks[$sId], $sId]);
+        }
+        Database::query("DELETE FROM patient_supply_usage WHERE appointment_id = ? AND notes LIKE 'Assistant-prepared tools%'", [$clinicAptId]);
+    }
+    check((int)($aptSec3['assigned_assistant_id'] ?? 0) === $astId
+        && ($aptSec3['doctor_notes'] ?? '') === 'E2E Consultation Note: monitor tooth #36'
+        && $prepStockOk,
+        'Assigned Assistant, Doctor Consultation Notes, and Assistant procedure tool auto-deduction work cleanly', 'Clinical');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {
@@ -340,6 +600,34 @@ try {
     }
     if (!empty($createdIds['patient_id'])) {
         Database::query("DELETE FROM patients WHERE id = ?", [$createdIds['patient_id']]);
+    }
+    if (!empty($createdIds['proposed_trt_id'])) {
+        Database::query("DELETE FROM treatments WHERE id = ?", [$createdIds['proposed_trt_id']]);
+    }
+    if (!empty($createdIds['lab_perf_id'])) {
+        Database::query("DELETE FROM appointment_treatments WHERE id = ?", [$createdIds['lab_perf_id']]);
+    }
+    if (!empty($createdIds['add_perf_id'])) {
+        Database::query("DELETE FROM appointment_treatments WHERE id = ?", [$createdIds['add_perf_id']]);
+    }
+    if (!empty($createdIds['plan_id'])) {
+        Database::query("DELETE FROM patient_payment_plans WHERE id = ?", [$createdIds['plan_id']]);
+    }
+    if (!empty($createdIds['stale_pat_id'])) {
+        Database::query("DELETE FROM patients WHERE id = ?", [$createdIds['stale_pat_id']]);
+    }
+    if (!empty($createdIds['tool_supply_id'])) {
+        Database::query("DELETE FROM supplies WHERE id = ?", [$createdIds['tool_supply_id']]);
+    }
+    if (!empty($createdIds['new_dentist_id'])) {
+        Database::query("DELETE FROM dentist_commission_rules WHERE dentist_id = ?", [$createdIds['new_dentist_id']]);
+        Database::query("DELETE FROM dentists WHERE id = ?", [$createdIds['new_dentist_id']]);
+    }
+    if (!empty($createdIds['new_doc_user_id'])) {
+        Database::query("DELETE FROM users WHERE id = ?", [$createdIds['new_doc_user_id']]);
+    }
+    if (!empty($createdIds['new_branch_id'])) {
+        Database::query("DELETE FROM branches WHERE id = ?", [$createdIds['new_branch_id']]);
     }
 }
 

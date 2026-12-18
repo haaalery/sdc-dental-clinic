@@ -41,6 +41,13 @@ class BillingController {
 
         $treatments = Treatment::getByAppointment($invoice['appointment_id']);
         $payments = Invoice::getPaymentsByInvoice($id);
+        $feeBreakdown = Invoice::getFeeBreakdown($id);
+        $prevBalances = !empty($invoice['patient_id'])
+            ? Invoice::getPatientPreviousBalances((int)$invoice['patient_id'], (int)$invoice['appointment_id'])
+            : ['invoices' => [], 'total_previous_balance' => 0.0];
+        $paymentPlans = !empty($invoice['patient_id'])
+            ? Invoice::getPatientPaymentPlans((int)$invoice['patient_id'])
+            : [];
 
         require_once __DIR__ . '/../views/billing/view.php';
     }
@@ -55,6 +62,7 @@ class BillingController {
         $invoiceId = (int)($_POST['invoice_id'] ?? 0);
         $amount = (float)($_POST['amount_paid'] ?? 0);
         $method = $_POST['payment_method'] ?? 'Cash';
+        $paymentCategory = $_POST['payment_category'] ?? 'combined';
         $refNumber = trim($_POST['reference_number'] ?? '');
         $notes = trim($_POST['notes'] ?? '');
         $receivedBy = Session::user()['id'];
@@ -66,7 +74,7 @@ class BillingController {
         }
 
         try {
-            $paymentId = Invoice::recordPayment($invoiceId, $amount, $method, $refNumber, $receivedBy, $notes);
+            $paymentId = Invoice::recordPayment($invoiceId, $amount, $method, $refNumber, $receivedBy, $notes, $paymentCategory);
 
             // In-App Notification triggers
             try {
@@ -106,6 +114,156 @@ class BillingController {
         }
 
         require_once __DIR__ . '/../views/billing/receipt.php';
+    }
+
+    /**
+     * Request (or auto-apply if Admin) an optional invoice discount
+     */
+    public function requestDiscount(): void {
+        Session::requireRole(['admin', 'front_desk']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=billing');
+            exit;
+        }
+
+        $invoiceId = (int)($_POST['invoice_id'] ?? 0);
+        $type      = ($_POST['discount_type'] ?? 'fixed') === 'percent' ? 'percent' : 'fixed';
+        $value     = (float)($_POST['discount_value'] ?? 0);
+        $reason    = trim($_POST['discount_reason'] ?? '');
+        $user      = Session::user();
+        $isAdmin   = ($user['role'] === 'admin');
+
+        if (!$invoiceId || $value <= 0) {
+            Session::flash('error', 'Please enter a valid discount amount or percentage.');
+            header('Location: ' . BASE_URL . '/index.php?page=invoice_view&id=' . $invoiceId);
+            exit;
+        }
+
+        try {
+            Invoice::requestDiscount($invoiceId, $type, $value, $reason, (int)$user['id'], $isAdmin);
+            $inv = Invoice::findById($invoiceId);
+            $invNum = $inv['invoice_number'] ?? 'Invoice';
+            $bId = !empty($inv['branch_id']) ? (int)$inv['branch_id'] : null;
+            $notifUrl = BASE_URL . '/index.php?page=invoice_view&id=' . $invoiceId;
+
+            if ($isAdmin) {
+                Session::flash('success', 'Discount approved and applied to invoice.');
+            } else {
+                try {
+                    $label = $type === 'percent' ? "{$value}%" : (APP_CURRENCY . number_format($value, 2));
+                    Notification::sendToRole('admin', 'billing', 'Discount Approval Needed', "Front Desk requested a {$label} discount on {$invNum}." . ($reason !== '' ? " Reason: {$reason}" : ''), $notifUrl, $bId);
+                } catch (Throwable $notifEx) {}
+                Session::flash('success', 'Discount request submitted and awaiting Admin approval.');
+            }
+        } catch (Throwable $e) {
+            Session::flash('error', 'Unable to process discount: ' . $e->getMessage());
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=invoice_view&id=' . $invoiceId);
+        exit;
+    }
+
+    /**
+     * Admin Approves or Rejects a Pending Discount
+     */
+    public function decideDiscount(): void {
+        Session::requireRole(['admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=billing');
+            exit;
+        }
+
+        $invoiceId = (int)($_POST['invoice_id'] ?? 0);
+        $decision  = ($_POST['decision'] ?? '') === 'approved' ? 'approved' : 'rejected';
+        $adminId   = (int)Session::user()['id'];
+
+        try {
+            Invoice::decideDiscount($invoiceId, $decision, $adminId);
+            $inv = Invoice::findById($invoiceId);
+            $invNum = $inv['invoice_number'] ?? 'Invoice';
+            $bId = !empty($inv['branch_id']) ? (int)$inv['branch_id'] : null;
+            $notifUrl = BASE_URL . '/index.php?page=invoice_view&id=' . $invoiceId;
+
+            try {
+                Notification::sendToRole('front_desk', 'billing', 'Discount ' . ucfirst($decision), "Admin {$decision} the discount request for {$invNum}.", $notifUrl, $bId);
+            } catch (Throwable $notifEx) {}
+
+            Session::flash('success', 'Invoice discount ' . $decision . '.');
+        } catch (Throwable $e) {
+            Session::flash('error', 'Error updating discount: ' . $e->getMessage());
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=invoice_view&id=' . $invoiceId);
+        exit;
+    }
+
+    /**
+     * Create a Monthly Installment / Braces Payment Plan for a Patient
+     */
+    public function createPaymentPlan(): void {
+        Session::requireRole(['admin', 'front_desk']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=patients');
+            exit;
+        }
+
+        $patientId = (int)($_POST['patient_id'] ?? 0);
+        $user = Session::user();
+        $branchId = !empty($_POST['branch_id']) ? (int)$_POST['branch_id'] : (!empty($user['branch_id']) ? (int)$user['branch_id'] : 1);
+
+        try {
+            if (!$patientId || (float)($_POST['total_contract_amount'] ?? 0) <= 0) {
+                throw new Exception('Patient and total contract amount are required.');
+            }
+            Invoice::createPaymentPlan([
+                'patient_id'            => $patientId,
+                'branch_id'             => $branchId,
+                'plan_title'            => trim($_POST['plan_title'] ?? 'Orthodontic Braces Installment Plan'),
+                'total_contract_amount' => (float)$_POST['total_contract_amount'],
+                'down_payment'          => (float)($_POST['down_payment'] ?? 0),
+                'monthly_installment'   => (float)($_POST['monthly_installment'] ?? 0),
+                'total_months'          => (int)($_POST['total_months'] ?? 12),
+                'start_date'            => $_POST['start_date'] ?? date('Y-m-d'),
+                'notes'                 => $_POST['notes'] ?? '',
+                'created_by'            => (int)$user['id'],
+            ]);
+            Session::flash('success', 'Monthly payment plan created successfully.');
+        } catch (Throwable $e) {
+            Session::flash('error', 'Unable to create payment plan: ' . $e->getMessage());
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=patient_view&id=' . $patientId . '&tab=invoices');
+        exit;
+    }
+
+    /**
+     * Record a Monthly Installment Payment on a Patient Payment Plan
+     */
+    public function recordPlanInstallment(): void {
+        Session::requireRole(['admin', 'front_desk']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=patients');
+            exit;
+        }
+
+        $planId    = (int)($_POST['plan_id'] ?? 0);
+        $patientId = (int)($_POST['patient_id'] ?? 0);
+        $amount    = (float)($_POST['amount_paid'] ?? 0);
+        $method    = $_POST['payment_method'] ?? 'Cash';
+        $ref       = trim($_POST['reference_number'] ?? '');
+        $notes     = trim($_POST['notes'] ?? '');
+        $userId    = (int)Session::user()['id'];
+
+        try {
+            $paymentId = Invoice::recordPlanInstallment($planId, $amount, $method, $ref, $userId, $notes);
+            Session::flash('success', 'Monthly installment of ' . APP_CURRENCY . number_format($amount, 2) . ' recorded! Receipt generated.');
+            header('Location: ' . BASE_URL . '/index.php?page=receipt&id=' . $paymentId);
+            exit;
+        } catch (Throwable $e) {
+            Session::flash('error', 'Unable to record installment: ' . $e->getMessage());
+            header('Location: ' . BASE_URL . '/index.php?page=patient_view&id=' . $patientId . '&tab=invoices');
+            exit;
+        }
     }
 }
 

@@ -3,6 +3,9 @@ $pageTitle = 'Patient Directory';
 require_once __DIR__ . '/../layouts/header.php';
 
 $search = $_GET['search'] ?? '';
+$filterGender = $_GET['gender'] ?? '';
+$filterContract = $_GET['contract_status'] ?? '';
+$filterLastVisit = $_GET['last_visit'] ?? '';
 ?>
 
 <!-- Header -->
@@ -11,33 +14,73 @@ $search = $_GET['search'] ?? '';
         <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Patient Directory & EMR</h2>
         <p class="text-xs text-slate-500 mt-1">Manage electronic medical records, occupations, and patient files.</p>
     </div>
-    <a href="<?= BASE_URL ?>/index.php?page=patient_create" 
-       class="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
-        <i data-lucide="user-plus" class="w-4 h-4"></i>
-        <span>Register New Patient</span>
-    </a>
-</div>
-
-<!-- Search Bar -->
-<div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mb-6">
-    <form method="GET" class="flex gap-3">
-        <input type="hidden" name="page" value="patients">
-        <div class="relative flex-1">
-            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                <i data-lucide="search" class="w-4 h-4"></i>
-            </span>
-            <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" 
-                   placeholder="Search by name, patient code, phone number, or occupation..." 
-                   class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 focus:bg-white transition">
-        </div>
-        <button type="submit" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl transition">
-            Search
-        </button>
-        <?php if (!empty($search)): ?>
-            <a href="<?= BASE_URL ?>/index.php?page=patients" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-xl transition flex items-center">
-                Clear
+    <div class="flex flex-wrap items-center gap-2">
+        <?php if (Session::hasRole(['admin'])): ?>
+            <a href="<?= BASE_URL ?>/index.php?page=patient_retention_purge"
+               onclick="return confirm('Purge medical history & clinical files for patients inactive for 3+ years? Financial invoices will remain preserved.');"
+               class="inline-flex items-center space-x-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-amber-200 transition">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                <span>3-Yr Retention Check</span>
             </a>
         <?php endif; ?>
+        <a href="<?= BASE_URL ?>/index.php?page=patient_create" 
+           class="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Register New Patient</span>
+        </a>
+    </div>
+</div>
+
+<!-- Search & Filters Bar -->
+<div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mb-6">
+    <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
+        <input type="hidden" name="page" value="patients">
+
+        <div>
+            <label class="block font-semibold text-slate-600 mb-1">Search Patient</label>
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                </span>
+                <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" 
+                       placeholder="Name, PAT code, phone, occupation..." 
+                       class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500">
+            </div>
+        </div>
+
+        <div>
+            <label class="block font-semibold text-slate-600 mb-1">Visit Date</label>
+            <input type="date" name="last_visit" value="<?= htmlspecialchars($filterLastVisit) ?>" 
+                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500">
+        </div>
+
+        <div>
+            <label class="block font-semibold text-slate-600 mb-1">Gender</label>
+            <select name="gender" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500">
+                <option value="">All Genders</option>
+                <option value="male" <?= $filterGender === 'male' ? 'selected' : '' ?>>Male</option>
+                <option value="female" <?= $filterGender === 'female' ? 'selected' : '' ?>>Female</option>
+                <option value="other" <?= $filterGender === 'other' ? 'selected' : '' ?>>Other</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="block font-semibold text-slate-600 mb-1">Contract Status</label>
+            <select name="contract_status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500">
+                <option value="">All Contracts</option>
+                <option value="signed" <?= $filterContract === 'signed' ? 'selected' : '' ?>>Signed</option>
+                <option value="missing" <?= $filterContract === 'missing' ? 'selected' : '' ?>>Missing</option>
+            </select>
+        </div>
+
+        <div class="flex items-end space-x-2">
+            <button type="submit" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-lg transition">
+                Filter
+            </button>
+            <a href="<?= BASE_URL ?>/index.php?page=patients" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition">
+                Reset
+            </a>
+        </div>
     </form>
 </div>
 

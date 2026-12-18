@@ -54,6 +54,50 @@ class Report {
     }
 
     /**
+     * Count Successful (Completed) Patient Visits for Day, Week, Month, and Year
+     * Optionally scoped by branch and/or attending dentist
+     */
+    public static function getSuccessfulPatientsSummary(?int $branchId = null, ?int $dentistId = null): array {
+        $today = date('Y-m-d');
+        $extraWhere = "";
+        $extraParams = [];
+
+        if ($branchId) {
+            $extraWhere .= " AND branch_id = ?";
+            $extraParams[] = $branchId;
+        }
+        if ($dentistId) {
+            $extraWhere .= " AND (assigned_dentist_id = ? OR (assigned_dentist_id IS NULL AND preferred_dentist_id = ?))";
+            $extraParams[] = $dentistId;
+            $extraParams[] = $dentistId;
+        }
+
+        $day = (int) Database::fetchValue(
+            "SELECT COUNT(*) FROM appointments WHERE status = 'completed' AND appointment_date = ? $extraWhere",
+            array_merge([$today], $extraParams)
+        );
+        $week = (int) Database::fetchValue(
+            "SELECT COUNT(*) FROM appointments WHERE status = 'completed' AND YEARWEEK(appointment_date, 1) = YEARWEEK(?, 1) $extraWhere",
+            array_merge([$today], $extraParams)
+        );
+        $month = (int) Database::fetchValue(
+            "SELECT COUNT(*) FROM appointments WHERE status = 'completed' AND YEAR(appointment_date) = YEAR(?) AND MONTH(appointment_date) = MONTH(?) $extraWhere",
+            array_merge([$today, $today], $extraParams)
+        );
+        $year = (int) Database::fetchValue(
+            "SELECT COUNT(*) FROM appointments WHERE status = 'completed' AND YEAR(appointment_date) = YEAR(?) $extraWhere",
+            array_merge([$today], $extraParams)
+        );
+
+        return [
+            'day'   => $day,
+            'week'  => $week,
+            'month' => $month,
+            'year'  => $year,
+        ];
+    }
+
+    /**
      * Income breakdown by Payment Method (Cash, Online, Card)
      */
     public static function getPaymentMethodBreakdown(?string $date = null, ?int $branchId = null): array {
