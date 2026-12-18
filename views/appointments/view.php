@@ -249,39 +249,13 @@ if (!$step1Done) {
                     </div>
                 </div>
             <?php endif; ?>
-
-            <!-- Assigned Dental Assistant (#9) -->
-            <div class="mt-4 pt-3 border-t border-slate-100 space-y-2.5 text-xs">
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <span class="text-[11px] text-slate-500 font-bold uppercase block">Assigned Assistant (Tool Prep)</span>
-                    <span class="font-bold text-slate-900 text-sm">
-                        <?= !empty($appointment['assigned_assistant_name']) ? htmlspecialchars($appointment['assigned_assistant_name']) : 'Not Yet Assigned' ?>
-                    </span>
-                </div>
-                <?php if (in_array($userRole, ['admin', 'front_desk']) && !empty($assistants)): ?>
-                    <form action="<?= BASE_URL ?>/index.php?page=appointment_assign_assistant" method="POST" class="flex items-center gap-2">
-                        <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
-                        <select name="assigned_assistant_id" required class="flex-1 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                            <option value="">-- Assign Assistant --</option>
-                            <?php foreach ($assistants as $ast): ?>
-                                <option value="<?= (int)$ast['user_id'] ?>" <?= ((int)($appointment['assigned_assistant_id'] ?? 0) === (int)$ast['user_id']) ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($ast['full_name']) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <button type="submit" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shrink-0 transition">
-                            Assign
-                        </button>
-                    </form>
-                <?php endif; ?>
-            </div>
         </div>
 
-        <!-- Dentist Assignment & Reassignment Card (Explicit Interview Requirement) -->
+        <!-- Dentist & Assistant Assignment Card -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center space-x-2">
                 <i data-lucide="stethoscope" class="w-4 h-4 text-teal-600"></i>
-                <span>Dentist Assignment</span>
+                <span>Dentist &amp; Assistant Assignment</span>
             </h3>
 
             <div class="space-y-3 text-xs">
