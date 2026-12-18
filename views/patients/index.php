@@ -99,9 +99,9 @@ $filterLastVisit = $_GET['last_visit'] ?? '';
                     <th class="py-3 px-4 text-center whitespace-nowrap">Action</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tbody id="patientsTableBody" data-paginate="10" class="divide-y divide-slate-100 text-slate-700">
                 <?php if (empty($patients)): ?>
-                    <tr>
+                    <tr data-empty-row="1">
                         <td colspan="7" class="text-center py-8 text-slate-400 italic">No patients found.</td>
                     </tr>
                 <?php else: ?>

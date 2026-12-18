@@ -60,3 +60,16 @@ define('STATUS_COMPLETED', 'completed');
 define('STATUS_CANCELLED', 'cancelled');
 define('STATUS_NO_SHOW', 'no_show');
 
+// Orthodontic Ligature / Elastic Colors (From Braces & Adjustment Forms)
+define('ORTHO_ELASTIC_COLORS', [
+    'Blue', 'Aqua', 'Baby blue', 'Black', 'Brown', 'Cranberry', 'Cream',
+    'Dark blue', 'Dark green', 'Dark pink', 'Dark red', 'Dark violet', 'Gold',
+    'Gray', 'Green', 'Light green', 'Light orange', 'Light pink', 'Light purple',
+    'Lilac', 'Marron', 'Maya blue', 'Metallic blue', 'Metallic green', 'Mint green',
+    'Mulberry', 'Nacarat', 'Navy blue / Neon green', 'Neon orange', 'Neon pink',
+    'Neon yellow', 'Orange', 'Pale blue', 'Pearl', 'Pearl blue', 'Pink',
+    'Prussian', 'Purple', 'Red', 'Red orange', 'Ruby', 'Salmon', 'Silver',
+    'Sky blue', 'Teal', 'Turquoise', 'Transparent', 'Violet', 'White', 'Yellow',
+    'Royal blue', 'Met purple', 'Plum magenta', 'Lavender', 'Byzantium'
+]);
+

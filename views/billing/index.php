@@ -55,9 +55,9 @@ $filterStatus = $_GET['status'] ?? '';
                     <th class="py-3 px-4 text-center whitespace-nowrap w-36 min-w-[140px]">Action</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tbody id="billingTableBody" data-paginate="10" class="divide-y divide-slate-100 text-slate-700">
                 <?php if (empty($invoices)): ?>
-                    <tr>
+                    <tr data-empty-row="1">
                         <td colspan="9" class="text-center py-8 text-slate-400 italic">No invoices found matching criteria.</td>
                     </tr>
                 <?php else: ?>

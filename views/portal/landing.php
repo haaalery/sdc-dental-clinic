@@ -531,108 +531,165 @@ $currentUser = Session::user();
 
     <!-- Services & Treatments Section (Awwwards Contiguous Diagonal Slices) -->
     <?php
-    $trtPhotos = [
-        'TRT-001' => 'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=900&q=80',
-        'TRT-002' => 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80',
-        'TRT-003' => 'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=900&q=80',
-        'TRT-004' => 'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=900&q=80',
-        'TRT-005' => 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=900&q=80',
-        'TRT-006' => 'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=900&q=80',
-        'TRT-007' => 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=900&q=80',
-        'TRT-008' => 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=900&q=80',
-        'TRT-009' => 'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=900&q=80',
+    // Curated 9 signature disciplines representing our full PDF clinical catalog (without displaying pricing publicly)
+    $signatureCatalog = [
+        [
+            'code'        => 'TRT-060',
+            'category'    => 'Oral Prophylaxis',
+            'name'        => 'Oral Prophylaxis & Scaling',
+            'description' => 'Comprehensive ultrasonic scaling, stain removal, and gentle enamel polishing tailored for simple, moderate, severe, and orthodontic cases.',
+            'duration'    => '45 mins',
+            'comfort'     => 'Gentle Ultrasonic',
+            'inclusions'  => 'OP Ortho, Simple, Moderate & Severe',
+            'gallery'     => [
+                'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85'
+            ],
+        ],
+        [
+            'code'        => 'TRT-057',
+            'category'    => 'Restorative',
+            'name'        => 'Composite Restoration & Pasta',
+            'description' => 'Shade-matched light-cured composite restorations, laminate pasta, and diastema closure engineered for seamless natural tooth strength.',
+            'duration'    => '40 mins',
+            'comfort'     => 'Shade-Matched',
+            'inclusions'  => 'Surface Fillings, Laminate & Diastema',
+            'gallery'     => [
+                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85'
+            ],
+        ],
+        [
+            'code'        => 'TRT-038',
+            'category'    => 'Orthodontics & Braces',
+            'name'        => 'Orthodontic Braces & Aligners',
+            'description' => 'Full and single-arch metal braces, clear aligners, retainers, and monthly wire & elastic adjustments crafted for balanced alignment.',
+            'duration'    => 'Monthly Care',
+            'comfort'     => 'Custom Alignment',
+            'inclusions'  => 'Metal Braces, Clear Aligners & Retainers',
+            'gallery'     => [
+                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85'
+            ],
+        ],
+        [
+            'code'        => 'TRT-049',
+            'category'    => 'Oral Surgery',
+            'name'        => 'Tooth Extraction & Odontectomy',
+            'description' => 'Atraumatic anterior/molar extractions and tiered third-molar surgical odontectomy performed under profound local anesthesia.',
+            'duration'    => '45–90 mins',
+            'comfort'     => 'Local Comfort',
+            'inclusions'  => 'Simple, Complicated & Wisdom Tooth Surgery',
+            'gallery'     => [
+                'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85'
+            ],
+        ],
+        [
+            'code'        => 'TRT-024',
+            'category'    => 'Endodontics',
+            'name'        => 'Root Canal Therapy & Endodontics',
+            'description' => 'Precision canal debridement, rotary instrumentation, and internal bleaching designed to preserve natural teeth comfortably.',
+            'duration'    => '75 mins',
+            'comfort'     => 'Tooth-Saving',
+            'inclusions'  => 'Canal Therapy & Internal Bleaching',
+            'gallery'     => [
+                'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85'
+            ],
+        ],
+        [
+            'code'        => 'TRT-004',
+            'category'    => 'Fixed Bridge & Crowns',
+            'name'        => 'Fixed Bridge & Ceramic Crowns',
+            'description' => 'Custom-fabricated Acrylic, Porcelain, EMAX, and Zirconia crowns and bridges built for lifelike translucency and durability.',
+            'duration'    => '60 mins',
+            'comfort'     => 'Precision Fit',
+            'inclusions'  => 'Acrylic, Porcelain, EMAX & Zirconia',
+            'gallery'     => [
+                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85'
+            ],
+        ],
+        [
+            'code'        => 'TRT-020',
+            'category'    => 'Veneers',
+            'name'        => 'Aesthetic Dental Veneers',
+            'description' => 'Direct composite and zirconium-reinforced veneers sculpted per tooth or full arch for bright, harmonious smile design.',
+            'duration'    => '60–90 mins',
+            'comfort'     => 'Smile Design',
+            'inclusions'  => 'Direct Composite & Zirconium Veneers',
+            'gallery'     => [
+                'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85'
+            ],
+        ],
+        [
+            'code'        => 'TRT-014',
+            'category'    => 'Removable Denture',
+            'name'        => 'Removable & Flexible Dentures',
+            'description' => 'Partial and full Acrylic, Porcelain, Flexible, and Ivocap dentures plus professional relining for comfortable daily function.',
+            'duration'    => 'Custom Impressions',
+            'comfort'     => 'Bite Balanced',
+            'inclusions'  => 'Acrylic, Porcelain, Flexible & Ivocap',
+            'gallery'     => [
+                'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85'
+            ],
+        ],
+        [
+            'code'        => 'TRT-064',
+            'category'    => 'Whitening & Implants',
+            'name'        => 'Clinical Whitening & Implants',
+            'description' => 'Multi-cycle in-office whitening systems alongside titanium and zirconia dental implant rehabilitation.',
+            'duration'    => '60 mins',
+            'comfort'     => 'Enamel-Safe',
+            'inclusions'  => '1–3 Cycle Whitening & Dental Implants',
+            'gallery'     => [
+                'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85'
+            ],
+        ],
     ];
 
-    // Real human clinical details for each procedure
-    $trtDetails = [
-        'TRT-001' => ['duration' => '30 mins', 'comfort' => 'Non-Invasive', 'inclusions' => 'Visual Exam & Oral Roadmap'],
-        'TRT-002' => ['duration' => '45 mins', 'comfort' => 'Gentle Scaling', 'inclusions' => 'Ultrasonic Cleansing & Polish'],
-        'TRT-003' => ['duration' => '60 mins', 'comfort' => 'Local Comfort', 'inclusions' => 'Subgingival Root Planing'],
-        'TRT-004' => ['duration' => '40 mins', 'comfort' => 'Shade-Matched', 'inclusions' => 'Sculpted Composite Resin'],
-        'TRT-005' => ['duration' => '35 mins', 'comfort' => 'Local Anesthesia', 'inclusions' => 'Simple Non-Surgical Extraction'],
-        'TRT-006' => ['duration' => '60–90 mins', 'comfort' => 'Surgical Care', 'inclusions' => 'Odontectomy & Fine Suturing'],
-        'TRT-007' => ['duration' => '75 mins', 'comfort' => 'Tooth-Saving', 'inclusions' => 'Canal Debridement & Sealing'],
-        'TRT-008' => ['duration' => 'Monthly Care', 'comfort' => 'Custom Alignment', 'inclusions' => 'Banded Brackets & Adjustments'],
-        'TRT-009' => ['duration' => '60 mins', 'comfort' => 'Enamel-Safe', 'inclusions' => 'Blue LED Laser Whitening System'],
-    ];
-    ?>
-    <!-- Services & Treatments Section (Awwwards Horizontal Slideshow + Exhibition Modal) -->
-    <?php
-    // Multi-angle / procedure gallery for each specific treatment
-    $trtGalleries = [
-        'TRT-001' => [
-            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85'
-        ],
-        'TRT-002' => [
-            'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85'
-        ],
-        'TRT-003' => [
-            'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85'
-        ],
-        'TRT-004' => [
-            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85'
-        ],
-        'TRT-005' => [
-            'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85'
-        ],
-        'TRT-006' => [
-            'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85'
-        ],
-        'TRT-007' => [
-            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85'
-        ],
-        'TRT-008' => [
-            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85'
-        ],
-        'TRT-009' => [
-            'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-            'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85'
-        ],
-    ];
+    $trtByCode = [];
+    foreach ($treatments as $tRow) {
+        $trtByCode[$tRow['treatment_code']] = $tRow;
+    }
 
     $treatmentsData = [];
-    foreach ($treatments as $idx => $t) {
-        $code = $t['treatment_code'];
-        $gallery = $trtGalleries[$code] ?? [$trtPhotos[$code] ?? 'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85'];
+    foreach ($signatureCatalog as $idx => $sig) {
+        $matched = $trtByCode[$sig['code']] ?? null;
         $treatmentsData[] = [
-            'id' => $t['id'],
-            'index' => str_pad($idx + 1, 2, '0', STR_PAD_LEFT),
-            'code' => $code,
-            'name' => $t['treatment_name'],
-            'category' => $t['category'],
-            'price' => APP_CURRENCY . number_format($t['standard_price'], 2),
-            'description' => $t['description'] ?: 'Comprehensive procedure conducted by certified attending dental clinicians.',
-            'image' => $gallery[0],
-            'gallery' => $gallery,
-            'duration' => $trtDetails[$code]['duration'] ?? '45 mins',
-            'comfort' => $trtDetails[$code]['comfort'] ?? 'Clinical Grade',
-            'inclusions' => $trtDetails[$code]['inclusions'] ?? 'Consultation Included'
+            'id'          => $matched['id'] ?? ($idx + 1),
+            'index'       => str_pad($idx + 1, 2, '0', STR_PAD_LEFT),
+            'code'        => $sig['code'],
+            'name'        => $sig['name'],
+            'category'    => $sig['category'],
+            'description' => $sig['description'],
+            'image'       => $sig['gallery'][0],
+            'gallery'     => $sig['gallery'],
+            'duration'    => $sig['duration'],
+            'comfort'     => $sig['comfort'],
+            'inclusions'  => $sig['inclusions'],
         ];
     }
     ?>

@@ -6,11 +6,16 @@ CREATE DATABASE IF NOT EXISTS `sdc_dental_db` CHARACTER SET utf8mb4 COLLATE utf8
 USE `sdc_dental_db`;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `dentist_treatment_rates`;
+DROP TABLE IF EXISTS `dentist_commission_rules`;
+DROP TABLE IF EXISTS `treatment_supply_templates`;
+DROP TABLE IF EXISTS `notifications`;
 DROP TABLE IF EXISTS `patient_supply_usage`;
 DROP TABLE IF EXISTS `supplies`;
 DROP TABLE IF EXISTS `expenses`;
 DROP TABLE IF EXISTS `payments`;
 DROP TABLE IF EXISTS `billing_invoices`;
+DROP TABLE IF EXISTS `patient_payment_plans`;
 DROP TABLE IF EXISTS `appointment_treatments`;
 DROP TABLE IF EXISTS `appointments`;
 DROP TABLE IF EXISTS `patient_files`;
@@ -101,9 +106,10 @@ CREATE TABLE `patient_files` (
 CREATE TABLE `treatments` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `treatment_code` VARCHAR(30) UNIQUE NOT NULL,
-    `treatment_name` VARCHAR(100) NOT NULL,
-    `category` VARCHAR(50) NOT NULL DEFAULT 'General',
+    `treatment_name` VARCHAR(150) NOT NULL,
+    `category` VARCHAR(80) NOT NULL DEFAULT 'General',
     `standard_price` DECIMAL(10,2) NOT NULL,
+    `unit_basis` VARCHAR(50) NULL DEFAULT NULL,
     `fixed_commission_rate` DECIMAL(5,2) NOT NULL DEFAULT 30.00,
     `description` TEXT,
     `is_active` TINYINT(1) DEFAULT 1,
@@ -254,21 +260,24 @@ CREATE TABLE `expenses` (
     FOREIGN KEY (`recorded_by`) REFERENCES `users`(`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 12. Dental Supplies Catalog & Inventory
+-- 12. Dental Supplies Catalog & Inventory (Mother Inventory)
 CREATE TABLE `supplies` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `item_code` VARCHAR(30) UNIQUE NOT NULL,
-    `item_name` VARCHAR(100) NOT NULL,
-    `category` VARCHAR(50) DEFAULT 'General Dental',
-    `item_type` ENUM('Material', 'Tool') NOT NULL DEFAULT 'Material',
+    `item_name` VARCHAR(150) NOT NULL,
+    `category` VARCHAR(80) DEFAULT 'General Dental',
+    `item_type` ENUM('Consumable', 'Instrument', 'Equipment') NOT NULL DEFAULT 'Consumable',
+    `is_perishable` TINYINT(1) NOT NULL DEFAULT 1,
     `unit_of_measure` VARCHAR(30) NOT NULL,
     `current_stock` INT NOT NULL DEFAULT 0,
-    `reorder_level` INT NOT NULL DEFAULT 10,
+    `old_qty` INT NULL DEFAULT NULL,
+    `new_qty` INT NULL DEFAULT NULL,
+    `reorder_level` INT NOT NULL DEFAULT 5,
     `unit_cost` DECIMAL(10,2) DEFAULT 0.00,
     `is_active` TINYINT(1) DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 13. Per-Patient Supply Usage
+-- 13. Per-Patient Supply Requests & Usage / Equipment Checkout
 CREATE TABLE `patient_supply_usage` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `appointment_id` INT NOT NULL,
@@ -276,6 +285,11 @@ CREATE TABLE `patient_supply_usage` (
     `patient_id` INT NULL,
     `supply_id` INT NOT NULL,
     `quantity_used` INT NOT NULL,
+    `status` ENUM('pending', 'issued', 'returned', 'cancelled') NOT NULL DEFAULT 'issued',
+    `requested_by` INT NULL,
+    `issued_by` INT NULL,
+    `issued_at` TIMESTAMP NULL,
+    `returned_at` TIMESTAMP NULL,
     `recorded_by` INT NOT NULL,
     `recorded_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `notes` VARCHAR(255) NULL,
@@ -285,12 +299,13 @@ CREATE TABLE `patient_supply_usage` (
     FOREIGN KEY (`recorded_by`) REFERENCES `users`(`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 13B. Default Tools & Materials Template per Procedure (Assistant Prep)
+-- 13B. Default Supplies & Equipment Templates per Procedure (Auto-Fill & Checklist)
 CREATE TABLE IF NOT EXISTS `treatment_supply_templates` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `treatment_id` INT NOT NULL,
     `supply_id` INT NOT NULL,
     `default_qty` INT NOT NULL DEFAULT 1,
+    `selection_mode` ENUM('auto_checked', 'checklist_option') NOT NULL DEFAULT 'checklist_option',
     UNIQUE KEY `uniq_trt_sup` (`treatment_id`, `supply_id`),
     FOREIGN KEY (`treatment_id`) REFERENCES `treatments`(`id`) ON DELETE CASCADE,
     FOREIGN KEY (`supply_id`) REFERENCES `supplies`(`id`) ON DELETE CASCADE
