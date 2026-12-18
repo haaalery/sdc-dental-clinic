@@ -263,7 +263,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 18, 2026 | *(current)* | Feat: Consultation Section 5 (#13-#16) — manual commission numeric inputs (replaced dropdowns), auto-release procedure commissions upon full invoice payment, & treatment-only commission basis (`Treatment`, `Invoice`, `TreatmentController`, `views/appointments/view.php`, `views/treatments/index.php`) |
+| Dec 18, 2026 | *(current)* | UI: replaced Payment Allocation dropdown with direct **Additional Fees (₱)** input below **Amount to Pay** on Record Patient Payment (`views/billing/view.php`, `BillingController::recordPayment`) |
+| Dec 18, 2026 | `7a902c9` | Merge: integrated `origin/andie` (`84eb51d`: real PDF treatments/inventory, 3-tier Consumable/Instrument/Equipment, 2-stage supply requests, Mark All Returned, 10-row pagination) into `kitt` |
 | Dec 18, 2026 | `e4bb707` | Feat: Consultation Section 4 (#11-#12) — Daily/Weekly/Monthly/Annual Expenses breakdown & Monthly Clinic Rent tracking (`Expense`, `Report`, `ExpenseController`, `views/expenses/index.php`) |
 | Dec 18, 2026 | `8744766` | Feat: added 1-click Quick Sign-In buttons for all 4 roles (`admin`, `reception`, `dr.maria`, `assistant`) on Staff Login (`views/auth/login.php`) |
 | Dec 18, 2026 | `efdf5a2` | Feat: Consultation Section 3 (#8-#10) — Doctor's Consultation Notes card, Assigned Assistant per appointment, & Assistant-prepared procedure tools auto-deducted from mother inventory (`views/appointments/view.php`, `views/patients/view.php`, `Supply`, `Appointment`, `InventoryController`) |

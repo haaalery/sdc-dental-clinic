@@ -60,21 +60,32 @@ class BillingController {
         }
 
         $invoiceId = (int)($_POST['invoice_id'] ?? 0);
-        $amount = (float)($_POST['amount_paid'] ?? 0);
+        $amount = max(0.0, (float)($_POST['amount_paid'] ?? 0));
+        $additionalPaid = max(0.0, (float)($_POST['additional_fee_paid'] ?? 0));
         $method = $_POST['payment_method'] ?? 'Cash';
-        $paymentCategory = $_POST['payment_category'] ?? 'combined';
+        $paymentCategory = $_POST['payment_category'] ?? 'original';
         $refNumber = trim($_POST['reference_number'] ?? '');
         $notes = trim($_POST['notes'] ?? '');
         $receivedBy = Session::user()['id'];
 
-        if (!$invoiceId || $amount <= 0) {
-            Session::flash('error', 'Please enter a valid payment amount.');
+        $totalCollected = round($amount + $additionalPaid, 2);
+        if (!$invoiceId || $totalCollected <= 0) {
+            Session::flash('error', 'Please enter a valid Amount to Pay or Additional Fees amount.');
             header('Location: ' . BASE_URL . '/index.php?page=invoice_view&id=' . $invoiceId);
             exit;
         }
 
         try {
-            $paymentId = Invoice::recordPayment($invoiceId, $amount, $method, $refNumber, $receivedBy, $notes, $paymentCategory);
+            $paymentId = 0;
+            if ($amount > 0 && $additionalPaid > 0) {
+                Invoice::recordPayment($invoiceId, $amount, $method, $refNumber, $receivedBy, $notes, 'original');
+                $paymentId = Invoice::recordPayment($invoiceId, $additionalPaid, $method, $refNumber, $receivedBy, $notes, 'additional');
+            } elseif ($additionalPaid > 0) {
+                $paymentId = Invoice::recordPayment($invoiceId, $additionalPaid, $method, $refNumber, $receivedBy, $notes, 'additional');
+            } else {
+                $cat = in_array($paymentCategory, ['original', 'additional', 'combined'], true) ? $paymentCategory : 'original';
+                $paymentId = Invoice::recordPayment($invoiceId, $amount, $method, $refNumber, $receivedBy, $notes, $cat);
+            }
 
             // In-App Notification triggers
             try {
@@ -83,11 +94,11 @@ class BillingController {
                 $bId = $inv && !empty($inv['branch_id']) ? (int)$inv['branch_id'] : null;
                 $notifUrl = BASE_URL . '/index.php?page=invoice_view&id=' . $invoiceId;
 
-                Notification::sendToRole('admin', 'billing', 'Payment Received', "Payment of " . APP_CURRENCY . number_format($amount, 2) . " ($method) received for {$invNum}.", $notifUrl, $bId);
-                Notification::sendToRole('front_desk', 'billing', 'Payment Recorded', "Payment of " . APP_CURRENCY . number_format($amount, 2) . " recorded for {$invNum}.", $notifUrl, $bId);
+                Notification::sendToRole('admin', 'billing', 'Payment Received', "Payment of " . APP_CURRENCY . number_format($totalCollected, 2) . " ($method) received for {$invNum}.", $notifUrl, $bId);
+                Notification::sendToRole('front_desk', 'billing', 'Payment Recorded', "Payment of " . APP_CURRENCY . number_format($totalCollected, 2) . " recorded for {$invNum}.", $notifUrl, $bId);
             } catch (Throwable $notifEx) {}
 
-            Session::flash('success', "Payment of " . APP_CURRENCY . number_format($amount, 2) . " ($method) recorded successfully! Receipt generated.");
+            Session::flash('success', "Payment of " . APP_CURRENCY . number_format($totalCollected, 2) . " ($method) recorded successfully! Receipt generated.");
             
             // Redirect directly to the printable receipt
             header('Location: ' . BASE_URL . '/index.php?page=receipt&id=' . $paymentId);

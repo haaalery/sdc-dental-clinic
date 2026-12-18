@@ -85,20 +85,25 @@ $discStatus = $invoice['discount_status'] ?? 'none';
                 <form action="<?= BASE_URL ?>/index.php?page=record_payment" method="POST" class="space-y-4">
                     <input type="hidden" name="invoice_id" value="<?= $invoice['id'] ?>">
 
+                    <?php
+                    $origPayBal = (float)($feeBreakdown['original_balance'] ?? $balance);
+                    $addPayBal  = (float)($feeBreakdown['additional_balance'] ?? 0.00);
+                    ?>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Amount to Pay (<?= APP_CURRENCY ?>)</label>
-                        <input type="number" step="0.01" min="1" max="<?= $balance ?>" name="amount_paid" value="<?= $balance ?>" required
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Amount to Pay (Original / Plan <?= APP_CURRENCY ?>)</label>
+                        <input type="number" step="0.01" min="0" max="<?= $balance ?>" name="amount_paid" id="inpAmountPaid" value="<?= number_format($origPayBal, 2, '.', '') ?>" oninput="updateCombinedPaymentTotal()"
                                class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:bg-white focus:ring-1 focus:ring-teal-500">
-                        <span class="text-[11px] text-slate-400 mt-1 block">Maximum remaining balance: <?= APP_CURRENCY ?><?= number_format($balance, 2) ?></span>
+                        <span class="text-[11px] text-slate-400 mt-1 block">Original / Plan balance due: <?= APP_CURRENCY ?><?= number_format($origPayBal, 2) ?></span>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Payment Allocation</label>
-                        <select name="payment_category" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:ring-1 focus:ring-teal-500">
-                            <option value="combined">Combined / Full Invoice</option>
-                            <option value="original">Original / Plan Fee Payment (Bal: <?= APP_CURRENCY ?><?= number_format($feeBreakdown['original_balance'] ?? $balance, 2) ?>)</option>
-                            <option value="additional">Additional Fee Payment (Bal: <?= APP_CURRENCY ?><?= number_format($feeBreakdown['additional_balance'] ?? 0, 2) ?>)</option>
-                        </select>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Additional Fees (<?= APP_CURRENCY ?>)</label>
+                        <input type="number" step="0.01" min="0" max="<?= $balance ?>" name="additional_fee_paid" id="inpAdditionalPaid" value="<?= number_format($addPayBal, 2, '.', '') ?>" oninput="updateCombinedPaymentTotal()"
+                               class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-amber-800 focus:bg-white focus:ring-1 focus:ring-teal-500">
+                        <div class="flex items-center justify-between text-[11px] mt-1">
+                            <span class="text-slate-400">Additional fee balance: <?= APP_CURRENCY ?><?= number_format($addPayBal, 2) ?></span>
+                            <span class="font-bold text-slate-700">Total to Collect: <span id="lblTotalCollect" class="font-mono text-teal-700"><?= APP_CURRENCY ?><?= number_format($origPayBal + $addPayBal, 2) ?></span></span>
+                        </div>
                     </div>
 
                     <!-- Payment Method (Cash, Online, Card) - Explicit Interview Requirement -->
@@ -332,6 +337,15 @@ function toggleRefField(method) {
         container.classList.remove('hidden');
     } else {
         container.classList.add('hidden');
+    }
+}
+
+function updateCombinedPaymentTotal() {
+    var orig = parseFloat(document.getElementById('inpAmountPaid')?.value || '0') || 0;
+    var add = parseFloat(document.getElementById('inpAdditionalPaid')?.value || '0') || 0;
+    var lbl = document.getElementById('lblTotalCollect');
+    if (lbl) {
+        lbl.textContent = '<?= APP_CURRENCY ?>' + (orig + add).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 }
 </script>
