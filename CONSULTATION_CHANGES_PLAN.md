@@ -82,13 +82,13 @@ Detailed analysis of the client consultation notes, organized by module and numb
 ## 4. Expenses & Financial Reporting
 *(Notes: Rent should be included in monthly expenses · Expenses should have daily, weekly, monthly and annual)*
 
-### 11. [ ] Rent Included in Monthly Expenses
+### 11. [x] Rent Included in Monthly Expenses
 * **Client Note:** *Rent should be included in monthly expenses*
 * **Current Behavior:** Expenses are logged ad-hoc without a dedicated `Rent` category or monthly rent tracking prompt.
 * **What Must Change:** Add **`Rent`** as a standard/recurring expense category so monthly clinic rent is tracked alongside supplies, utilities, and salaries.
 * **Affected Areas:** `views/expenses/index.php`, `models/Report.php`, `controllers/ExpenseController.php`
 
-### 12. [ ] Expenses Breakdown: Daily, Weekly, Monthly & Annual
+### 12. [x] Expenses Breakdown: Daily, Weekly, Monthly & Annual
 * **Client Note:** *Expenses should have daily, weekly, monthly and annual*
 * **Current Behavior:** The **Daily Expenses** view only shows a single flat date/table view.
 * **What Must Change:** Upgrade the Expenses module to support **Daily, Weekly, Monthly, and Annual** tabs and summary totals (matching the Executive Dashboard's period tabs).

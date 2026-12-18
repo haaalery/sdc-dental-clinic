@@ -13,9 +13,14 @@ class ExpenseController {
         Session::requireLogin();
         $user = Session::user();
 
+        $allowedPeriods = ['all', 'day', 'week', 'month', 'year'];
+        $period = in_array($_GET['period'] ?? 'all', $allowedPeriods, true) ? ($_GET['period'] ?? 'all') : 'all';
+
         $filters = [];
         if (!empty($_GET['date'])) {
             $filters['date'] = $_GET['date'];
+        } elseif ($period !== 'all') {
+            $filters['period'] = $period;
         }
         if (!empty($_GET['start_date']) && !empty($_GET['end_date'])) {
             $filters['start_date'] = $_GET['start_date'];
@@ -32,6 +37,8 @@ class ExpenseController {
 
         $expenses = Expense::getAll($filters);
         $branches = User::getAllBranches();
+        $statBranchId = !empty($filters['branch_id']) ? (int)$filters['branch_id'] : null;
+        $expenseSummary = Expense::getPeriodSummary($statBranchId);
 
         // Calculate totals for currently filtered expenses
         $totalExpenses = array_sum(array_column($expenses, 'amount'));

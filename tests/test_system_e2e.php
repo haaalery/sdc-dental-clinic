@@ -565,6 +565,26 @@ try {
         && $prepStockOk,
         'Assigned Assistant, Doctor Consultation Notes, and Assistant procedure tool auto-deduction work cleanly', 'Clinical');
 
+    // 19. Expenses Section 4: Daily/Weekly/Monthly/Annual Summary & Monthly Rent Tracking
+    $beforeExpSum = Expense::getPeriodSummary($branchId);
+    $rentExpId = Expense::create([
+        'branch_id'      => $branchId,
+        'category'       => 'rent',
+        'title'          => 'E2E Monthly Clinic Rent',
+        'amount'         => 15000.00,
+        'payment_method' => 'Online',
+        'expense_date'   => date('Y-m-d'),
+        'recorded_by'    => $adminId,
+    ]);
+    $afterExpSum = Expense::getPeriodSummary($branchId);
+    Expense::delete($rentExpId);
+    check(round($afterExpSum['day'] - $beforeExpSum['day'], 2) === 15000.00
+        && round($afterExpSum['week'] - $beforeExpSum['week'], 2) === 15000.00
+        && round($afterExpSum['month'] - $beforeExpSum['month'], 2) === 15000.00
+        && round($afterExpSum['year'] - $beforeExpSum['year'], 2) === 15000.00
+        && round($afterExpSum['month_rent'] - $beforeExpSum['month_rent'], 2) === 15000.00,
+        'Expenses track Daily, Weekly, Monthly, Annual totals and Monthly Rent accurately', 'Expenses');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {

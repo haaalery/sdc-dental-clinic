@@ -1,32 +1,71 @@
 <?php
-$pageTitle = 'Daily Operating Expenses';
+$pageTitle = 'Clinic Expenses';
 require_once __DIR__ . '/../layouts/header.php';
 
 $filterDate = $_GET['date'] ?? '';
 $filterCategory = $_GET['category'] ?? '';
+$activePeriod = $period ?? ($_GET['period'] ?? 'all');
 ?>
 
 <!-- Header -->
 <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
     <div>
-        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Daily Expense Management</h2>
-        <p class="text-xs text-slate-500 mt-1">Track daily operating and miscellaneous disbursements for clinic net computation.</p>
+        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Clinic Expense Management</h2>
+        <p class="text-xs text-slate-500 mt-1">Track daily, weekly, monthly, and annual disbursements including clinic rent.</p>
     </div>
-    <button onclick="document.getElementById('addExpenseModal').classList.remove('hidden')" 
-            class="inline-flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
-        <i data-lucide="plus" class="w-4 h-4"></i>
-        <span>Record New Expense</span>
-    </button>
+    <div class="flex flex-wrap items-center gap-2.5">
+        <div class="inline-flex bg-slate-200/80 p-1 rounded-xl text-xs font-semibold">
+            <?php foreach (['all' => 'All', 'day' => 'Daily', 'week' => 'Weekly', 'month' => 'Monthly', 'year' => 'Annual'] as $pKey => $pLabel): ?>
+                <a href="<?= BASE_URL ?>/index.php?page=expenses&period=<?= $pKey ?><?= $filterCategory ? '&category=' . urlencode($filterCategory) : '' ?>"
+                   class="px-3 py-1.5 rounded-lg transition <?= $activePeriod === $pKey ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' ?>">
+                    <?= $pLabel ?>
+                </a>
+            <?php endforeach; ?>
+        </div>
+        <button type="button" onclick="openRentExpenseModal()"
+                class="inline-flex items-center space-x-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+            <i data-lucide="building-2" class="w-4 h-4 text-slate-600"></i>
+            <span>Log Monthly Rent</span>
+        </button>
+        <button onclick="document.getElementById('addExpenseModal').classList.remove('hidden')" 
+                class="inline-flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Record New Expense</span>
+        </button>
+    </div>
 </div>
 
-<!-- Total Filtered Expense Callout -->
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
-    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Filtered Total Expenses</span>
-        <h3 class="text-2xl font-extrabold text-rose-600 mt-2">
-            <?= APP_CURRENCY ?><?= number_format($totalExpenses, 2) ?>
+<!-- Period Expense Summary (Daily / Weekly / Monthly / Annual + Monthly Rent) -->
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+    <div class="bg-white rounded-2xl p-4 border <?= $activePeriod === 'day' ? 'border-slate-900' : 'border-slate-200' ?> shadow-xs">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Daily</span>
+        <h3 class="text-xl font-extrabold text-slate-900 mt-1.5 font-mono">
+            <?= APP_CURRENCY ?><?= number_format((float)($expenseSummary['day'] ?? 0), 2) ?>
         </h3>
-        <p class="text-xs text-slate-400 mt-1"><?= count($expenses) ?> recorded transaction<?= count($expenses) === 1 ? '' : 's' ?></p>
+    </div>
+    <div class="bg-white rounded-2xl p-4 border <?= $activePeriod === 'week' ? 'border-slate-900' : 'border-slate-200' ?> shadow-xs">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Weekly</span>
+        <h3 class="text-xl font-extrabold text-slate-900 mt-1.5 font-mono">
+            <?= APP_CURRENCY ?><?= number_format((float)($expenseSummary['week'] ?? 0), 2) ?>
+        </h3>
+    </div>
+    <div class="bg-white rounded-2xl p-4 border <?= $activePeriod === 'month' ? 'border-slate-900' : 'border-slate-200' ?> shadow-xs">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Monthly</span>
+        <h3 class="text-xl font-extrabold text-rose-600 mt-1.5 font-mono">
+            <?= APP_CURRENCY ?><?= number_format((float)($expenseSummary['month'] ?? 0), 2) ?>
+        </h3>
+    </div>
+    <div class="bg-white rounded-2xl p-4 border <?= $activePeriod === 'year' ? 'border-slate-900' : 'border-slate-200' ?> shadow-xs">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Annual</span>
+        <h3 class="text-xl font-extrabold text-slate-900 mt-1.5 font-mono">
+            <?= APP_CURRENCY ?><?= number_format((float)($expenseSummary['year'] ?? 0), 2) ?>
+        </h3>
+    </div>
+    <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl p-4 border border-slate-200 border-l-4 border-l-amber-500 shadow-xs">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Monthly Rent</span>
+        <h3 class="text-xl font-extrabold text-amber-700 mt-1.5 font-mono">
+            <?= APP_CURRENCY ?><?= number_format((float)($expenseSummary['month_rent'] ?? 0), 2) ?>
+        </h3>
     </div>
 </div>
 
@@ -151,7 +190,7 @@ $filterCategory = $_GET['category'] ?? '';
         <form action="<?= BASE_URL ?>/index.php?page=expense_store" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Expense Title / Description <span class="text-rose-500">*</span></label>
-                <input type="text" name="title" required placeholder="e.g. Electric Bill, Autoclave Distilled Water, Reception Flowers" 
+                <input type="text" name="title" id="expTitleInput" required placeholder="e.g. Electric Bill, Autoclave Distilled Water, Reception Flowers" 
                        class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
             </div>
 
@@ -164,7 +203,7 @@ $filterCategory = $_GET['category'] ?? '';
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Category <span class="text-rose-500">*</span></label>
-                    <select name="category" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                    <select name="category" id="expCategorySelect" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                         <?php foreach (EXPENSE_CATEGORIES as $k => $v): ?>
                             <option value="<?= $k ?>"><?= htmlspecialchars($v) ?></option>
                         <?php endforeach; ?>
@@ -212,6 +251,19 @@ $filterCategory = $_GET['category'] ?? '';
         </form>
     </div>
 </div>
+
+<script>
+function openRentExpenseModal() {
+    var modal = document.getElementById('addExpenseModal');
+    var titleInp = document.getElementById('expTitleInput');
+    var catSel = document.getElementById('expCategorySelect');
+    if (catSel) catSel.value = 'rent';
+    if (titleInp && !titleInp.value) {
+        titleInp.value = 'Monthly Clinic Space Rent (' + new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' }) + ')';
+    }
+    if (modal) modal.classList.remove('hidden');
+}
+</script>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>
 

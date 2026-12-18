@@ -31,13 +31,13 @@ class Report {
         // This Year
         $yearIncome = (float) Database::fetchValue("SELECT COALESCE(SUM(amount_paid), 0) FROM payments WHERE YEAR(payment_date) = YEAR(CURDATE()) $branchFilter", $params);
 
-        // Today Expenses
+        // Expenses (Day, Week, Month, Year)
         $todayExpenses = (float) Database::fetchValue("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE expense_date = CURDATE() $branchFilter", $params);
-
-        // Month Expenses
+        $weekExpenses = (float) Database::fetchValue("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE YEARWEEK(expense_date, 1) = YEARWEEK(CURDATE(), 1) $branchFilter", $params);
         $monthExpenses = (float) Database::fetchValue("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE YEAR(expense_date) = YEAR(CURDATE()) AND MONTH(expense_date) = MONTH(CURDATE()) $branchFilter", $params);
+        $yearExpenses = (float) Database::fetchValue("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE YEAR(expense_date) = YEAR(CURDATE()) $branchFilter", $params);
 
-        // Today Net Income
+        // Net Income
         $todayNetIncome = $todayIncome - $todayExpenses;
         $monthNetIncome = $monthIncome - $monthExpenses;
 
@@ -47,7 +47,9 @@ class Report {
             'month_income'    => $monthIncome,
             'year_income'     => $yearIncome,
             'today_expenses'  => $todayExpenses,
+            'week_expenses'   => $weekExpenses,
             'month_expenses'  => $monthExpenses,
+            'year_expenses'   => $yearExpenses,
             'today_net'       => $todayNetIncome,
             'month_net'       => $monthNetIncome,
         ];
