@@ -4,10 +4,179 @@ require_once __DIR__ . '/../layouts/header.php';
 ?>
 
 <!-- Header -->
-<div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+<div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
     <div>
-        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Dentist Practice & Commission Overview</h2>
-        <p class="text-xs text-slate-500 mt-1">Review your completed clinical procedures, total patient billings, and earned commission share.</p>
+        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Dentist Practice &amp; Commission Overview</h2>
+        <p class="text-xs text-slate-500 mt-1">Quick snapshot of your assigned appointments, patients, treatment catalog, and commission splits.</p>
+    </div>
+</div>
+
+<?php
+$assignedCount = count($assignedAppointments ?? []);
+$inProgressCount = count(array_filter($assignedAppointments ?? [], fn($a) => ($a['status'] ?? '') === 'in_progress'));
+$activeCatalogCount = (int)($catalogStats['active_count'] ?? 0);
+$pendingCatalogCount = (int)($catalogStats['pending_count'] ?? 0);
+?>
+
+<!-- Quick Tab Snapshot Cards (4 Dentist Tabs) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <!-- 1. Appointments -->
+    <a href="<?= BASE_URL ?>/index.php?page=appointments" class="group bg-white rounded-2xl p-4 border border-slate-200 hover:border-teal-400 shadow-xs transition block">
+        <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-teal-700">Appointments</span>
+            <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+            </div>
+        </div>
+        <div class="mt-2.5 flex items-baseline justify-between">
+            <h3 class="text-2xl font-extrabold text-slate-900"><?= $assignedCount ?></h3>
+            <span class="text-[11px] font-semibold text-teal-700 group-hover:underline">View All &rarr;</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1">
+            <?= $inProgressCount > 0 ? "<span class='text-purple-700 font-semibold'>{$inProgressCount} in progress</span> &bull; " : '' ?><?= count($myAppointments ?? []) ?> scheduled today
+        </p>
+    </a>
+
+    <!-- 2. Patients & EMR -->
+    <a href="<?= BASE_URL ?>/index.php?page=patients" class="group bg-white rounded-2xl p-4 border border-slate-200 hover:border-indigo-400 shadow-xs transition block">
+        <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-indigo-700">Patients &amp; EMR</span>
+            <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="users" class="w-4 h-4"></i>
+            </div>
+        </div>
+        <div class="mt-2.5 flex items-baseline justify-between">
+            <h3 class="text-2xl font-extrabold text-slate-900"><?= (int)($myPatientCount ?? 0) ?></h3>
+            <span class="text-[11px] font-semibold text-indigo-700 group-hover:underline">Directory &rarr;</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1">Assigned &amp; catered patient records</p>
+    </a>
+
+    <!-- 3. Treatments Catalog -->
+    <a href="<?= BASE_URL ?>/index.php?page=treatments" class="group bg-white rounded-2xl p-4 border border-slate-200 hover:border-cyan-400 shadow-xs transition block">
+        <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-cyan-700">Treatments Catalog</span>
+            <div class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
+                <i data-lucide="stethoscope" class="w-4 h-4"></i>
+            </div>
+        </div>
+        <div class="mt-2.5 flex items-baseline justify-between">
+            <h3 class="text-2xl font-extrabold text-slate-900"><?= $activeCatalogCount ?></h3>
+            <span class="text-[11px] font-semibold text-cyan-700 group-hover:underline">Browse &rarr;</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1">
+            Active procedures<?= $pendingCatalogCount > 0 ? " &bull; <span class='text-amber-600 font-semibold'>{$pendingCatalogCount} pending</span>" : '' ?>
+        </p>
+    </a>
+
+    <!-- 4. Commission Splits -->
+    <a href="<?= BASE_URL ?>/index.php?page=commissions" class="group bg-white rounded-2xl p-4 border border-slate-200 hover:border-emerald-400 shadow-xs transition block">
+        <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-emerald-700">Commission Splits</span>
+            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="percent" class="w-4 h-4"></i>
+            </div>
+        </div>
+        <div class="mt-2.5 flex items-baseline justify-between">
+            <h3 class="text-xl font-extrabold text-emerald-700"><?= APP_CURRENCY ?><?= number_format($commissions['total_commission'], 2) ?></h3>
+            <span class="text-[11px] font-semibold text-emerald-700 group-hover:underline">Ledger &rarr;</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1">
+            <?= !empty($commissions['pending_commission']) ? APP_CURRENCY . number_format($commissions['pending_commission'], 2) . ' pending review' : 'Confirmed doctor payouts' ?>
+        </p>
+    </a>
+</div>
+
+<!-- ASAP Assigned Appointments Queue & Recent Patients -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <!-- Left 2/3: Assigned & Upcoming Appointments -->
+    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                    <i data-lucide="bell-ring" class="w-4 h-4 text-teal-600"></i>
+                    <span>My Assigned &amp; Upcoming Appointments</span>
+                </h3>
+                <p class="text-xs text-slate-500">Patients currently assigned to you — open a case directly to chart or start treatment.</p>
+            </div>
+            <a href="<?= BASE_URL ?>/index.php?page=appointments" class="text-xs font-semibold text-teal-700 hover:underline whitespace-nowrap">
+                All Appointments &rarr;
+            </a>
+        </div>
+
+        <div class="divide-y divide-slate-100">
+            <?php if (empty($assignedAppointments)): ?>
+                <div class="p-8 text-center text-xs text-slate-400 italic">
+                    No active or upcoming appointments assigned to you right now.
+                </div>
+            <?php else: ?>
+                <?php foreach ($assignedAppointments as $apt):
+                    $st = $apt['status'] ?? 'confirmed';
+                    $badgeCls = 'bg-sky-50 text-sky-700 border-sky-200';
+                    if ($st === 'in_progress') $badgeCls = 'bg-purple-50 text-purple-700 border-purple-200';
+                    elseif ($st === 'pending_confirmation') $badgeCls = 'bg-amber-50 text-amber-700 border-amber-200';
+                ?>
+                    <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
+                        <div class="min-w-0">
+                            <div class="flex items-center flex-wrap gap-2">
+                                <span class="font-bold text-sm text-slate-900"><?= htmlspecialchars($apt['patient_name']) ?></span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border <?= $badgeCls ?>">
+                                    <?= htmlspecialchars(str_replace('_', ' ', $st)) ?>
+                                </span>
+                                <span class="font-mono text-[10px] text-slate-400"><?= htmlspecialchars($apt['appointment_code']) ?></span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-0.5 truncate">
+                                <?= htmlspecialchars($apt['chief_complaint'] ?: 'General dental consultation') ?>
+                            </p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">
+                                <?= date('M d, Y', strtotime($apt['appointment_date'])) ?> at <?= date('g:i A', strtotime($apt['appointment_time'])) ?>
+                                <?php if (!empty($apt['branch_name'])): ?>
+                                    &bull; <?= htmlspecialchars($apt['branch_name']) ?>
+                                <?php endif; ?>
+                            </p>
+                        </div>
+                        <a href="<?= BASE_URL ?>/index.php?page=appointment_view&id=<?= (int)$apt['id'] ?>"
+                           class="inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-xs transition shrink-0">
+                            <span>Open Case</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Right 1/3: My Recent Patients -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">My Recent Patients</h3>
+                <p class="text-xs text-slate-500">Quick EMR lookup</p>
+            </div>
+            <a href="<?= BASE_URL ?>/index.php?page=patients" class="text-xs font-semibold text-indigo-700 hover:underline whitespace-nowrap">
+                All &rarr;
+            </a>
+        </div>
+        <div class="divide-y divide-slate-100">
+            <?php if (empty($myRecentPatients)): ?>
+                <div class="p-8 text-center text-xs text-slate-400 italic">
+                    No patient records assigned yet.
+                </div>
+            <?php else: ?>
+                <?php foreach ($myRecentPatients as $pat): ?>
+                    <a href="<?= BASE_URL ?>/index.php?page=patient_view&id=<?= (int)$pat['id'] ?>"
+                       class="p-3.5 flex items-center justify-between gap-2 hover:bg-slate-50 transition block">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-900 truncate"><?= htmlspecialchars($pat['first_name'] . ' ' . $pat['last_name']) ?></p>
+                            <p class="text-[11px] text-slate-400 font-mono">
+                                <?= htmlspecialchars($pat['patient_code']) ?> &bull; <?= date('M d', strtotime($pat['last_visit'])) ?>
+                            </p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    </a>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
     </div>
 </div>
 

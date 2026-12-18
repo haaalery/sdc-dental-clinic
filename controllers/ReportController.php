@@ -72,6 +72,54 @@ class ReportController {
             'date'       => date('Y-m-d')
         ]);
 
+        // Active & upcoming appointments assigned to this dentist (so new assignments appear ASAP)
+        $aptSql = "SELECT a.id, a.appointment_code, a.appointment_date, a.appointment_time, a.status,
+                          a.chief_complaint, a.guest_name, a.patient_id,
+                          COALESCE(TRIM(CONCAT(p.first_name, ' ', p.last_name)), a.guest_name, 'Guest Patient') as patient_name,
+                          p.patient_code, b.branch_name
+                   FROM appointments a
+                   LEFT JOIN patients p ON a.patient_id = p.id
+                   LEFT JOIN branches b ON a.branch_id = b.id
+                   WHERE a.status IN ('confirmed', 'in_progress', 'pending_confirmation')";
+        $aptParams = [];
+        if ($dentistId) {
+            $aptSql .= " AND a.assigned_dentist_id = ?";
+            $aptParams[] = $dentistId;
+        }
+        $aptSql .= " ORDER BY (a.status = 'in_progress') DESC, a.appointment_date ASC, a.appointment_time ASC LIMIT 10";
+        $assignedAppointments = Database::fetchAll($aptSql, $aptParams);
+
+        // Distinct patients assigned/catered by this dentist + recent patients
+        $patCountSql = "SELECT COUNT(DISTINCT a.patient_id) as cnt
+                        FROM appointments a
+                        WHERE a.patient_id IS NOT NULL";
+        $patCountParams = [];
+        if ($dentistId) {
+            $patCountSql .= " AND a.assigned_dentist_id = ?";
+            $patCountParams[] = $dentistId;
+        }
+        $myPatientCount = (int)(Database::fetch($patCountSql, $patCountParams)['cnt'] ?? 0);
+
+        $recentPatSql = "SELECT p.id, p.patient_code, p.first_name, p.last_name, p.contact_number,
+                                MAX(a.appointment_date) as last_visit
+                         FROM appointments a
+                         JOIN patients p ON a.patient_id = p.id
+                         WHERE 1=1";
+        $recentPatParams = [];
+        if ($dentistId) {
+            $recentPatSql .= " AND a.assigned_dentist_id = ?";
+            $recentPatParams[] = $dentistId;
+        }
+        $recentPatSql .= " GROUP BY p.id ORDER BY last_visit DESC, p.id DESC LIMIT 5";
+        $myRecentPatients = Database::fetchAll($recentPatSql, $recentPatParams);
+
+        // Treatments Catalog summary
+        $catalogStats = Database::fetch(
+            "SELECT SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as active_count,
+                    SUM(CASE WHEN approval_status = 'pending' THEN 1 ELSE 0 END) as pending_count
+             FROM treatments"
+        ) ?: ['active_count' => 0, 'pending_count' => 0];
+
         $patientStats = Report::getSuccessfulPatientsSummary(null, $dentistId);
 
         require_once __DIR__ . '/../views/dashboard/dentist.php';
