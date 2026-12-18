@@ -81,9 +81,9 @@ $filterCategory = $_GET['category'] ?? '';
                     <?php endif; ?>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tbody id="expensesTableBody" data-paginate="10" class="divide-y divide-slate-100 text-slate-700">
                 <?php if (empty($expenses)): ?>
-                    <tr>
+                    <tr data-empty-row="1">
                         <td colspan="9" class="text-center py-8 text-slate-400 italic">No expenses recorded for this selection.</td>
                     </tr>
                 <?php else: ?>

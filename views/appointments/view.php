@@ -813,9 +813,14 @@ if (!$step1Done) {
 
         <?php
         $pendingSupplyRows = [];
+        $checkedOutCount = 0;
         foreach (($suppliesUsed ?? []) as $suRow) {
-            if (($suRow['status'] ?? 'issued') === 'pending') {
+            $st = $suRow['status'] ?? 'issued';
+            $tp = $suRow['item_type'] ?? 'Consumable';
+            if ($st === 'pending') {
                 $pendingSupplyRows[] = $suRow;
+            } elseif ($st === 'issued' && $tp !== 'Consumable') {
+                $checkedOutCount++;
             }
         }
         $canRequestSupplies = in_array($userRole, ['front_desk', 'dentist', 'admin'], true);
@@ -834,6 +839,17 @@ if (!$step1Done) {
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
+                    <?php if ($canFulfillSupplies && $checkedOutCount > 0): ?>
+                        <form action="<?= BASE_URL ?>/index.php?page=inventory_return_all" method="POST" class="inline-block"
+                              onsubmit="return confirm('Mark all <?= $checkedOutCount ?> checked-out instrument/equipment item(s) as Returned & Sterilized?');">
+                            <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                            <button type="submit"
+                                    class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg flex items-center space-x-1.5 shadow-xs transition cursor-pointer">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                <span>Mark All Returned (<?= $checkedOutCount ?>)</span>
+                            </button>
+                        </form>
+                    <?php endif; ?>
                     <?php if ($canRequestSupplies): ?>
                         <button type="button" onclick="document.getElementById('requestSupplyForm').classList.toggle('hidden')" 
                                 class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition cursor-pointer">
@@ -1116,90 +1132,109 @@ if (!$step1Done) {
             </div>
             <?php endif; ?>
 
+            <!-- Quick Filter Pills for Appointment Supplies Table -->
+            <?php if (!empty($suppliesUsed)): ?>
+                <div class="mb-3 flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <button type="button" onclick="filterAppointmentSupplies('all', this)" class="apt-sup-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-900 text-white cursor-pointer">All (<?= count($suppliesUsed) ?>)</button>
+                    <?php if ($checkedOutCount > 0): ?>
+                        <button type="button" onclick="filterAppointmentSupplies('needs_return', this)" class="apt-sup-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer">Needs Return (<?= $checkedOutCount ?>)</button>
+                    <?php endif; ?>
+                    <?php if (!empty($pendingSupplyRows)): ?>
+                        <button type="button" onclick="filterAppointmentSupplies('pending', this)" class="apt-sup-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-amber-50 text-amber-800 border border-amber-200 cursor-pointer">Pending (<?= count($pendingSupplyRows) ?>)</button>
+                    <?php endif; ?>
+                    <button type="button" onclick="filterAppointmentSupplies('consumable', this)" class="apt-sup-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 cursor-pointer">Consumables</button>
+                    <button type="button" onclick="filterAppointmentSupplies('equipment', this)" class="apt-sup-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 cursor-pointer">Instruments &amp; Equipment</button>
+                </div>
+            <?php endif; ?>
+
             <!-- Client's Requested & Used Supplies / Equipment List (Visible to All Clinic Staff; Prices Hidden) -->
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-200">
-                            <th class="py-2.5 px-3 whitespace-nowrap">Item &amp; Type</th>
-                            <th class="py-2.5 px-3 text-center whitespace-nowrap">Qty (Clinic Avail.)</th>
-                            <th class="py-2.5 px-3 text-center whitespace-nowrap">Status</th>
-                            <th class="py-2.5 px-3 whitespace-nowrap">Staff Trail</th>
-                            <th class="py-2.5 px-3 whitespace-nowrap">Notes / Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        <?php if (empty($suppliesUsed)): ?>
-                            <tr>
-                                <td colspan="5" class="text-center py-6 text-slate-400 italic">No supply requests or equipment usage recorded for this session yet.</td>
+            <div class="rounded-xl border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-200">
+                                <th class="py-2.5 px-3 whitespace-nowrap">Item &amp; Type</th>
+                                <th class="py-2.5 px-3 text-center whitespace-nowrap">Qty (Clinic Avail.)</th>
+                                <th class="py-2.5 px-3 text-center whitespace-nowrap">Status</th>
+                                <th class="py-2.5 px-3 whitespace-nowrap">Staff Trail</th>
+                                <th class="py-2.5 px-3 whitespace-nowrap">Notes / Action</th>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($suppliesUsed as $su):
-                                $suType = $su['item_type'] ?? 'Consumable';
-                                $suStatus = $su['status'] ?? 'issued';
-                                $isSuCons = ($suType === 'Consumable');
-                                if ($suStatus === 'pending') {
-                                    $stClass = 'bg-amber-50 text-amber-800 border-amber-200';
-                                    $stLabel = 'Pending Assistant';
-                                } elseif ($suStatus === 'returned') {
-                                    $stClass = 'bg-slate-100 text-slate-700 border-slate-300';
-                                    $stLabel = 'Returned / Sterilized';
-                                } elseif ($isSuCons) {
-                                    $stClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-                                    $stLabel = 'Issued (Deducted)';
-                                } else {
-                                    $stClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
-                                    $stLabel = 'Used / Checked Out';
-                                }
-                            ?>
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="py-2.5 px-3 font-semibold text-slate-800 min-w-[160px]">
-                                        <?= htmlspecialchars($su['item_name']) ?>
-                                        <span class="ml-1 inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase <?= $isSuCons ? 'bg-teal-50 text-teal-700' : 'bg-indigo-50 text-indigo-700' ?>">
-                                            <?= htmlspecialchars($suType) ?>
-                                        </span>
-                                        <?php if (!empty($su['procedure_name'])): ?>
-                                            <span class="block text-[10px] text-teal-700 font-normal">For: <?= htmlspecialchars($su['procedure_name']) ?></span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                                        <span class="font-bold text-slate-900"><?= (int)$su['quantity_used'] ?> <?= htmlspecialchars($su['unit_of_measure']) ?></span>
-                                        <span class="block text-[10px] text-slate-400">(<?= (int)($su['current_stock'] ?? 0) ?> avail. now)</span>
-                                    </td>
-                                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                                        <span class="inline-block px-2 py-0.5 rounded border text-[10px] font-bold <?= $stClass ?>">
-                                            <?= $stLabel ?>
-                                        </span>
-                                    </td>
-                                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap text-[11px]">
-                                        Req: <?= htmlspecialchars($su['requested_by_name'] ?? $su['recorded_by_name']) ?>
-                                        <?php if (!empty($su['issued_by_name'])): ?>
-                                            <span class="block text-[10px] text-slate-400">Issued: <?= htmlspecialchars($su['issued_by_name']) ?></span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="py-2.5 px-3 text-slate-500">
-                                        <span><?= htmlspecialchars($su['notes'] ?: '-') ?></span>
-                                        <?php if ($suStatus === 'pending'): ?>
-                                            <form action="<?= BASE_URL ?>/index.php?page=inventory_cancel_request" method="POST" class="inline ml-2">
-                                                <input type="hidden" name="usage_id" value="<?= (int)$su['id'] ?>">
-                                                <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
-                                                <button type="submit" class="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer">Cancel</button>
-                                            </form>
-                                        <?php elseif ($suStatus === 'issued' && !$isSuCons && $canFulfillSupplies): ?>
-                                            <form action="<?= BASE_URL ?>/index.php?page=inventory_return" method="POST" class="inline ml-2">
-                                                <input type="hidden" name="usage_id" value="<?= (int)$su['id'] ?>">
-                                                <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
-                                                <button type="submit" class="px-2 py-0.5 bg-slate-800 hover:bg-black text-white rounded text-[10px] font-semibold cursor-pointer">
-                                                    Mark Returned
-                                                </button>
-                                            </form>
-                                        <?php endif; ?>
-                                    </td>
+                        </thead>
+                        <tbody id="appointmentSuppliesBody" data-paginate="10" class="divide-y divide-slate-100">
+                            <?php if (empty($suppliesUsed)): ?>
+                                <tr data-empty-row="1">
+                                    <td colspan="5" class="text-center py-6 text-slate-400 italic">No supply requests or equipment usage recorded for this session yet.</td>
                                 </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
+                            <?php else: ?>
+                                <?php foreach ($suppliesUsed as $su):
+                                    $suType = $su['item_type'] ?? 'Consumable';
+                                    $suStatus = $su['status'] ?? 'issued';
+                                    $isSuCons = ($suType === 'Consumable');
+                                    if ($suStatus === 'pending') {
+                                        $stClass = 'bg-amber-50 text-amber-800 border-amber-200';
+                                        $stLabel = 'Pending Assistant';
+                                    } elseif ($suStatus === 'returned') {
+                                        $stClass = 'bg-slate-100 text-slate-700 border-slate-300';
+                                        $stLabel = 'Returned / Sterilized';
+                                    } elseif ($isSuCons) {
+                                        $stClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                                        $stLabel = 'Issued (Deducted)';
+                                    } else {
+                                        $stClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                                        $stLabel = 'Used / Checked Out';
+                                    }
+                                    $filterTag = $isSuCons ? 'consumable' : 'equipment';
+                                    $needsReturnFlag = ($suStatus === 'issued' && !$isSuCons) ? '1' : '0';
+                                ?>
+                                    <tr class="hover:bg-slate-50 transition" data-sup-cat="<?= $filterTag ?>" data-sup-status="<?= htmlspecialchars($suStatus) ?>" data-needs-return="<?= $needsReturnFlag ?>">
+                                        <td class="py-2.5 px-3 font-semibold text-slate-800 min-w-[160px]">
+                                            <?= htmlspecialchars($su['item_name']) ?>
+                                            <span class="ml-1 inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase <?= $isSuCons ? 'bg-teal-50 text-teal-700' : 'bg-indigo-50 text-indigo-700' ?>">
+                                                <?= htmlspecialchars($suType) ?>
+                                            </span>
+                                            <?php if (!empty($su['procedure_name'])): ?>
+                                                <span class="block text-[10px] text-teal-700 font-normal">For: <?= htmlspecialchars($su['procedure_name']) ?></span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                                            <span class="font-bold text-slate-900"><?= (int)$su['quantity_used'] ?> <?= htmlspecialchars($su['unit_of_measure']) ?></span>
+                                            <span class="block text-[10px] text-slate-400">(<?= (int)($su['current_stock'] ?? 0) ?> avail. now)</span>
+                                        </td>
+                                        <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                                            <span class="inline-block px-2 py-0.5 rounded border text-[10px] font-bold <?= $stClass ?>">
+                                                <?= $stLabel ?>
+                                            </span>
+                                        </td>
+                                        <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap text-[11px]">
+                                            Req: <?= htmlspecialchars($su['requested_by_name'] ?? $su['recorded_by_name']) ?>
+                                            <?php if (!empty($su['issued_by_name'])): ?>
+                                                <span class="block text-[10px] text-slate-400">Issued: <?= htmlspecialchars($su['issued_by_name']) ?></span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="py-2.5 px-3 text-slate-500">
+                                            <span><?= htmlspecialchars($su['notes'] ?: '-') ?></span>
+                                            <?php if ($suStatus === 'pending'): ?>
+                                                <form action="<?= BASE_URL ?>/index.php?page=inventory_cancel_request" method="POST" class="inline ml-2">
+                                                    <input type="hidden" name="usage_id" value="<?= (int)$su['id'] ?>">
+                                                    <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                                                    <button type="submit" class="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer">Cancel</button>
+                                                </form>
+                                            <?php elseif ($suStatus === 'issued' && !$isSuCons && $canFulfillSupplies): ?>
+                                                <form action="<?= BASE_URL ?>/index.php?page=inventory_return" method="POST" class="inline ml-2">
+                                                    <input type="hidden" name="usage_id" value="<?= (int)$su['id'] ?>">
+                                                    <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                                                    <button type="submit" class="px-2 py-0.5 bg-slate-800 hover:bg-black text-white rounded text-[10px] font-semibold cursor-pointer">
+                                                        Mark Returned
+                                                    </button>
+                                                </form>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
@@ -1315,6 +1350,31 @@ function addManualReqRow() {
     if (rmBtn) rmBtn.classList.remove('hidden');
     container.appendChild(clone);
     if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function filterAppointmentSupplies(mode, btn) {
+    document.querySelectorAll('.apt-sup-filter-btn').forEach(b => {
+        b.classList.remove('bg-slate-900', 'text-white');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+    });
+    if (btn) {
+        btn.classList.remove('bg-slate-100', 'text-slate-700', 'bg-indigo-50', 'text-indigo-700', 'bg-amber-50', 'text-amber-800');
+        btn.classList.add('bg-slate-900', 'text-white');
+    }
+    const tbody = document.getElementById('appointmentSuppliesBody');
+    if (!tbody) return;
+    tbody.querySelectorAll('tr').forEach(row => {
+        if (row.dataset.emptyRow === '1' || row.dataset.filterEmpty === '1') return;
+        let show = true;
+        if (mode === 'needs_return') show = (row.dataset.needsReturn === '1');
+        else if (mode === 'pending') show = (row.dataset.supStatus === 'pending');
+        else if (mode === 'consumable') show = (row.dataset.supCat === 'consumable');
+        else if (mode === 'equipment') show = (row.dataset.supCat === 'equipment');
+        row.dataset.filteredOut = show ? '0' : '1';
+    });
+    if (typeof window.refreshTablePagination === 'function') {
+        window.refreshTablePagination(tbody, true);
+    }
 }
 
 function removeManualReqRow(btn) {

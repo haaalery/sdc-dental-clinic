@@ -235,7 +235,7 @@ foreach ($supplies as $rowCount) {
                     <th class="py-3 px-4 text-center whitespace-nowrap">Actions</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700" id="inventoryTableBody">
+            <tbody class="divide-y divide-slate-100 text-slate-700" id="inventoryTableBody" data-paginate="10">
                 <?php foreach ($supplies as $s): 
                     $itemType = $s['item_type'] ?? 'Consumable';
                     $isCons = ($itemType === 'Consumable');
@@ -487,11 +487,15 @@ function togglePerishableBox(itemType) {
 
 function filterInventoryRows(query) {
     const q = (query || '').trim().toLowerCase();
-    const rows = document.querySelectorAll('#inventoryTableBody .inv-row');
-    rows.forEach(row => {
+    const tbody = document.getElementById('inventoryTableBody');
+    if (!tbody) return;
+    tbody.querySelectorAll('.inv-row').forEach(row => {
         const hay = row.dataset.search || '';
-        row.style.display = (!q || hay.includes(q)) ? '' : 'none';
+        row.dataset.filteredOut = (!q || hay.includes(q)) ? '0' : '1';
     });
+    if (typeof window.refreshTablePagination === 'function') {
+        window.refreshTablePagination(tbody, true);
+    }
 }
 </script>
 

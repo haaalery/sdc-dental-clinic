@@ -234,6 +234,9 @@ switch ($page) {
     case 'inventory_return':
         (new InventoryController())->returnEquipment();
         break;
+    case 'inventory_return_all':
+        (new InventoryController())->returnAllEquipment();
+        break;
     case 'inventory_cancel_request':
         (new InventoryController())->cancelRequest();
         break;

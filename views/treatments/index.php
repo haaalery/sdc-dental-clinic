@@ -162,7 +162,7 @@ $isDentist = Session::hasRole(['dentist']);
                     <?php endif; ?>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700" id="treatmentsTableBody">
+            <tbody class="divide-y divide-slate-100 text-slate-700" id="treatmentsTableBody" data-paginate="10">
                 <?php foreach ($treatments as $t):
                     $tTpl = ($templatesGrouped ?? [])[(int)$t['id']] ?? ['auto_checked' => [], 'checklist_option' => []];
                     $autoCnt = count($tTpl['auto_checked'] ?? []);
@@ -323,13 +323,18 @@ function toggleRejectReason() {
 function filterTreatments() {
     const q = (document.getElementById('trtSearchInput')?.value || '').trim().toLowerCase();
     const cat = (document.getElementById('trtCategoryFilter')?.value || '').trim().toLowerCase();
-    document.querySelectorAll('#treatmentsTableBody .trt-row').forEach(row => {
+    const tbody = document.getElementById('treatmentsTableBody');
+    if (!tbody) return;
+    tbody.querySelectorAll('.trt-row').forEach(row => {
         const hay = row.dataset.search || '';
         const rCat = row.dataset.cat || '';
         const matchQ = !q || hay.includes(q);
         const matchC = !cat || rCat === cat;
-        row.style.display = (matchQ && matchC) ? '' : 'none';
+        row.dataset.filteredOut = (matchQ && matchC) ? '0' : '1';
     });
+    if (typeof window.refreshTablePagination === 'function') {
+        window.refreshTablePagination(tbody, true);
+    }
 }
 
 const TRT_TEMPLATES_MAP = <?= json_encode($templatesGrouped ?? [], JSON_HEX_TAG | JSON_HEX_AMP) ?>;
@@ -361,10 +366,15 @@ function openTemplateModal(trtId, trtName) {
 
 function filterTemplateSupplies(q) {
     const term = (q || '').trim().toLowerCase();
-    document.querySelectorAll('#tplSuppliesBody .tpl-item-row').forEach(row => {
+    const tbody = document.getElementById('tplSuppliesBody');
+    if (!tbody) return;
+    tbody.querySelectorAll('.tpl-item-row').forEach(row => {
         const hay = row.dataset.search || '';
-        row.style.display = (!term || hay.includes(term)) ? '' : 'none';
+        row.dataset.filteredOut = (!term || hay.includes(term)) ? '0' : '1';
     });
+    if (typeof window.refreshTablePagination === 'function') {
+        window.refreshTablePagination(tbody, true);
+    }
 }
 </script>
 
@@ -400,7 +410,7 @@ function filterTemplateSupplies(q) {
                             <th class="py-2 px-3 text-center">Default Qty</th>
                         </tr>
                     </thead>
-                    <tbody id="tplSuppliesBody" class="divide-y divide-slate-100">
+                    <tbody id="tplSuppliesBody" data-paginate="10" class="divide-y divide-slate-100">
                         <?php foreach (($allSupplies ?? []) as $sup): ?>
                             <tr class="tpl-item-row hover:bg-slate-50" data-supply-id="<?= (int)$sup['id'] ?>" data-search="<?= htmlspecialchars(strtolower($sup['item_code'] . ' ' . $sup['item_name'] . ' ' . ($sup['item_type'] ?? '') . ' ' . $sup['category'])) ?>">
                                 <td class="py-2 px-3">

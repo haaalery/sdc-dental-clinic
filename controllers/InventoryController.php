@@ -225,7 +225,31 @@ class InventoryController {
             Session::flash('success', 'Instrument/equipment marked as Returned & Sterilized.');
         }
 
-        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId . '#supply-requests-section');
+        exit;
+    }
+
+    /**
+     * Assistant marks ALL checked-out Instruments & Equipment on an appointment as Returned / Sterilized at once
+     */
+    public function returnAllEquipment(): void {
+        Session::requireRole(['assistant', 'admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        if ($appointmentId > 0) {
+            $count = Supply::markAllReturnedByAppointment($appointmentId, (int)Session::user()['id']);
+            if ($count > 0) {
+                Session::flash('success', "Marked {$count} checked-out instrument/equipment item(s) as Returned & Sterilized.");
+            } else {
+                Session::flash('success', 'All reusable instruments and equipment for this visit are already returned.');
+            }
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId . '#supply-requests-section');
         exit;
     }
 

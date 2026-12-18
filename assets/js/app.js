@@ -290,13 +290,199 @@ window.loadNotifications = loadNotifications;
 window.handleNotificationClick = handleNotificationClick;
 window.markAllNotificationsRead = markAllNotificationsRead;
 
+/**
+ * Reusable Client-Side Table Pagination (Default 10 rows/page)
+ * Attach data-paginate="10" (and optional id) to any <tbody>.
+ */
+const _tablePaginationRegistry = new Map();
+
+function buildPageList(current, total) {
+    if (total <= 7) {
+        return Array.from({ length: total }, (_, i) => i + 1);
+    }
+    const pages = [1];
+    if (current > 3) pages.push('...');
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
+    for (let i = start; i <= end; i++) pages.push(i);
+    if (current < total - 2) pages.push('...');
+    pages.push(total);
+    return pages;
+}
+
+function setupTablePagination(tbody) {
+    if (!tbody || _tablePaginationRegistry.has(tbody)) return;
+
+    const defaultSize = parseInt(tbody.dataset.paginate || '10', 10) || 10;
+    const state = {
+        tbody: tbody,
+        pageSize: defaultSize,
+        currentPage: 1,
+        controlsEl: null
+    };
+
+    const table = tbody.closest('table');
+    const scrollWrapper = table ? table.parentElement : null;
+    const mountParent = scrollWrapper ? scrollWrapper.parentElement : null;
+
+    if (mountParent) {
+        const bar = document.createElement('div');
+        bar.className = 'table-pagination-bar px-4 py-3 border-t border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-slate-600 select-none';
+        mountParent.insertBefore(bar, scrollWrapper.nextSibling);
+        state.controlsEl = bar;
+    }
+
+    _tablePaginationRegistry.set(tbody, state);
+    renderTablePagination(tbody, false);
+}
+
+function renderTablePagination(tbodyOrId, resetToFirst = false) {
+    const tbody = typeof tbodyOrId === 'string' ? document.getElementById(tbodyOrId) : tbodyOrId;
+    if (!tbody) return;
+    if (!_tablePaginationRegistry.has(tbody)) {
+        setupTablePagination(tbody);
+    }
+
+    const state = _tablePaginationRegistry.get(tbody);
+    if (!state) return;
+    if (resetToFirst) state.currentPage = 1;
+
+    const allRows = Array.from(tbody.querySelectorAll('tr'));
+    const dataRows = allRows.filter(r => r.dataset.emptyRow !== '1');
+    const emptyRows = allRows.filter(r => r.dataset.emptyRow === '1');
+    const matchedRows = dataRows.filter(r => r.dataset.filteredOut !== '1');
+
+    const totalMatched = matchedRows.length;
+    const showAll = state.pageSize <= 0;
+    const totalPages = showAll ? 1 : Math.max(1, Math.ceil(totalMatched / state.pageSize));
+    if (state.currentPage > totalPages) state.currentPage = totalPages;
+    if (state.currentPage < 1) state.currentPage = 1;
+
+    const startIdx = showAll ? 0 : (state.currentPage - 1) * state.pageSize;
+    const endIdx = showAll ? totalMatched : Math.min(totalMatched, startIdx + state.pageSize);
+
+    dataRows.forEach(r => { r.style.display = 'none'; });
+    matchedRows.slice(startIdx, endIdx).forEach(r => { r.style.display = ''; });
+
+    // Dynamic empty state row when search/filter matches nothing
+    let filterEmptyRow = tbody.querySelector('tr[data-filter-empty="1"]');
+    if (dataRows.length > 0 && totalMatched === 0) {
+        if (!filterEmptyRow) {
+            filterEmptyRow = document.createElement('tr');
+            filterEmptyRow.dataset.filterEmpty = '1';
+            const colSpan = (tbody.closest('table')?.querySelectorAll('thead th').length) || 8;
+            filterEmptyRow.innerHTML = `<td colspan="${colSpan}" class="text-center py-6 text-slate-400 italic">No matching records found.</td>`;
+            tbody.appendChild(filterEmptyRow);
+        }
+        filterEmptyRow.style.display = '';
+    } else if (filterEmptyRow) {
+        filterEmptyRow.style.display = 'none';
+    }
+    emptyRows.forEach(r => {
+        r.style.display = dataRows.length === 0 ? '' : 'none';
+    });
+
+    if (!state.controlsEl) return;
+    if (dataRows.length === 0) {
+        state.controlsEl.classList.add('hidden');
+        return;
+    }
+    state.controlsEl.classList.remove('hidden');
+
+    const bar = state.controlsEl;
+    bar.innerHTML = '';
+
+    // Left: summary & page-size switcher
+    const left = document.createElement('div');
+    left.className = 'flex flex-wrap items-center gap-3';
+    const fromNum = totalMatched === 0 ? 0 : startIdx + 1;
+    const toNum = totalMatched === 0 ? 0 : endIdx;
+
+    const infoSpan = document.createElement('span');
+    infoSpan.className = 'text-[11px] text-slate-500';
+    infoSpan.innerHTML = `Showing <strong class="text-slate-900">${fromNum}&ndash;${toNum}</strong> of <strong class="text-slate-900">${totalMatched}</strong>`;
+    left.appendChild(infoSpan);
+
+    const sizeWrap = document.createElement('label');
+    sizeWrap.className = 'inline-flex items-center gap-1.5 text-[11px] text-slate-500';
+    sizeWrap.innerHTML = '<span>Rows:</span>';
+    const sizeSel = document.createElement('select');
+    sizeSel.className = 'px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer';
+    [
+        { val: 10, label: '10' },
+        { val: 25, label: '25' },
+        { val: 50, label: '50' },
+        { val: 0, label: 'All' }
+    ].forEach(opt => {
+        const o = document.createElement('option');
+        o.value = String(opt.val);
+        o.textContent = opt.label;
+        if (state.pageSize === opt.val) o.selected = true;
+        sizeSel.appendChild(o);
+    });
+    sizeSel.addEventListener('change', () => {
+        state.pageSize = parseInt(sizeSel.value, 10) || 0;
+        renderTablePagination(tbody, true);
+    });
+    sizeWrap.appendChild(sizeSel);
+    left.appendChild(sizeWrap);
+    bar.appendChild(left);
+
+    // Right: page buttons
+    if (totalPages > 1) {
+        const right = document.createElement('div');
+        right.className = 'flex flex-wrap items-center gap-1';
+
+        const makeBtn = (label, targetPage, disabled, isActive) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = label;
+            btn.disabled = disabled;
+            btn.className = isActive
+                ? 'px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold text-[11px]'
+                : (disabled
+                    ? 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-300 font-semibold text-[11px] cursor-not-allowed'
+                    : 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold text-[11px] cursor-pointer transition');
+            if (!disabled && !isActive) {
+                btn.addEventListener('click', () => {
+                    state.currentPage = targetPage;
+                    renderTablePagination(tbody, false);
+                });
+            }
+            return btn;
+        };
+
+        right.appendChild(makeBtn('Prev', state.currentPage - 1, state.currentPage <= 1, false));
+        buildPageList(state.currentPage, totalPages).forEach(p => {
+            if (p === '...') {
+                const dots = document.createElement('span');
+                dots.className = 'px-1.5 text-slate-400 text-[11px]';
+                dots.textContent = '…';
+                right.appendChild(dots);
+            } else {
+                right.appendChild(makeBtn(String(p), p, false, p === state.currentPage));
+            }
+        });
+        right.appendChild(makeBtn('Next', state.currentPage + 1, state.currentPage >= totalPages, false));
+        bar.appendChild(right);
+    }
+}
+
+function initAllTablePaginations() {
+    document.querySelectorAll('tbody[data-paginate]').forEach(setupTablePagination);
+}
+
+window.refreshTablePagination = renderTablePagination;
+
 // Initial fetch and auto-polling
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function() {
+        initAllTablePaginations();
         loadNotifications();
         setInterval(loadNotifications, 30000);
     });
 } else {
+    initAllTablePaginations();
     loadNotifications();
     setInterval(loadNotifications, 30000);
 }

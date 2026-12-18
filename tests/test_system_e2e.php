@@ -628,6 +628,9 @@ try {
     $fulfillRes = Supply::fulfillSupplyRequests($clinicAptId, $reqOut['usage_ids'], [], $astId);
     $consAfterFulfill = (int)Supply::findById($createdIds['supply_id'])['current_stock'];
     $toolAfterFulfill = (int)Supply::findById($toolId)['current_stock'];
+    $returnedAllCount = Supply::markAllReturnedByAppointment($clinicAptId, $astId);
+    $consStatusAfterRetAll = Database::fetchValue("SELECT status FROM patient_supply_usage WHERE appointment_id = ? AND supply_id = ? AND notes = 'E2E 2-stage request test'", [$clinicAptId, $createdIds['supply_id']]);
+    $toolStatusAfterRetAll = Database::fetchValue("SELECT status FROM patient_supply_usage WHERE appointment_id = ? AND supply_id = ? AND notes = 'E2E 2-stage request test'", [$clinicAptId, $toolId]);
     Database::query("DELETE FROM patient_supply_usage WHERE appointment_id = ? AND notes = 'E2E 2-stage request test'", [$clinicAptId]);
     Database::query("UPDATE supplies SET current_stock = ? WHERE id = ?", [$consBeforeReq, $createdIds['supply_id']]);
     check($consWhilePending === $consBeforeReq
@@ -635,8 +638,11 @@ try {
         && $fulfillRes['consumables_deducted'] === 1
         && $fulfillRes['equipment_checked_out'] === 1
         && $consAfterFulfill === ($consBeforeReq - 2)
-        && $toolAfterFulfill === $toolOrigStock,
-        '2-stage Supply Request holds stock while pending and Assistant fulfillment deducts Consumables only while checking out Instruments', 'Inventory');
+        && $toolAfterFulfill === $toolOrigStock
+        && $returnedAllCount === 1
+        && $consStatusAfterRetAll === 'issued'
+        && $toolStatusAfterRetAll === 'returned',
+        '2-stage Supply Request holds stock while pending, fulfills Consumables vs Equipment, and Mark All Returned updates Equipment only', 'Inventory');
 
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');

@@ -337,6 +337,24 @@ class Supply {
     }
 
     /**
+     * Assistant marks ALL checked-out Instruments & Equipment on an appointment as Returned / Sterilized in one action
+     */
+    public static function markAllReturnedByAppointment(int $appointmentId, int $assistantUserId): int {
+        $stmt = Database::query(
+            "UPDATE patient_supply_usage psu
+             JOIN supplies s ON psu.supply_id = s.id
+             SET psu.status = 'returned',
+                 psu.returned_at = NOW(),
+                 psu.issued_by = COALESCE(psu.issued_by, ?)
+             WHERE psu.appointment_id = ?
+               AND psu.status = 'issued'
+               AND s.item_type IN ('Instrument', 'Equipment')",
+            [$assistantUserId, $appointmentId]
+        );
+        return $stmt->rowCount();
+    }
+
+    /**
      * Cancel a pending supply request before Assistant fulfillment
      */
     public static function cancelRequest(int $usageId): bool {
@@ -412,7 +430,9 @@ class Supply {
                 LEFT JOIN appointment_treatments at ON psu.appointment_treatment_id = at.id
                 LEFT JOIN treatments t ON at.treatment_id = t.id
                 WHERE psu.appointment_id = ? AND psu.status != 'cancelled'
-                ORDER BY FIELD(psu.status, 'pending', 'issued', 'returned'), psu.id ASC";
+                ORDER BY FIELD(psu.status, 'pending', 'issued', 'returned'),
+                         CASE WHEN psu.status = 'issued' AND s.item_type IN ('Instrument', 'Equipment') THEN 0 ELSE 1 END,
+                         psu.id ASC";
         return Database::fetchAll($sql, [$appointmentId]);
     }
 
