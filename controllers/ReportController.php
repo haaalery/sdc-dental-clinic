@@ -72,6 +72,8 @@ class ReportController {
             'date'       => date('Y-m-d')
         ]);
 
+        $patientStats = Report::getSuccessfulPatientsSummary(null, $dentistId);
+
         require_once __DIR__ . '/../views/dashboard/dentist.php';
     }
 

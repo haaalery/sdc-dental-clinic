@@ -263,7 +263,8 @@
 
 | Date | Commit | Milestone |
 | :--- | :--- | :--- |
-| Dec 18, 2026 | *(current)* | Feat: added **Successful Patients Count (Day / Week / Month / Year)** to Executive Dashboard (`views/dashboard/admin.php`) and Receptionist Appointments (`views/appointments/index.php`) via `Report::getSuccessfulPatientsSummary()` |
+| Dec 18, 2026 | *(current)* | Feat: added per-doctor **My Successful Patients Catered (Day / Week / Month / Year)** to Dentist Portal (`views/dashboard/dentist.php`, `Report::getSuccessfulPatientsSummary`) |
+| Dec 18, 2026 | `bf03dc5` | Feat: added **Successful Patients Count (Day / Week / Month / Year)** to Executive Dashboard (`views/dashboard/admin.php`) and Receptionist Appointments (`views/appointments/index.php`) via `Report::getSuccessfulPatientsSummary()` |
 | Dec 15, 2026 | `edc4116` | Feat: Consultation Section 2 (#6-#7) — Registered vs. New patient portal booking toggle & fuzzy/phone/ID duplicate matching (`Patient::findPossibleMatches`, `AppointmentController::linkExistingPatient`, `views/portal/landing.php`, `views/appointments/view.php`) |
 | Dec 15, 2026 | `950c74e` | Fix: repair back link, plan ref, and item line on monthly payment plan receipts (`views/billing/receipt.php`) |
 | Dec 15, 2026 | `966b143` | UI: add guided 4-step workflow bar on appointments and cross-navigation links on invoices (`views/appointments/view.php`, `views/billing/view.php`) |

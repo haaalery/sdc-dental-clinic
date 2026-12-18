@@ -64,6 +64,35 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
 </div>
 
+<!-- Successful Patients Catered (Day / Week / Month / Year) -->
+<div class="mb-8 bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div class="flex items-center space-x-2">
+            <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">My Successful Patients Catered (Completed Visits)</h3>
+        </div>
+        <span class="text-[11px] text-slate-500">Day · Week · Month · Year</span>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-600">Today</span>
+            <span class="font-mono text-xl font-extrabold text-slate-900"><?= (int)($patientStats['day'] ?? 0) ?></span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-600">This Week</span>
+            <span class="font-mono text-xl font-extrabold text-slate-900"><?= (int)($patientStats['week'] ?? 0) ?></span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-600">This Month</span>
+            <span class="font-mono text-xl font-extrabold text-slate-900"><?= (int)($patientStats['month'] ?? 0) ?></span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-600">This Year</span>
+            <span class="font-mono text-xl font-extrabold text-slate-900"><?= (int)($patientStats['year'] ?? 0) ?></span>
+        </div>
+    </div>
+</div>
+
 <!-- Performed Treatments & Commission Log -->
 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden mb-8">
     <div class="p-6 border-b border-slate-100 flex items-center justify-between">

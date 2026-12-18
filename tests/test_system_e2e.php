@@ -510,6 +510,7 @@ try {
 
     // 17. Reports: Successful Patients Count (Day / Week / Month / Year)
     $beforeStats = Report::getSuccessfulPatientsSummary($branchId);
+    $beforeDocStats = Report::getSuccessfulPatientsSummary($branchId, $dentistId);
     $statAptId = Appointment::create([
         'branch_id'            => $branchId,
         'patient_id'           => $patientId,
@@ -524,11 +525,13 @@ try {
     ]);
     Appointment::updateStatus($statAptId, STATUS_COMPLETED);
     $afterStats = Report::getSuccessfulPatientsSummary($branchId);
+    $afterDocStats = Report::getSuccessfulPatientsSummary($branchId, $dentistId);
     Database::query("DELETE FROM appointments WHERE id = ?", [$statAptId]);
     check($afterStats['day'] === ($beforeStats['day'] + 1)
         && $afterStats['week'] === ($beforeStats['week'] + 1)
         && $afterStats['month'] === ($beforeStats['month'] + 1)
-        && $afterStats['year'] === ($beforeStats['year'] + 1),
+        && $afterStats['year'] === ($beforeStats['year'] + 1)
+        && $afterDocStats['day'] === ($beforeDocStats['day'] + 1),
         'Successful Patients summary accurately counts completed visits across Day, Week, Month, and Year', 'Reports');
 
 } catch (Throwable $e) {
