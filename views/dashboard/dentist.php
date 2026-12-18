@@ -126,7 +126,7 @@ $pendingCatalogCount = (int)($catalogStats['pending_count'] ?? 0);
                                 <span class="font-mono text-[10px] text-slate-400"><?= htmlspecialchars($apt['appointment_code']) ?></span>
                             </div>
                             <p class="text-xs text-slate-600 mt-0.5 truncate">
-                                <?= htmlspecialchars($apt['chief_complaint'] ?: 'General dental consultation') ?>
+                                <?= htmlspecialchars($apt['dental_concern'] ?: 'General dental consultation') ?>
                             </p>
                             <p class="text-[11px] text-slate-400 mt-0.5">
                                 <?= date('M d, Y', strtotime($apt['appointment_date'])) ?> at <?= date('g:i A', strtotime($apt['appointment_time'])) ?>

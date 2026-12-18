@@ -74,7 +74,7 @@ class ReportController {
 
         // Active & upcoming appointments assigned to this dentist (so new assignments appear ASAP)
         $aptSql = "SELECT a.id, a.appointment_code, a.appointment_date, a.appointment_time, a.status,
-                          a.chief_complaint, a.guest_name, a.patient_id,
+                          a.dental_concern, a.guest_name, a.patient_id,
                           COALESCE(TRIM(CONCAT(p.first_name, ' ', p.last_name)), a.guest_name, 'Guest Patient') as patient_name,
                           p.patient_code, b.branch_name
                    FROM appointments a
@@ -100,7 +100,7 @@ class ReportController {
         }
         $myPatientCount = (int)(Database::fetch($patCountSql, $patCountParams)['cnt'] ?? 0);
 
-        $recentPatSql = "SELECT p.id, p.patient_code, p.first_name, p.last_name, p.contact_number,
+        $recentPatSql = "SELECT p.id, p.patient_code, p.first_name, p.last_name, p.phone,
                                 MAX(a.appointment_date) as last_visit
                          FROM appointments a
                          JOIN patients p ON a.patient_id = p.id
