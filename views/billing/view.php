@@ -82,7 +82,7 @@ $discStatus = $invoice['discount_status'] ?? 'none';
                     This invoice is fully settled. No remaining balance due.
                 </div>
             <?php else: ?>
-                <form action="<?= BASE_URL ?>/index.php?page=record_payment" method="POST" class="space-y-4">
+                <form id="recordPaymentForm" action="<?= BASE_URL ?>/index.php?page=record_payment" method="POST" class="space-y-4">
                     <input type="hidden" name="invoice_id" value="<?= $invoice['id'] ?>">
 
                     <?php
@@ -128,63 +128,8 @@ $discStatus = $invoice['discount_status'] ?? 'none';
                         <input type="text" name="notes" placeholder="e.g. Initial deposit for braces installment..."
                                class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
                     </div>
-
-                    <button type="submit" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs shadow-sm transition flex items-center justify-center space-x-1.5">
-                        <i data-lucide="receipt" class="w-4 h-4"></i>
-                        <span>Accept Payment & Print Receipt</span>
-                    </button>
                 </form>
             <?php endif; ?>
-        </div>
-
-        <!-- Balance Card -->
-        <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-5 text-white shadow-xs">
-            <span class="text-xs uppercase font-bold text-slate-400">Account Summary</span>
-            <div class="mt-3 space-y-2 text-xs">
-                <div class="flex justify-between text-slate-300">
-                    <span>Original / Plan Fee:</span>
-                    <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($feeBreakdown['original_billed'] ?? $invoice['subtotal'], 2) ?></span>
-                </div>
-                <?php if (($feeBreakdown['additional_billed'] ?? 0) > 0): ?>
-                    <div class="flex justify-between text-amber-300">
-                        <span>Additional Fees (Add-ons):</span>
-                        <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($feeBreakdown['additional_billed'], 2) ?></span>
-                    </div>
-                <?php endif; ?>
-                <div class="flex justify-between text-slate-300 pt-1 border-t border-slate-700/70">
-                    <span>Subtotal:</span>
-                    <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($invoice['subtotal'], 2) ?></span>
-                </div>
-                <div class="flex justify-between text-slate-300">
-                    <span>
-                        Discount
-                        <?php if ($discStatus === 'pending'): ?>
-                            <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">Pending Admin</span>
-                        <?php elseif ($discStatus === 'rejected'): ?>
-                            <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">Rejected</span>
-                        <?php endif; ?>:
-                    </span>
-                    <span class="font-mono text-amber-400">-<?= APP_CURRENCY ?><?= number_format($invoice['discount_amount'], 2) ?></span>
-                </div>
-                <div class="flex justify-between font-bold text-white border-t border-slate-700 pt-1">
-                    <span>Net Invoice Total:</span>
-                    <span class="font-mono text-sm"><?= APP_CURRENCY ?><?= number_format($invoice['total_amount'], 2) ?></span>
-                </div>
-                <div class="flex justify-between text-emerald-400 pt-1">
-                    <span>Total Paid to Date:</span>
-                    <span class="font-mono font-bold"><?= APP_CURRENCY ?><?= number_format($invoice['paid_amount'], 2) ?></span>
-                </div>
-                <div class="flex justify-between font-extrabold text-base border-t border-slate-700 pt-2 <?= $balance > 0 ? 'text-rose-400' : 'text-emerald-400' ?>">
-                    <span>Remaining Balance:</span>
-                    <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($balance, 2) ?></span>
-                </div>
-                <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
-                    <div class="flex justify-between text-xs text-rose-300 border-t border-slate-700 pt-2">
-                        <span>Combined w/ Prior Balance:</span>
-                        <span class="font-mono font-bold"><?= APP_CURRENCY ?><?= number_format($balance + (float)$prevBalances['total_previous_balance'], 2) ?></span>
-                    </div>
-                <?php endif; ?>
-            </div>
         </div>
 
         <!-- Optional Discount & Admin Approval Card -->
@@ -238,6 +183,63 @@ $discStatus = $invoice['discount_status'] ?? 'none';
                     </form>
                 <?php endif; ?>
             </div>
+        <?php endif; ?>
+
+        <!-- Balance Card (Account Summary) -->
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-5 text-white shadow-xs">
+            <span class="text-xs uppercase font-bold text-slate-400">Account Summary</span>
+            <div class="mt-3 space-y-2 text-xs">
+                <div class="flex justify-between text-slate-300">
+                    <span>Original / Plan Fee:</span>
+                    <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($feeBreakdown['original_billed'] ?? $invoice['subtotal'], 2) ?></span>
+                </div>
+                <?php if (($feeBreakdown['additional_billed'] ?? 0) > 0): ?>
+                    <div class="flex justify-between text-amber-300">
+                        <span>Additional Fees (Add-ons):</span>
+                        <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($feeBreakdown['additional_billed'], 2) ?></span>
+                    </div>
+                <?php endif; ?>
+                <div class="flex justify-between text-slate-300 pt-1 border-t border-slate-700/70">
+                    <span>Subtotal:</span>
+                    <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($invoice['subtotal'], 2) ?></span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span>
+                        Discount
+                        <?php if ($discStatus === 'pending'): ?>
+                            <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">Pending Admin</span>
+                        <?php elseif ($discStatus === 'rejected'): ?>
+                            <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">Rejected</span>
+                        <?php endif; ?>:
+                    </span>
+                    <span class="font-mono text-amber-400">-<?= APP_CURRENCY ?><?= number_format($invoice['discount_amount'], 2) ?></span>
+                </div>
+                <div class="flex justify-between font-bold text-white border-t border-slate-700 pt-1">
+                    <span>Net Invoice Total:</span>
+                    <span class="font-mono text-sm"><?= APP_CURRENCY ?><?= number_format($invoice['total_amount'], 2) ?></span>
+                </div>
+                <div class="flex justify-between text-emerald-400 pt-1">
+                    <span>Total Paid to Date:</span>
+                    <span class="font-mono font-bold"><?= APP_CURRENCY ?><?= number_format($invoice['paid_amount'], 2) ?></span>
+                </div>
+                <div class="flex justify-between font-extrabold text-base border-t border-slate-700 pt-2 <?= $balance > 0 ? 'text-rose-400' : 'text-emerald-400' ?>">
+                    <span>Remaining Balance:</span>
+                    <span class="font-mono"><?= APP_CURRENCY ?><?= number_format($balance, 2) ?></span>
+                </div>
+                <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
+                    <div class="flex justify-between text-xs text-rose-300 border-t border-slate-700 pt-2">
+                        <span>Combined w/ Prior Balance:</span>
+                        <span class="font-mono font-bold"><?= APP_CURRENCY ?><?= number_format($balance + (float)$prevBalances['total_previous_balance'], 2) ?></span>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <?php if ($balance > 0): ?>
+            <button type="submit" form="recordPaymentForm" class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs shadow-sm transition flex items-center justify-center space-x-1.5">
+                <i data-lucide="receipt" class="w-4 h-4"></i>
+                <span>Accept Payment & Print Receipt</span>
+            </button>
         <?php endif; ?>
     </div>
 
