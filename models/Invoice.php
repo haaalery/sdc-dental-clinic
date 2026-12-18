@@ -173,6 +173,12 @@ class Invoice {
             self::applyAmountToPlan($planId, $amount);
         }
 
+        // #15 & #16: Trigger & auto-release procedure-based commission splits once invoice is fully paid
+        if ($newStatus === 'paid' && !empty($invoice['appointment_id'])) {
+            require_once __DIR__ . '/Treatment.php';
+            Treatment::releasePaidAppointmentCommissions((int)$invoice['appointment_id'], $receivedBy);
+        }
+
         return $paymentId;
     }
 
@@ -338,6 +344,11 @@ class Invoice {
              WHERE id = ?",
             [$discAmt, $statusLabel, $adminId, $total, $bal, $payStatus, $invoiceId]
         );
+
+        if ($payStatus === 'paid' && !empty($invoice['appointment_id'])) {
+            require_once __DIR__ . '/Treatment.php';
+            Treatment::releasePaidAppointmentCommissions((int)$invoice['appointment_id'], $adminId);
+        }
         return true;
     }
 

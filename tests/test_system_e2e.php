@@ -585,6 +585,27 @@ try {
         && round($afterExpSum['month_rent'] - $beforeExpSum['month_rent'], 2) === 15000.00,
         'Expenses track Daily, Weekly, Monthly, Annual totals and Monthly Rent accurately', 'Expenses');
 
+    // 20. Commissions Section 5: Pending Until Full Payment -> Auto-Release on Paid
+    $relAptId = Appointment::create([
+        'branch_id' => $branchId, 'patient_id' => $patientId, 'preferred_dentist_id' => $dentistId,
+        'assigned_dentist_id' => $dentistId, 'appointment_date' => date('Y-m-d'), 'appointment_time' => '17:00:00',
+        'dental_concern' => 'E2E Auto Release Test', 'source' => 'walk_in', 'status' => 'completed', 'created_by' => $adminId
+    ]);
+    $relPerfId = Treatment::recordPerformedTreatment($relAptId, $treatmentId, $dentistId, 1000.00, 35.50, 'Manual 35.5%', 'pending', null, 0.00, 'original');
+    $relInvId = Invoice::syncFromAppointment($relAptId);
+    $relBefore = Database::fetchOne("SELECT commission_status, commission_rate, dentist_commission_amount FROM appointment_treatments WHERE id = ?", [$relPerfId]);
+    $relPayId = Invoice::recordPayment($relInvId, 1000.00, 'Cash', null, $adminId, 'Full settle');
+    $relAfter = Database::fetchOne("SELECT commission_status FROM appointment_treatments WHERE id = ?", [$relPerfId]);
+    Database::query("DELETE FROM payments WHERE id = ?", [$relPayId]);
+    Database::query("DELETE FROM billing_invoices WHERE id = ?", [$relInvId]);
+    Database::query("DELETE FROM appointment_treatments WHERE id = ?", [$relPerfId]);
+    Database::query("DELETE FROM appointments WHERE id = ?", [$relAptId]);
+    check(($relBefore['commission_status'] ?? '') === 'pending'
+        && (float)($relBefore['commission_rate'] ?? 0) === 35.50
+        && (float)($relBefore['dentist_commission_amount'] ?? 0) === 355.00
+        && ($relAfter['commission_status'] ?? '') === 'confirmed',
+        'Manual decimal commission % stays pending until full payment, then auto-releases upon paid invoice', 'Commissions');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {

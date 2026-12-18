@@ -99,25 +99,25 @@ Detailed analysis of the client consultation notes, organized by module and numb
 ## 5. Commissions & Payout Rules
 *(Notes: Treatment cost must based on commission · Commissions apply only to the treatment not the total cost · Commission must be manually added not dropdown · After full payment the commission split will be splitted, the share depends on the procedure · Share must be approval not release so default is to release)*
 
-### 13. [ ] Treatment Cost Based on Commission & Apply Only to Treatment (Not Total Cost)
+### 13. [x] Treatment Cost Based on Commission & Apply Only to Treatment (Not Total Cost)
 * **Client Note:** *Treatment cost, must based on commission; Commissions apply only to the treatment not the total cost*
 * **Current Behavior:** Commission calculation uses `actual_price - lab_fee`, which can include bundled/additional fees if not separated.
 * **What Must Change:** Ensure the commissionable base strictly excludes additional/non-treatment fees (lab fees, bracket loss replacements, add-on items, or discounts/extras) — applying **strictly to the eligible procedure/treatment cost**.
 * **Affected Areas:** `models/Treatment.php`, `models/Report.php`, `views/appointments/view.php`, `views/reports/commissions.php`
 
-### 14. [ ] Manual Commission Input (Replace Dropdown)
+### 14. [x] Manual Commission Input (Replace Dropdown)
 * **Client Note:** *Commission must be manually added not dropdown*
 * **Current Behavior:** Admin commission overrides use a fixed `<select>` dropdown (`20% / 30% / 40% / 50%`).
 * **What Must Change:** Replace the fixed percentage dropdown with a **manual numeric input field** (`type="number"`) so Admin can enter any custom percentage or split directly.
 * **Affected Areas:** `views/appointments/view.php`, `views/treatments/index.php`, `controllers/TreatmentController.php`
 
-### 15. [ ] Trigger Commission Split Only After Full Payment (Procedure-Based Share)
+### 15. [x] Trigger Commission Split Only After Full Payment (Procedure-Based Share)
 * **Client Note:** *After full payment the commission split will be splitted, the share should depend on the procedure*
 * **Current Behavior:** Commission splits can be confirmed as soon as a treatment is logged, even before the patient pays.
 * **What Must Change:** Lock commission splitting/payout until the related invoice/treatment reaches **full payment (`paid`)**, with the split percentage determined by the specific **procedure** (and dentist rule).
 * **Affected Areas:** `models/Treatment.php`, `models/Invoice.php`, `controllers/BillingController.php`, `views/reports/commissions.php`
 
-### 16. [ ] Default Share Status = Release (Approval Only for Review/Override)
+### 16. [x] Default Share Status = Release (Approval Only for Review/Override)
 * **Client Note:** *The share is must be approval not release so the default is to release*
 * **Current Behavior:** Every performed treatment defaults to `pending` and blocks behind manual Admin confirmation.
 * **What Must Change:** Once fully paid, the default workflow should be ready to **release** automatically using the procedure's rule, with Admin approval only stepping in to review/override the share or handle exceptions.

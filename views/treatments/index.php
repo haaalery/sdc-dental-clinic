@@ -218,13 +218,10 @@ $isDentist = Session::hasRole(['dentist']);
                            class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-teal-800 uppercase mb-1">Dentist Commission Rate</label>
-                    <select name="fixed_commission_rate" id="trtRate" class="w-full p-2.5 bg-teal-50 border border-teal-200 rounded-xl text-xs font-bold text-teal-900">
-                        <option value="20.00">20% Dentist (80% Clinic)</option>
-                        <option value="30.00" selected>30% Dentist (70% Clinic)</option>
-                        <option value="40.00">40% Dentist (60% Clinic)</option>
-                        <option value="50.00">50% Dentist (50% Clinic)</option>
-                    </select>
+                    <label class="block text-xs font-bold text-teal-800 uppercase mb-1">Dentist Commission Rate (%)</label>
+                    <input type="number" step="0.01" min="0" max="100" name="fixed_commission_rate" id="trtRate" value="30.00" required
+                           placeholder="e.g. 30.00"
+                           class="w-full p-2.5 bg-teal-50 border border-teal-200 rounded-xl text-xs font-bold text-teal-900">
                 </div>
             </div>
 
@@ -325,13 +322,10 @@ function toggleRejectReason() {
                     <input type="number" step="0.01" name="standard_price" id="revPrice" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-teal-800 uppercase mb-1">Dentist Commission Rate</label>
-                    <select name="fixed_commission_rate" id="revRate" class="w-full p-2.5 bg-teal-50 border border-teal-200 rounded-xl text-xs font-bold text-teal-900">
-                        <option value="20.00">20% Dentist (80% Clinic)</option>
-                        <option value="30.00">30% Dentist (70% Clinic)</option>
-                        <option value="40.00">40% Dentist (60% Clinic)</option>
-                        <option value="50.00">50% Dentist (50% Clinic)</option>
-                    </select>
+                    <label class="block text-xs font-bold text-teal-800 uppercase mb-1">Dentist Commission Rate (%)</label>
+                    <input type="number" step="0.01" min="0" max="100" name="fixed_commission_rate" id="revRate" value="30.00" required
+                           placeholder="e.g. 30.00"
+                           class="w-full p-2.5 bg-teal-50 border border-teal-200 rounded-xl text-xs font-bold text-teal-900">
                 </div>
             </div>
 

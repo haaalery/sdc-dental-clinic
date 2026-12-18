@@ -254,18 +254,21 @@ class TreatmentController
         $currentUser = Session::user();
         $isAdmin = ($userRole === 'admin');
 
-        // Only Admin can set custom commission split or change attending dentist; doctors & front desk submit as pending
+        // Check if invoice is already paid; commissions stay pending until full payment (#15 & #16)
+        $existingInvoice = Invoice::findByAppointment($appointmentId);
+        $isAlreadyPaid = ($existingInvoice && ($existingInvoice['payment_status'] ?? '') === 'paid');
+
         if (!$isAdmin) {
             $customRate = null;
             if ($userRole === 'dentist' && !empty($currentUser['dentist_id'])) {
                 $dentistId = (int) $currentUser['dentist_id'];
             }
-            $commissionStatus = 'pending';
-            $confirmedBy = null;
+            $commissionStatus = $isAlreadyPaid ? 'confirmed' : 'pending';
+            $confirmedBy = $isAlreadyPaid ? (int)$currentUser['id'] : null;
         } else {
-            $customRate = !empty($_POST['custom_commission_rate']) ? (float) $_POST['custom_commission_rate'] : null;
-            $commissionStatus = 'confirmed';
-            $confirmedBy = (int) $currentUser['id'];
+            $customRate = (isset($_POST['custom_commission_rate']) && $_POST['custom_commission_rate'] !== '') ? (float) $_POST['custom_commission_rate'] : null;
+            $commissionStatus = $isAlreadyPaid ? 'confirmed' : 'pending';
+            $confirmedBy = $isAlreadyPaid ? (int)$currentUser['id'] : null;
         }
 
         $notes = trim($_POST['notes'] ?? '');

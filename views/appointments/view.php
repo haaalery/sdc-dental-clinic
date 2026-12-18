@@ -551,14 +551,10 @@ if (!$step1Done) {
 
                         <?php if ($isAdmin): ?>
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Commission Split %</label>
-                                <select name="custom_commission_rate" id="selCommRate" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
-                                    <option value="" selected>Auto (Dentist Rule)</option>
-                                    <option value="20">20% Dentist / 80% Clinic</option>
-                                    <option value="30">30% Dentist / 70% Clinic</option>
-                                    <option value="40">40% Dentist / 60% Clinic</option>
-                                    <option value="50">50% Dentist / 50% Clinic</option>
-                                </select>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Commission Split % (Manual)</label>
+                                <input type="number" step="0.01" min="0" max="100" name="custom_commission_rate" id="selCommRate"
+                                       placeholder="Auto (Procedure / Dentist Rule)"
+                                       class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold">
                             </div>
                         <?php endif; ?>
                     </div>
@@ -639,20 +635,20 @@ if (!$step1Done) {
                                         <td class="py-2.5 px-3 text-right font-mono font-bold text-teal-700 whitespace-nowrap"><?= APP_CURRENCY ?><?= number_format($pt['dentist_commission_amount'], 2) ?></td>
                                         <td class="py-2.5 px-3 text-center whitespace-nowrap">
                                             <?php if ($isConfirmed): ?>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-                                                    <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Confirmed
-                                                </span>
+                                                <div class="inline-flex flex-col items-center gap-1">
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                                        <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Released
+                                                    </span>
+                                                </div>
                                             <?php else: ?>
                                                 <form action="<?= BASE_URL ?>/index.php?page=treatment_confirm_split" method="POST" class="inline-flex items-center gap-1 whitespace-nowrap">
                                                     <input type="hidden" name="id" value="<?= $pt['id'] ?>">
                                                     <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
-                                                    <select name="commission_rate" class="p-1 text-[10px] bg-white border border-slate-200 rounded font-bold text-teal-700">
-                                                        <?php foreach ([20, 25, 30, 35, 40, 45, 50] as $rOpt): ?>
-                                                            <option value="<?= $rOpt ?>" <?= (int)$pt['commission_rate'] === $rOpt ? 'selected' : '' ?>><?= $rOpt ?>%</option>
-                                                        <?php endforeach; ?>
-                                                    </select>
-                                                    <button type="submit" title="Confirm and release split" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs whitespace-nowrap transition">
-                                                        Confirm
+                                                    <input type="number" step="0.01" min="0" max="100" name="commission_rate"
+                                                           value="<?= (float)$pt['commission_rate'] ?>"
+                                                           class="w-16 p-1 text-[10px] bg-white border border-slate-200 rounded font-bold text-teal-700 text-center">
+                                                    <button type="submit" title="Release or override split %" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs whitespace-nowrap transition">
+                                                        Release
                                                     </button>
                                                 </form>
                                             <?php endif; ?>

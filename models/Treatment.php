@@ -272,6 +272,28 @@ class Treatment {
     }
 
     /**
+     * Auto-release pending commissions for an appointment once its invoice is fully paid
+     */
+    public static function releasePaidAppointmentCommissions(int $appointmentId, ?int $releasedBy = null): int {
+        $pending = Database::fetchAll(
+            "SELECT id FROM appointment_treatments WHERE appointment_id = ? AND commission_status = 'pending'",
+            [$appointmentId]
+        );
+        if (empty($pending)) {
+            return 0;
+        }
+        Database::query(
+            "UPDATE appointment_treatments
+             SET commission_status = 'confirmed',
+                 confirmed_by = COALESCE(confirmed_by, ?),
+                 confirmed_at = COALESCE(confirmed_at, NOW())
+             WHERE appointment_id = ? AND commission_status = 'pending'",
+            [$releasedBy, $appointmentId]
+        );
+        return count($pending);
+    }
+
+    /**
      * Get all treatments performed in an appointment
      */
     public static function getByAppointment(int $appointmentId): array {
