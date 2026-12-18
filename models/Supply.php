@@ -9,10 +9,27 @@ require_once __DIR__ . '/../config/database.php';
 class Supply {
     public static function normalizeItemType(?string $type): string {
         $t = trim((string)$type);
-        if ($t === 'Material' || $t === 'Consumable') return 'Consumable';
+        if ($t === 'Material' || $t === 'Consumable' || $t === 'Consumable_Perishable' || $t === 'Perishable') return 'Consumable';
         if ($t === 'Tool' || $t === 'Instrument') return 'Instrument';
         if ($t === 'Equipment') return 'Equipment';
         return 'Consumable';
+    }
+
+    /**
+     * Resolve UI classification dropdown value into [item_type, is_perishable]
+     * @return array{0: string, 1: int}
+     */
+    public static function resolveClassification(?string $rawType, mixed $explicitPerishable = null): array {
+        $t = trim((string)$rawType);
+        if ($t === 'Consumable_Perishable' || $t === 'Perishable') {
+            return ['Consumable', 1];
+        }
+        $itemType = self::normalizeItemType($t);
+        if ($itemType !== 'Consumable') {
+            return [$itemType, 0];
+        }
+        $isPerishable = $explicitPerishable !== null ? ((int)(bool)$explicitPerishable) : 0;
+        return ['Consumable', $isPerishable];
     }
 
     public static function isConsumable(array|string $supplyOrType): bool {
@@ -21,13 +38,18 @@ class Supply {
     }
 
     public static function getAll(?string $itemType = null): array {
+        if ($itemType === 'Perishable') {
+            return Database::fetchAll(
+                "SELECT * FROM supplies WHERE is_active = 1 AND item_type = 'Consumable' AND is_perishable = 1 ORDER BY category ASC, item_name ASC"
+            );
+        }
         if ($itemType !== null && in_array($itemType, ['Consumable', 'Instrument', 'Equipment'], true)) {
             return Database::fetchAll(
-                "SELECT * FROM supplies WHERE item_type = ? ORDER BY category ASC, item_name ASC",
+                "SELECT * FROM supplies WHERE is_active = 1 AND item_type = ? ORDER BY category ASC, item_name ASC",
                 [$itemType]
             );
         }
-        return Database::fetchAll("SELECT * FROM supplies ORDER BY FIELD(item_type, 'Consumable', 'Instrument', 'Equipment'), category ASC, item_name ASC");
+        return Database::fetchAll("SELECT * FROM supplies WHERE is_active = 1 ORDER BY FIELD(item_type, 'Consumable', 'Instrument', 'Equipment'), category ASC, item_name ASC");
     }
 
     public static function getActive(): array {
@@ -45,10 +67,9 @@ class Supply {
     }
 
     public static function create(array $data): int {
-        $itemType = self::normalizeItemType($data['item_type'] ?? 'Consumable');
-        $isPerishable = isset($data['is_perishable'])
-            ? (int)(bool)$data['is_perishable']
-            : ($itemType === 'Consumable' ? 1 : 0);
+        $rawType = (string)($data['item_type'] ?? 'Consumable');
+        $fallbackPerishable = array_key_exists('is_perishable', $data) ? $data['is_perishable'] : ($rawType === 'Consumable' ? 1 : 0);
+        [$itemType, $isPerishable] = self::resolveClassification($rawType, $fallbackPerishable);
 
         $sql = "INSERT INTO supplies (item_code, item_name, category, item_type, is_perishable, unit_of_measure, current_stock, old_qty, new_qty, reorder_level, unit_cost, is_active) 
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -77,6 +98,103 @@ class Supply {
     public static function updateStock(int $id, int $adjustmentQuantity): bool {
         Database::query("UPDATE supplies SET current_stock = GREATEST(0, current_stock + ?) WHERE id = ?", [$adjustmentQuantity, $id]);
         return true;
+    }
+
+    /**
+     * Adjust stock safely with non-negative validation for Restock (+) or Damaged/Deduction (-)
+     */
+    public static function adjustStock(int $id, int $adjustmentQuantity): array {
+        if ($adjustmentQuantity === 0) {
+            throw new Exception("Adjustment quantity cannot be zero.");
+        }
+        $pdo = Database::getConnection();
+        $startedTx = !$pdo->inTransaction();
+        if ($startedTx) {
+            $pdo->beginTransaction();
+        }
+        try {
+            $stmt = $pdo->prepare("SELECT id, item_name, unit_of_measure, current_stock FROM supplies WHERE id = ? FOR UPDATE");
+            $stmt->execute([$id]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$row) {
+                throw new Exception("Inventory item not found.");
+            }
+            $before = (int)$row['current_stock'];
+            $after = $before + $adjustmentQuantity;
+            if ($after < 0) {
+                throw new Exception("Cannot deduct " . abs($adjustmentQuantity) . " {$row['unit_of_measure']} from '{$row['item_name']}' (only {$before} currently in stock).");
+            }
+            $pdo->prepare("UPDATE supplies SET current_stock = ? WHERE id = ?")->execute([$after, $id]);
+            if ($startedTx) {
+                $pdo->commit();
+            }
+            return ['stock_before' => $before, 'stock_after' => $after];
+        } catch (Throwable $e) {
+            if ($startedTx && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * Edit an inventory item's catalog details (code, name, classification, category, unit, count, reorder point)
+     */
+    public static function updateItem(int $id, array $data): bool {
+        $itemCode = trim((string)($data['item_code'] ?? ''));
+        $itemName = trim((string)($data['item_name'] ?? ''));
+        if ($itemCode === '' || $itemName === '') {
+            throw new Exception("Item code and description are required.");
+        }
+
+        $dup = Database::fetch("SELECT id FROM supplies WHERE item_code = ? AND id != ?", [$itemCode, $id]);
+        if ($dup) {
+            throw new Exception("Item code '{$itemCode}' is already assigned to another inventory item.");
+        }
+
+        $explicitPerishable = array_key_exists('is_perishable', $data) ? $data['is_perishable'] : null;
+        [$itemType, $isPerishable] = self::resolveClassification((string)($data['item_type'] ?? 'Consumable'), $explicitPerishable);
+        $stock = max(0, (int)($data['current_stock'] ?? 0));
+        $reorder = max(0, (int)($data['reorder_level'] ?? 5));
+
+        Database::query(
+            "UPDATE supplies
+             SET item_code = ?, item_name = ?, category = ?, item_type = ?, is_perishable = ?,
+                 unit_of_measure = ?, current_stock = ?, reorder_level = ?
+             WHERE id = ?",
+            [
+                $itemCode,
+                $itemName,
+                trim((string)($data['category'] ?? 'General Dental')) ?: 'General Dental',
+                $itemType,
+                $isPerishable,
+                trim((string)($data['unit_of_measure'] ?? 'piece')) ?: 'piece',
+                $stock,
+                $reorder,
+                $id
+            ]
+        );
+        return true;
+    }
+
+    /**
+     * Safely remove an inventory item:
+     * - Permanently deletes if never linked to patient usage records
+     * - Soft-archives (is_active = 0) if linked to past patient usage to preserve clinical history & FK integrity
+     * @return string 'deleted'|'archived'
+     */
+    public static function removeItem(int $id): string {
+        $row = self::findById($id);
+        if (!$row) {
+            throw new Exception("Inventory item not found.");
+        }
+        $usageCount = (int)(Database::fetchValue("SELECT COUNT(*) FROM patient_supply_usage WHERE supply_id = ?", [$id]) ?? 0);
+        if ($usageCount === 0) {
+            Database::query("DELETE FROM supplies WHERE id = ?", [$id]);
+            return 'deleted';
+        }
+        Database::query("UPDATE supplies SET is_active = 0 WHERE id = ?", [$id]);
+        return 'archived';
     }
 
     /**

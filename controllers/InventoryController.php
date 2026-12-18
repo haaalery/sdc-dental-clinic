@@ -20,7 +20,7 @@ class InventoryController {
             : (!empty($user['branch_id']) ? (int)$user['branch_id'] : null);
 
         $filterType = trim($_GET['type'] ?? '');
-        if (!in_array($filterType, ['Consumable', 'Instrument', 'Equipment'], true)) {
+        if (!in_array($filterType, ['Consumable', 'Perishable', 'Instrument', 'Equipment'], true)) {
             $filterType = null;
         }
 
@@ -51,14 +51,12 @@ class InventoryController {
             exit;
         }
 
-        $user = Session::user();
-        $isAdmin = ($user['role'] === 'admin');
+        $returnType = trim($_POST['return_type'] ?? '');
+        $redirectUrl = BASE_URL . '/index.php?page=inventory' . (in_array($returnType, ['Consumable', 'Perishable', 'Instrument', 'Equipment'], true) ? '&type=' . urlencode($returnType) : '');
 
         try {
-            $itemType = Supply::normalizeItemType($_POST['item_type'] ?? 'Consumable');
-            $isPerishable = ($itemType === 'Consumable')
-                ? (isset($_POST['is_perishable']) ? (int)(bool)$_POST['is_perishable'] : 1)
-                : 0;
+            $explicitPerishable = array_key_exists('is_perishable', $_POST) ? $_POST['is_perishable'] : null;
+            [$itemType, $isPerishable] = Supply::resolveClassification((string)($_POST['item_type'] ?? 'Consumable'), $explicitPerishable);
 
             $data = [
                 'item_code'       => trim($_POST['item_code'] ?? ''),
@@ -67,10 +65,9 @@ class InventoryController {
                 'item_type'       => $itemType,
                 'is_perishable'   => $isPerishable,
                 'unit_of_measure' => trim($_POST['unit_of_measure'] ?? 'piece'),
-                'current_stock'   => (int)($_POST['current_stock'] ?? 0),
-                'reorder_level'   => (int)($_POST['reorder_level'] ?? 5),
-                // Only Admin may set unit_cost; Assistant always defaults to 0.00
-                'unit_cost'       => $isAdmin ? max(0.0, (float)($_POST['unit_cost'] ?? 0.00)) : 0.00,
+                'current_stock'   => max(0, (int)($_POST['current_stock'] ?? 0)),
+                'reorder_level'   => max(0, (int)($_POST['reorder_level'] ?? 5)),
+                'unit_cost'       => 0.00,
                 'is_active'       => 1
             ];
 
@@ -84,7 +81,78 @@ class InventoryController {
             Session::flash('error', $e->getMessage());
         }
 
-        header('Location: ' . BASE_URL . '/index.php?page=inventory');
+        header('Location: ' . $redirectUrl);
+        exit;
+    }
+
+    /**
+     * Edit an existing item's catalog details (Consumable, Instrument, or Equipment)
+     */
+    public function updateItem(): void {
+        Session::requireRole(['assistant', 'admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=inventory');
+            exit;
+        }
+
+        $returnType = trim($_POST['return_type'] ?? '');
+        $redirectUrl = BASE_URL . '/index.php?page=inventory' . (in_array($returnType, ['Consumable', 'Perishable', 'Instrument', 'Equipment'], true) ? '&type=' . urlencode($returnType) : '');
+        $id = (int)($_POST['supply_id'] ?? 0);
+
+        try {
+            if ($id <= 0) {
+                throw new Exception("Invalid inventory item selected.");
+            }
+            Supply::updateItem($id, $_POST);
+            $item = Supply::findById($id);
+            Session::flash('success', "Updated '" . ($item['item_name'] ?? 'Item') . "' details successfully.");
+
+            try {
+                if ($item && Supply::isConsumable($item) && (int)$item['current_stock'] <= (int)$item['reorder_level']) {
+                    $bId = !empty(Session::user()['branch_id']) ? (int)Session::user()['branch_id'] : null;
+                    Notification::sendToRole('assistant', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
+                    Notification::sendToRole('admin', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
+                }
+            } catch (Throwable $notifEx) {}
+        } catch (Throwable $e) {
+            Session::flash('error', 'Unable to update item: ' . $e->getMessage());
+        }
+
+        header('Location: ' . $redirectUrl);
+        exit;
+    }
+
+    /**
+     * Remove / Delete an item (hard deletes if unused, soft-deactivates if linked to patient visit history)
+     */
+    public function deleteItem(): void {
+        Session::requireRole(['assistant', 'admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=inventory');
+            exit;
+        }
+
+        $returnType = trim($_POST['return_type'] ?? '');
+        $redirectUrl = BASE_URL . '/index.php?page=inventory' . (in_array($returnType, ['Consumable', 'Perishable', 'Instrument', 'Equipment'], true) ? '&type=' . urlencode($returnType) : '');
+        $id = (int)($_POST['supply_id'] ?? 0);
+
+        try {
+            if ($id <= 0) {
+                throw new Exception("Invalid inventory item selected.");
+            }
+            $item = Supply::findById($id);
+            $name = $item['item_name'] ?? 'Item';
+            $outcome = Supply::removeItem($id);
+            if ($outcome === 'deleted') {
+                Session::flash('success', "Removed '{$name}' from inventory.");
+            } else {
+                Session::flash('success', "Removed '{$name}' from active inventory (past patient usage records safely preserved).");
+            }
+        } catch (Throwable $e) {
+            Session::flash('error', 'Unable to remove item: ' . $e->getMessage());
+        }
+
+        header('Location: ' . $redirectUrl);
         exit;
     }
 
@@ -117,24 +185,50 @@ class InventoryController {
             exit;
         }
 
+        $returnType = trim($_POST['return_type'] ?? '');
+        $redirectUrl = BASE_URL . '/index.php?page=inventory' . (in_array($returnType, ['Consumable', 'Perishable', 'Instrument', 'Equipment'], true) ? '&type=' . urlencode($returnType) : '');
         $id = (int)($_POST['supply_id'] ?? 0);
-        $adjustment = (int)($_POST['adjustment_qty'] ?? 0);
 
-        if ($id && $adjustment != 0) {
-            Supply::updateStock($id, $adjustment);
-            Session::flash('success', "Stock updated by $adjustment units.");
+        $adjustment = 0;
+        $packNote = '';
+        if (($_POST['adjustment_direction'] ?? 'add') === 'add' && !empty($_POST['pack_mode'])) {
+            $packCount = max(0, (int)($_POST['pack_count'] ?? 0));
+            $unitsPerPack = max(0, (int)($_POST['units_per_pack'] ?? 0));
+            $adjustment = $packCount * $unitsPerPack;
+            if ($adjustment > 0) {
+                $packNote = " [{$packCount} box/pack x {$unitsPerPack} pcs]";
+            }
+        } elseif (isset($_POST['adjustment_amount']) && $_POST['adjustment_amount'] !== '') {
+            $amt = abs((int)$_POST['adjustment_amount']);
+            $dir = ($_POST['adjustment_direction'] ?? 'add') === 'remove' ? -1 : 1;
+            $adjustment = $amt * $dir;
+        } else {
+            $adjustment = (int)($_POST['adjustment_qty'] ?? 0);
+        }
+        $reason = trim($_POST['adjustment_reason'] ?? '');
+
+        try {
+            if (!$id || $adjustment === 0) {
+                throw new Exception("Please select an item and enter a valid quantity greater than 0.");
+            }
+            $res = Supply::adjustStock($id, $adjustment);
+            $sign = $adjustment > 0 ? '+' : '';
+            $reasonSuffix = $reason !== '' ? " ({$reason})" : '';
+            Session::flash('success', "Stock updated ({$sign}{$adjustment}{$packNote}){$reasonSuffix}: {$res['stock_before']} -> {$res['stock_after']}.");
 
             try {
                 $item = Supply::findById($id);
                 if ($item && Supply::isConsumable($item) && (int)$item['current_stock'] <= (int)$item['reorder_level']) {
-                    $bId = !empty($item['branch_id']) ? (int)$item['branch_id'] : null;
+                    $bId = !empty(Session::user()['branch_id']) ? (int)Session::user()['branch_id'] : null;
                     Notification::sendToRole('assistant', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
                     Notification::sendToRole('admin', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
                 }
             } catch (Throwable $notifEx) {}
+        } catch (Throwable $e) {
+            Session::flash('error', $e->getMessage());
         }
 
-        header('Location: ' . BASE_URL . '/index.php?page=inventory');
+        header('Location: ' . $redirectUrl);
         exit;
     }
 

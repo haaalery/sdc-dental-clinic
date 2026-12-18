@@ -644,10 +644,120 @@ try {
         && $toolStatusAfterRetAll === 'returned',
         '2-stage Supply Request holds stock while pending, fulfills Consumables vs Equipment, and Mark All Returned updates Equipment only', 'Inventory');
 
+    // 19. Dynamic Inventory Manage Modal CRUD (Restock, Remove Damaged, Negative Stock Guard, Edit Item & Safe Delete)
+    $crudTempId = Supply::create([
+        'item_code'       => 'E2E-CRUD-1',
+        'item_name'       => 'E2E Disposable Syringe',
+        'category'        => 'General',
+        'item_type'       => 'Consumable',
+        'is_perishable'   => 1,
+        'unit_of_measure' => 'piece',
+        'current_stock'   => 10,
+        'reorder_level'   => 3,
+    ]);
+    $restockRes = Supply::adjustStock($crudTempId, 15);
+    $damageRes = Supply::adjustStock($crudTempId, -4);
+    $negBlocked = false;
+    try {
+        Supply::adjustStock($crudTempId, -999);
+    } catch (Throwable $negEx) {
+        $negBlocked = true;
+    }
+    Supply::updateItem($crudTempId, [
+        'item_code'       => 'E2E-CRUD-1B',
+        'item_name'       => 'E2E Stainless Forcep Revised',
+        'category'        => 'Extraction Forceps',
+        'item_type'       => 'Instrument',
+        'is_perishable'   => 1,
+        'unit_of_measure' => 'piece',
+        'current_stock'   => 5,
+        'reorder_level'   => 1,
+    ]);
+    $editedCrud = Supply::findById($crudTempId);
+    $hardDelOutcome = Supply::removeItem($crudTempId);
+    $afterHardDel = Supply::findById($crudTempId);
+
+    // Safe archive when item already has patient usage history
+    $linkedSupId = Supply::create([
+        'item_code'       => 'E2E-CRUD-2',
+        'item_name'       => 'E2E Used Equipment Item',
+        'category'        => 'Clinic Equipment',
+        'item_type'       => 'Equipment',
+        'is_perishable'   => 0,
+        'unit_of_measure' => 'unit',
+        'current_stock'   => 2,
+        'reorder_level'   => 1,
+    ]);
+    $createdIds['crud_linked_id'] = $linkedSupId;
+    $linkedUsageId = Supply::recordPatientUsage($clinicAptId, $patientId, $linkedSupId, 1, $adminId, 'E2E CRUD FK check');
+    $createdIds['crud_usage_id'] = $linkedUsageId;
+    $softOutcome = Supply::removeItem($linkedSupId);
+    $activeIds = array_column(Supply::getAll(), 'id');
+
+    $invViewClean = file_get_contents(__DIR__ . '/../views/inventory/index.php');
+    check($restockRes['stock_after'] === 25
+        && $damageRes['stock_after'] === 21
+        && $negBlocked
+        && $editedCrud['item_code'] === 'E2E-CRUD-1B'
+        && $editedCrud['item_type'] === 'Instrument'
+        && (int)$editedCrud['is_perishable'] === 0
+        && $hardDelOutcome === 'deleted'
+        && $afterHardDel === null
+        && $softOutcome === 'archived'
+        && !in_array($linkedSupId, $activeIds, false)
+        && !str_contains($invViewClean, 'Unit Cost')
+        && !str_contains($invViewClean, 'editCostModal')
+        && !str_contains($invViewClean, 'Old:')
+        && str_contains($invViewClean, 'manageItemModal'),
+        'Inventory modal supports restock, damaged deduction, negative stock guard, item editing, safe delete/archive, and omits unit cost & old/new indicators', 'Inventory');
+
+    // 20. Individual Unit Verification & Dual Classification Option ('Consumable_Perishable' vs Non-Perishable)
+    $remainingPackCons = (int)Database::fetchValue("SELECT COUNT(*) FROM supplies WHERE item_type = 'Consumable' AND unit_of_measure = 'pack'");
+    $kFileUnit = Database::fetchValue("SELECT unit_of_measure FROM supplies WHERE item_code = 'SUP-146'");
+    $dualId = Supply::create([
+        'item_code'       => 'E2E-DUAL-1',
+        'item_name'       => 'E2E Perishable Gel',
+        'category'        => 'Restorative',
+        'item_type'       => 'Consumable_Perishable',
+        'unit_of_measure' => 'dose',
+        'current_stock'   => 10,
+        'reorder_level'   => 3,
+    ]);
+    $dualCreated = Supply::findById($dualId);
+    $perishableIds = array_column(Supply::getAll('Perishable'), 'id');
+    Supply::updateItem($dualId, [
+        'item_code'       => 'E2E-DUAL-1',
+        'item_name'       => 'E2E Non-Perishable Polish Wheel',
+        'category'        => 'Burs & Polishers',
+        'item_type'       => 'Consumable',
+        'unit_of_measure' => 'piece',
+        'current_stock'   => 10,
+        'reorder_level'   => 3,
+    ]);
+    $dualSwitched = Supply::findById($dualId);
+    Supply::removeItem($dualId);
+    check($remainingPackCons === 0
+        && $kFileUnit === 'piece'
+        && str_contains($invViewClean, 'mgPackChk')
+        && $dualCreated['item_type'] === 'Consumable'
+        && (int)$dualCreated['is_perishable'] === 1
+        && in_array($dualId, $perishableIds, false)
+        && $dualSwitched['item_type'] === 'Consumable'
+        && (int)$dualSwitched['is_perishable'] === 0
+        && str_contains($invViewClean, 'Consumable_Perishable')
+        && str_contains($invViewClean, 'mgPerishableBadge'),
+        'Pack units converted to piece, dual Consumable & Perishable option sets/filters properly, and modal header shows Perishable badge', 'Inventory');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {
     // Cleanup temporary E2E records
+    if (!empty($createdIds['crud_usage_id'])) {
+        Database::query("DELETE FROM patient_supply_usage WHERE id = ?", [$createdIds['crud_usage_id']]);
+    }
+    if (!empty($createdIds['crud_linked_id'])) {
+        Database::query("DELETE FROM supplies WHERE id = ?", [$createdIds['crud_linked_id']]);
+    }
     if (!empty($createdIds['notif_ids'])) {
         foreach ($createdIds['notif_ids'] as $nid) {
             Database::query("DELETE FROM notifications WHERE id = ?", [$nid]);

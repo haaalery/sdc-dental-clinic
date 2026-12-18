@@ -229,6 +229,9 @@ class Database {
             if (!$tplModeCol) {
                 self::$instance->exec("ALTER TABLE `treatment_supply_templates` ADD COLUMN `selection_mode` ENUM('auto_checked', 'checklist_option') NOT NULL DEFAULT 'checklist_option' AFTER `default_qty`");
             }
+
+            // 17. Standardize 'pack' consumables (Ortho Elastics & Endo/K-Files) to individual 'piece' units for per-client deduction
+            self::$instance->exec("UPDATE `supplies` SET `unit_of_measure` = 'piece' WHERE `item_type` = 'Consumable' AND `unit_of_measure` = 'pack'");
         } catch (Throwable $e) {
             // Gracefully ignore if tables do not exist yet or privileges restricted
         }

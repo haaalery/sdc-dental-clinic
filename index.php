@@ -222,6 +222,12 @@ switch ($page) {
     case 'inventory_store':
         (new InventoryController())->storeItem();
         break;
+    case 'inventory_update':
+        (new InventoryController())->updateItem();
+        break;
+    case 'inventory_delete':
+        (new InventoryController())->deleteItem();
+        break;
     case 'inventory_update_cost':
         (new InventoryController())->updateCost();
         break;
