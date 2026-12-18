@@ -363,10 +363,11 @@ class Supply {
     }
 
     /**
-     * Get appointments that have Pending Supply Requests awaiting Assistant prep/issue
+     * Get appointments that have Pending Supply Requests awaiting Assistant prep/issue.
+     * When $assistantId is provided, shows requests assigned to that assistant OR unassigned appointments.
      */
-    public static function getPendingSupplyRequests(?int $branchId = null): array {
-        $sql = "SELECT a.id, a.appointment_code, a.appointment_date, a.appointment_time,
+    public static function getPendingSupplyRequests(?int $branchId = null, ?int $assistantId = null): array {
+        $sql = "SELECT a.id, a.appointment_code, a.appointment_date, a.appointment_time, a.assigned_assistant_id,
                        COALESCE(TRIM(CONCAT(p.first_name, ' ', p.last_name)), a.guest_name, 'Patient') as patient_name,
                        COUNT(psu.id) as pending_items_count,
                        GROUP_CONCAT(DISTINCT CONCAT(psu.quantity_used, 'x ', s.item_name) ORDER BY psu.id SEPARATOR ', ') as items_summary,
@@ -382,15 +383,20 @@ class Supply {
             $sql .= " AND a.branch_id = ?";
             $params[] = $branchId;
         }
+        if ($assistantId) {
+            $sql .= " AND (a.assigned_assistant_id = ? OR a.assigned_assistant_id IS NULL)";
+            $params[] = $assistantId;
+        }
         $sql .= " GROUP BY a.id ORDER BY a.appointment_date ASC, a.appointment_time ASC, a.id DESC";
         return Database::fetchAll($sql, $params);
     }
 
     /**
-     * Get appointments that have performed procedures but no materials/tools logged yet
+     * Get appointments that have performed procedures but no materials/tools logged yet.
+     * When $assistantId is provided, shows appointments assigned to that assistant OR unassigned appointments.
      */
-    public static function getAppointmentsNeedingMaterialLog(?int $branchId = null): array {
-        $sql = "SELECT a.id, a.appointment_code, a.appointment_date, a.appointment_time,
+    public static function getAppointmentsNeedingMaterialLog(?int $branchId = null, ?int $assistantId = null): array {
+        $sql = "SELECT a.id, a.appointment_code, a.appointment_date, a.appointment_time, a.assigned_assistant_id,
                        COALESCE(TRIM(CONCAT(p.first_name, ' ', p.last_name)), a.guest_name, 'Patient') as patient_name,
                        GROUP_CONCAT(DISTINCT t.treatment_name ORDER BY at.id SEPARATOR ', ') as procedures_list,
                        COUNT(DISTINCT at.id) as procedure_count
@@ -404,6 +410,10 @@ class Supply {
         if ($branchId) {
             $sql .= " AND a.branch_id = ?";
             $params[] = $branchId;
+        }
+        if ($assistantId) {
+            $sql .= " AND (a.assigned_assistant_id = ? OR a.assigned_assistant_id IS NULL)";
+            $params[] = $assistantId;
         }
         $sql .= " GROUP BY a.id ORDER BY a.appointment_date DESC, a.id DESC LIMIT 15";
         return Database::fetchAll($sql, $params);

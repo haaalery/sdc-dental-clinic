@@ -26,8 +26,9 @@ class InventoryController {
 
         $supplies = Supply::getAll($filterType);
         $lowStock = Supply::getLowStock();
-        $pendingRequests = Supply::getPendingSupplyRequests($branchId);
-        $pendingMaterialLogs = Supply::getAppointmentsNeedingMaterialLog($branchId);
+        $assistantFilterId = (!$isAdmin && ($user['role'] ?? '') === 'assistant') ? (int)$user['id'] : null;
+        $pendingRequests = Supply::getPendingSupplyRequests($branchId, $assistantFilterId);
+        $pendingMaterialLogs = Supply::getAppointmentsNeedingMaterialLog($branchId, $assistantFilterId);
 
         // Enforce price privacy: strip unit_cost from non-Admin views
         if (!$isAdmin) {

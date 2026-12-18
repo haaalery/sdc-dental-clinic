@@ -251,7 +251,11 @@ class AppointmentController {
                 $aptUrl = BASE_URL . '/index.php?page=appointment_view&id=' . $id;
 
                 if ($status === STATUS_IN_PROGRESS) {
-                    Notification::sendToRole('assistant', 'appointment', 'Patient in Operatory', "{$pName} is now in chair / procedure started.", $aptUrl, $bId);
+                    if (!empty($apt['assigned_assistant_id'])) {
+                        Notification::sendToUser((int)$apt['assigned_assistant_id'], 'appointment', 'Patient in Operatory', "{$pName} is now in chair / procedure started.", $aptUrl, $bId);
+                    } else {
+                        Notification::sendToRole('assistant', 'appointment', 'Patient in Operatory', "{$pName} is now in chair / procedure started.", $aptUrl, $bId);
+                    }
                     if (!empty($apt['assigned_dentist_id'])) {
                         $dentistUser = Database::fetchOne("SELECT user_id FROM dentists WHERE id = ?", [$apt['assigned_dentist_id']]);
                         if ($dentistUser && !empty($dentistUser['user_id'])) {
@@ -351,14 +355,25 @@ class AppointmentController {
             $summary = implode(', ', array_slice($res['labels'], 0, 8)) . (count($res['labels']) > 8 ? ' (+' . (count($res['labels']) - 8) . ' more)' : '');
 
             try {
-                Notification::sendToRole(
-                    'assistant',
-                    'inventory',
-                    'New Supply Request',
-                    "{$requesterName} requested supplies for {$pName} ({$apt['appointment_code']}): {$summary}.",
-                    $aptUrl,
-                    $bId
-                );
+                if (!empty($apt['assigned_assistant_id'])) {
+                    Notification::sendToUser(
+                        (int)$apt['assigned_assistant_id'],
+                        'inventory',
+                        'New Supply Request',
+                        "{$requesterName} requested supplies for {$pName} ({$apt['appointment_code']}): {$summary}.",
+                        $aptUrl,
+                        $bId
+                    );
+                } else {
+                    Notification::sendToRole(
+                        'assistant',
+                        'inventory',
+                        'New Supply Request',
+                        "{$requesterName} requested supplies for {$pName} ({$apt['appointment_code']}): {$summary}.",
+                        $aptUrl,
+                        $bId
+                    );
+                }
             } catch (Throwable $notifEx) {}
 
             Session::flash('success', 'Supply request sent to the Assistant for preparation & inventory release.');

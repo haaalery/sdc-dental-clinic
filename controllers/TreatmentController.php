@@ -387,10 +387,20 @@ class TreatmentController
                 }
                 Notification::sendToRole('front_desk', 'billing', 'Invoice Updated', "New procedure recorded for appointment. Ready for invoice verification.", $aptUrl, $bId);
 
+                $aptInfo = $apt ?? Appointment::findById($appointmentId);
+                $assignedAssistantId = !empty($aptInfo['assigned_assistant_id']) ? (int)$aptInfo['assigned_assistant_id'] : 0;
                 if ($materialsSummary !== '') {
-                    Notification::sendToRole('assistant', 'inventory', 'New Supply Request for Procedure', "{$actorLabel} requested supplies for \"{$trtTitle}\": {$materialsSummary}. Please prepare and confirm release.", $aptUrl, $bId);
+                    if ($assignedAssistantId > 0) {
+                        Notification::sendToUser($assignedAssistantId, 'inventory', 'New Supply Request for Procedure', "{$actorLabel} requested supplies for \"{$trtTitle}\": {$materialsSummary}. Please prepare and confirm release.", $aptUrl, $bId);
+                    } else {
+                        Notification::sendToRole('assistant', 'inventory', 'New Supply Request for Procedure', "{$actorLabel} requested supplies for \"{$trtTitle}\": {$materialsSummary}. Please prepare and confirm release.", $aptUrl, $bId);
+                    }
                 } else {
-                    Notification::sendToRole('assistant', 'inventory', 'Prepare Supplies for Procedure', "{$actorLabel} added \"{$trtTitle}\" — please prepare or log materials/equipment used.", $aptUrl, $bId);
+                    if ($assignedAssistantId > 0) {
+                        Notification::sendToUser($assignedAssistantId, 'inventory', 'Prepare Supplies for Procedure', "{$actorLabel} added \"{$trtTitle}\" — please prepare or log materials/equipment used.", $aptUrl, $bId);
+                    } else {
+                        Notification::sendToRole('assistant', 'inventory', 'Prepare Supplies for Procedure', "{$actorLabel} added \"{$trtTitle}\" — please prepare or log materials/equipment used.", $aptUrl, $bId);
+                    }
                 }
             } catch (Throwable $notifEx) {}
 
