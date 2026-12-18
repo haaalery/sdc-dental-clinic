@@ -291,6 +291,18 @@ class TreatmentController
         $currentUser = Session::user();
         $isAdmin = ($userRole === 'admin');
 
+        $aptRecord = $appointmentId ? Appointment::findById($appointmentId) : null;
+        if ($aptRecord && ($aptRecord['status'] ?? '') === STATUS_COMPLETED) {
+            Session::flash('error', 'This visit is marked Completed. Clinical treatments are locked and uneditable.');
+            header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+            exit;
+        }
+        if ($aptRecord && empty($aptRecord['patient_id'])) {
+            Session::flash('error', 'Register or link this guest as a Permanent Patient first before adding treatments.');
+            header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+            exit;
+        }
+
         // Check if invoice is already paid; commissions stay pending until full payment (#15 & #16)
         $existingInvoice = Invoice::findByAppointment($appointmentId);
         $isAlreadyPaid = ($existingInvoice && ($existingInvoice['payment_status'] ?? '') === 'paid');
@@ -432,6 +444,15 @@ class TreatmentController
 
         $id = (int) ($_POST['id'] ?? 0);
         $appointmentId = (int) ($_POST['appointment_id'] ?? 0);
+
+        if ($appointmentId) {
+            $aptRecord = Appointment::findById($appointmentId);
+            if ($aptRecord && ($aptRecord['status'] ?? '') === STATUS_COMPLETED) {
+                Session::flash('error', 'This visit is marked Completed. Clinical treatments are locked and uneditable.');
+                header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+                exit;
+            }
+        }
         $confirmAll = !empty($_POST['confirm_all']);
         $customRate = !empty($_POST['commission_rate']) ? (float) $_POST['commission_rate'] : null;
         $labFee = (isset($_POST['lab_fee']) && $_POST['lab_fee'] !== '') ? max(0.0, (float) $_POST['lab_fee']) : null;
@@ -477,6 +498,15 @@ class TreatmentController
         Session::requireLogin();
         $id = (int) ($_POST['id'] ?? 0);
         $appointmentId = (int) ($_POST['appointment_id'] ?? 0);
+
+        if ($appointmentId) {
+            $aptRecord = Appointment::findById($appointmentId);
+            if ($aptRecord && ($aptRecord['status'] ?? '') === STATUS_COMPLETED) {
+                Session::flash('error', 'This visit is marked Completed. Clinical treatments are locked and uneditable.');
+                header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+                exit;
+            }
+        }
 
         if ($id) {
             Treatment::deletePerformedTreatment($id);

@@ -177,6 +177,16 @@ class AppointmentController {
         $reason = trim($_POST['reassignment_reason'] ?? '');
 
         $existingAppt = $appointmentId ? Appointment::findById($appointmentId) : null;
+        if ($existingAppt && ($existingAppt['status'] ?? '') === STATUS_COMPLETED) {
+            Session::flash('error', 'This visit is already marked Completed. Dentist assignment is locked.');
+            header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+            exit;
+        }
+        if ($existingAppt && empty($existingAppt['patient_id'])) {
+            Session::flash('error', 'Register or link this guest as a Permanent Patient first before assigning a dentist.');
+            header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+            exit;
+        }
         $isFirstAssignment = empty($existingAppt['assigned_dentist_id']);
 
         if (!$appointmentId || !$newDentistId || (!$isFirstAssignment && empty($reason))) {
@@ -520,6 +530,18 @@ class AppointmentController {
 
         if (!$appointmentId || !$assistantId) {
             Session::flash('error', 'Please select a dental assistant to assign.');
+            header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+            exit;
+        }
+
+        $existingApt = Appointment::findById($appointmentId);
+        if ($existingApt && ($existingApt['status'] ?? '') === STATUS_COMPLETED) {
+            Session::flash('error', 'This visit is already marked Completed. Assistant assignment is locked.');
+            header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+            exit;
+        }
+        if ($existingApt && empty($existingApt['patient_id'])) {
+            Session::flash('error', 'Register or link this guest as a Permanent Patient first before assigning an assistant.');
             header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
             exit;
         }
