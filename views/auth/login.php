@@ -114,6 +114,36 @@ require_once __DIR__ . '/../../config/session.php';
                 </a>
             </div>
 
+            <!-- 1-Click Quick Sign-In (All Roles) -->
+            <div class="mt-7 pt-5 border-t border-[#E5E1D8]">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-[11px] font-mono uppercase tracking-[0.16em] text-stone-500">Quick Sign-In</span>
+                    <span class="text-[11px] text-stone-400">1-Click Role Access</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="quickSignIn('admin', 'password123')"
+                            class="px-3 py-2 bg-[#FAF9F5] hover:bg-stone-950 hover:text-white border border-[#DCD7CC] hover:border-stone-950 rounded-md text-left transition cursor-pointer group">
+                        <span class="block text-xs font-semibold text-stone-950 group-hover:text-white">Admin</span>
+                        <span class="block text-[10px] font-mono text-stone-500 group-hover:text-stone-300">admin</span>
+                    </button>
+                    <button type="button" onclick="quickSignIn('reception', 'password123')"
+                            class="px-3 py-2 bg-[#FAF9F5] hover:bg-stone-950 hover:text-white border border-[#DCD7CC] hover:border-stone-950 rounded-md text-left transition cursor-pointer group">
+                        <span class="block text-xs font-semibold text-stone-950 group-hover:text-white">Front Desk</span>
+                        <span class="block text-[10px] font-mono text-stone-500 group-hover:text-stone-300">reception</span>
+                    </button>
+                    <button type="button" onclick="quickSignIn('dr.maria', 'password123')"
+                            class="px-3 py-2 bg-[#FAF9F5] hover:bg-stone-950 hover:text-white border border-[#DCD7CC] hover:border-stone-950 rounded-md text-left transition cursor-pointer group">
+                        <span class="block text-xs font-semibold text-stone-950 group-hover:text-white">Dentist</span>
+                        <span class="block text-[10px] font-mono text-stone-500 group-hover:text-stone-300">dr.maria</span>
+                    </button>
+                    <button type="button" onclick="quickSignIn('assistant', 'password123')"
+                            class="px-3 py-2 bg-[#FAF9F5] hover:bg-stone-950 hover:text-white border border-[#DCD7CC] hover:border-stone-950 rounded-md text-left transition cursor-pointer group">
+                        <span class="block text-xs font-semibold text-stone-950 group-hover:text-white">Assistant</span>
+                        <span class="block text-[10px] font-mono text-stone-500 group-hover:text-stone-300">assistant</span>
+                    </button>
+                </div>
+            </div>
+
         </div>
     </main>
 
@@ -134,6 +164,15 @@ require_once __DIR__ . '/../../config/session.php';
                 if (eye) eye.classList.remove('hidden');
                 if (eyeOff) eyeOff.classList.add('hidden');
             }
+        }
+
+        function quickSignIn(username, password) {
+            var u = document.getElementById('loginUsernameInput');
+            var p = document.getElementById('loginPasswordInput');
+            if (!u || !p) return;
+            u.value = username;
+            p.value = password;
+            if (u.form) u.form.submit();
         }
     </script>
 </body>
