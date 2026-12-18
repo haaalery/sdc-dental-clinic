@@ -84,6 +84,9 @@ switch ($page) {
     case 'appointment_log_materials':
         (new AppointmentController())->logDentistMaterials();
         break;
+    case 'appointment_request_supplies':
+        (new AppointmentController())->requestSupplies();
+        break;
     case 'appointment_link_existing':
         (new AppointmentController())->linkExistingPatient();
         break;
@@ -138,6 +141,9 @@ switch ($page) {
         break;
     case 'treatment_reject':
         (new TreatmentController())->rejectProposal();
+        break;
+    case 'treatment_save_templates':
+        (new TreatmentController())->saveTemplates();
         break;
     case 'dentist_rates':
         (new TreatmentController())->dentistRates();
@@ -216,8 +222,20 @@ switch ($page) {
     case 'inventory_store':
         (new InventoryController())->storeItem();
         break;
+    case 'inventory_update_cost':
+        (new InventoryController())->updateCost();
+        break;
     case 'inventory_adjust':
         (new InventoryController())->adjustStock();
+        break;
+    case 'inventory_fulfill':
+        (new InventoryController())->fulfillRequests();
+        break;
+    case 'inventory_return':
+        (new InventoryController())->returnEquipment();
+        break;
+    case 'inventory_cancel_request':
+        (new InventoryController())->cancelRequest();
         break;
     case 'inventory_record_usage':
         (new InventoryController())->recordUsage();

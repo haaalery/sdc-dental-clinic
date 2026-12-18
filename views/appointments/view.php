@@ -495,8 +495,8 @@ if (!$step1Done) {
                             <select name="treatment_id" id="selTreatment" onchange="updatePriceFromTreatment(this)" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
                                 <option value="">-- Choose Procedure --</option>
                                 <?php foreach ($activeTreatments as $trt): ?>
-                                    <option value="<?= $trt['id'] ?>" data-price="<?= $trt['standard_price'] ?>">
-                                        <?= htmlspecialchars($trt['treatment_name']) ?> (<?= APP_CURRENCY ?><?= number_format($trt['standard_price'], 2) ?>)
+                                    <option value="<?= $trt['id'] ?>" data-price="<?= $trt['standard_price'] ?>" data-category="<?= htmlspecialchars($trt['category'] ?? '') ?>">
+                                        <?= htmlspecialchars($trt['treatment_name']) ?> (<?= APP_CURRENCY ?><?= number_format($trt['standard_price'], 2) ?><?= !empty($trt['unit_basis']) ? ' / ' . htmlspecialchars($trt['unit_basis']) : '' ?>)
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -578,12 +578,79 @@ if (!$step1Done) {
                         </div>
                     </div>
 
+                    <!-- Hybrid Auto-Fill + Procedure Checklist + Manual Supply Request -->
+                    <div id="trtAutoFillWrapper" class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                            <div>
+                                <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-teal-600"></i>
+                                    <span>Supplies &amp; Equipment Request (Auto-Fill + Manual)</span>
+                                </span>
+                                <span class="text-[11px] text-slate-500">Sent to Assistant for prep &amp; release. Consumables deduct upon Assistant confirmation; equipment logs without deducting stock.</span>
+                            </div>
+                        </div>
+
+                        <div id="trtAutoFillTarget" class="space-y-3 text-xs">
+                            <p class="text-[11px] text-slate-400 italic">Select a treatment above to auto-fill its default supplies &amp; procedure checklist, or add items manually below.</p>
+                        </div>
+
+                        <!-- Optional Orthodontic Elastic / Ligature Color -->
+                        <div id="trtOrthoColorWrap" class="hidden pt-2 border-t border-slate-100">
+                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Elastic / Ligature Color (Optional)</label>
+                            <select name="ortho_color" class="w-full sm:w-64 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                                <option value="">-- Select Brace Color (Optional) --</option>
+                                <?php foreach (($orthoColors ?? []) as $clr): ?>
+                                    <option value="<?= htmlspecialchars($clr) ?>"><?= htmlspecialchars($clr) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <!-- Manual Extra Supplies / Equipment Rows -->
+                        <div class="pt-2 border-t border-slate-100 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold text-slate-700 uppercase">Manual Extra Supplies / Equipment</span>
+                                <button type="button" onclick="addTreatmentSupplyRow()"
+                                        class="inline-flex items-center space-x-1 text-[11px] font-semibold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg border border-teal-200 transition cursor-pointer">
+                                    <i data-lucide="plus" class="w-3 h-3"></i>
+                                    <span>Add Manual Item</span>
+                                </button>
+                            </div>
+                            <div id="treatmentSupplyRowsContainer" class="space-y-2">
+                                <div class="trt-supply-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                                    <div class="sm:col-span-8">
+                                        <select name="supply_ids[]" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                                            <option value="">-- Optional: Pick Additional Supply or Equipment --</option>
+                                            <?php foreach ($availableSupplies as $sup):
+                                                $sStock = (int)$sup['current_stock'];
+                                                $sType = $sup['item_type'] ?? 'Consumable';
+                                                $sPrefix = ($sType === 'Consumable') ? '' : "[{$sType}] ";
+                                                $sTag = ($sStock <= 0) ? ' [OUT OF STOCK]' : " — {$sStock} {$sup['unit_of_measure']} avail.";
+                                            ?>
+                                                <option value="<?= (int)$sup['id'] ?>" data-stock="<?= $sStock ?>" <?= $sStock <= 0 ? 'disabled' : '' ?>>
+                                                    <?= $sPrefix . htmlspecialchars($sup['item_name']) . htmlspecialchars($sTag) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <input type="number" min="1" name="quantities[]" value="1" class="trt-supply-qty w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs" placeholder="Qty">
+                                    </div>
+                                    <div class="sm:col-span-1 flex justify-end">
+                                        <button type="button" onclick="removeTreatmentSupplyRow(this)" class="hidden remove-trt-supply-row p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="flex justify-end space-x-2">
                         <button type="button" onclick="document.getElementById('addTreatmentForm').classList.add('hidden')" class="px-3 py-1.5 bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">
                             Cancel
                         </button>
-                        <button type="submit" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg">
-                            <?= $isAdmin ? 'Save Procedure & Compute Split' : 'Save Procedure' ?>
+                        <button type="submit" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg cursor-pointer">
+                            <?= $isAdmin ? 'Save Procedure &amp; Request Supplies' : 'Save Procedure &amp; Request Supplies' ?>
                         </button>
                     </div>
                 </form>
@@ -744,29 +811,214 @@ if (!$step1Done) {
             <?php endif; ?>
         </div>
 
-        <?php if (in_array($userRole, ['assistant', 'admin'])): ?>
-        <!-- Dental Supply, Tools & Materials Usage Tracking (Assistant & Admin Only — Excluded from Dentists) -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+        <?php
+        $pendingSupplyRows = [];
+        foreach (($suppliesUsed ?? []) as $suRow) {
+            if (($suRow['status'] ?? 'issued') === 'pending') {
+                $pendingSupplyRows[] = $suRow;
+            }
+        }
+        $canRequestSupplies = in_array($userRole, ['front_desk', 'dentist', 'admin'], true);
+        $canFulfillSupplies = in_array($userRole, ['assistant', 'admin'], true);
+        ?>
+
+        <!-- Supplies, Instruments & Equipment (Role-Aware Request & Assistant Fulfillment) -->
+        <div id="supply-requests-section" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                    <h3 class="text-base font-bold text-slate-900">Supplies, Tools &amp; Materials Used (Assistant Log)</h3>
-                    <p class="text-xs text-slate-500">Assistant prepares tools based on procedure and logs items used to deduct clinic mother inventory.</p>
+                    <h3 class="text-base font-bold text-slate-900">Supplies, Instruments &amp; Equipment</h3>
+                    <p class="text-xs text-slate-500">
+                        <?= $canFulfillSupplies
+                            ? 'Confirm requests from Reception/Dentist to deduct consumables and check out reusable equipment without deducting stock.'
+                            : 'Request supplies or equipment for this client through the Assistant (exact available counts shown; prices restricted to Admin).' ?>
+                    </p>
                 </div>
-                <button onclick="document.getElementById('addSupplyUsageForm').classList.toggle('hidden')" 
-                        class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition">
-                    <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
-                    <span>Log Supply Usage</span>
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <?php if ($canRequestSupplies): ?>
+                        <button type="button" onclick="document.getElementById('requestSupplyForm').classList.toggle('hidden')" 
+                                class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition cursor-pointer">
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                            <span>Request Supplies / Equipment</span>
+                        </button>
+                    <?php endif; ?>
+                    <?php if ($canFulfillSupplies): ?>
+                        <button type="button" onclick="document.getElementById('addSupplyUsageForm').classList.toggle('hidden')" 
+                                class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition cursor-pointer">
+                            <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
+                            <span>Log / Checkout Directly</span>
+                        </button>
+                    <?php endif; ?>
+                </div>
             </div>
 
-            <!-- Assistant 1-Click Procedure Tool Preparation (Auto-Deduct from Mother Inventory) -->
+            <!-- Front Desk / Dentist / Admin: Hybrid Auto-Fill + Manual Request Form -->
+            <?php if ($canRequestSupplies): ?>
+            <div id="requestSupplyForm" class="hidden mb-6 p-4 bg-teal-50/40 border border-teal-200 rounded-xl">
+                <form action="<?= BASE_URL ?>/index.php?page=appointment_request_supplies" method="POST" class="space-y-3">
+                    <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Auto-Fill Checklist by Treatment (Optional)</label>
+                            <select onchange="loadRequestFormChecklist(this)" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                <option value="">-- Select Procedure to Auto-Fill Supplies --</option>
+                                <?php foreach ($activeTreatments as $trtOpt): ?>
+                                    <option value="<?= (int)$trtOpt['id'] ?>" data-category="<?= htmlspecialchars($trtOpt['category'] ?? '') ?>">
+                                        <?= htmlspecialchars($trtOpt['treatment_name']) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <?php if (!empty($performedTreatments)): ?>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Link to Recorded Procedure (Optional)</label>
+                                <select name="appointment_treatment_id" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                    <option value="">-- General Session Request --</option>
+                                    <?php foreach ($performedTreatments as $ptOpt): ?>
+                                        <option value="<?= (int)$ptOpt['id'] ?>">
+                                            <?= htmlspecialchars($ptOpt['treatment_name']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div id="reqAutoFillTarget" class="space-y-2 text-xs"></div>
+
+                    <div id="reqOrthoColorWrap" class="hidden">
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Elastic / Ligature Color (Optional)</label>
+                        <select name="ortho_color" class="w-full sm:w-64 p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                            <option value="">-- Select Brace Color (Optional) --</option>
+                            <?php foreach (($orthoColors ?? []) as $clr): ?>
+                                <option value="<?= htmlspecialchars($clr) ?>"><?= htmlspecialchars($clr) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div id="reqSupplyRowsContainer" class="space-y-2.5 pt-1">
+                        <div class="supply-row grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
+                            <div class="sm:col-span-8">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Manual Supply / Equipment Selection</label>
+                                <select name="supply_ids[]" onchange="onSupplySelected(this)" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                                    <option value="">-- Choose Item From Clinic Catalog --</option>
+                                    <?php foreach ($availableSupplies as $sup): 
+                                        $stock = (int)$sup['current_stock'];
+                                        $reorder = (int)$sup['reorder_level'];
+                                        $sType = $sup['item_type'] ?? 'Consumable';
+                                        $typeTag = ($sType === 'Consumable') ? '' : "[{$sType}] ";
+                                        $stockTag = ($stock <= 0) ? ' [OUT OF STOCK]' : (($sType === 'Consumable' && $stock <= $reorder) ? ' [LOW STOCK]' : '');
+                                    ?>
+                                        <option value="<?= $sup['id'] ?>" data-stock="<?= $stock ?>" data-unit="<?= htmlspecialchars($sup['unit_of_measure']) ?>" <?= $stock <= 0 ? 'disabled' : '' ?>>
+                                            <?= $typeTag . htmlspecialchars($sup['item_name']) ?> — <?= $stock ?> <?= htmlspecialchars($sup['unit_of_measure']) ?> available<?= $stockTag ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <div class="supply-stock-notice text-[11px] font-semibold mt-1 hidden"></div>
+                            </div>
+
+                            <div class="sm:col-span-3">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Qty Requested</label>
+                                <input type="number" min="1" name="quantities[]" value="1" 
+                                       class="supply-qty-input w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                            </div>
+
+                            <div class="sm:col-span-1 sm:pt-6 flex justify-end">
+                                <button type="button" onclick="removeManualReqRow(this)" title="Remove row"
+                                        class="hidden remove-supply-row p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="addManualReqRow()"
+                                class="inline-flex items-center space-x-1 text-xs font-semibold text-teal-700 hover:text-teal-900 bg-white hover:bg-teal-100 px-3 py-1.5 rounded-lg border border-teal-200 transition cursor-pointer">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Add Another Item Manually</span>
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Request Notes (Optional)</label>
+                        <input type="text" name="notes" placeholder="e.g. Initial prep for tooth #36 or mid-op request" 
+                               class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
+                    </div>
+
+                    <div class="flex justify-end space-x-2">
+                        <button type="button" onclick="document.getElementById('requestSupplyForm').classList.add('hidden')" class="px-3 py-1.5 bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg cursor-pointer">
+                            Send Request to Assistant
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <?php endif; ?>
+
+            <!-- Assistant / Admin: Pending Supply Requests Fulfillment Panel -->
+            <?php if ($canFulfillSupplies && !empty($pendingSupplyRows)): ?>
+            <div class="mb-6 p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                <form action="<?= BASE_URL ?>/index.php?page=inventory_fulfill" method="POST" class="space-y-3">
+                    <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                                <i data-lucide="bell-ring" class="w-4 h-4 text-amber-600"></i>
+                                <span>Pending Supply Requests (<?= count($pendingSupplyRows) ?>)</span>
+                            </h4>
+                            <p class="text-[11px] text-amber-800">Adjust final quantities if needed and confirm release. Consumables deduct from Mother Inventory; Instruments/Equipment log as Used / Checked Out.</p>
+                        </div>
+                        <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-black text-white text-xs font-semibold rounded-lg whitespace-nowrap cursor-pointer">
+                            Confirm &amp; Issue Selected
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-lg border border-amber-200/80 divide-y divide-slate-100 text-xs">
+                        <?php foreach ($pendingSupplyRows as $pr):
+                            $pType = $pr['item_type'] ?? 'Consumable';
+                            $isPCons = ($pType === 'Consumable');
+                        ?>
+                            <div class="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-0">
+                                    <input type="checkbox" name="usage_ids[]" value="<?= (int)$pr['id'] ?>" checked class="mt-0.5 rounded text-teal-600">
+                                    <div class="min-w-0">
+                                        <span class="font-bold text-slate-900"><?= htmlspecialchars($pr['item_name']) ?></span>
+                                        <span class="ml-1.5 inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase <?= $isPCons ? 'bg-teal-50 text-teal-700' : 'bg-indigo-50 text-indigo-700' ?>">
+                                            <?= htmlspecialchars($pType) ?> <?= $isPCons ? '(Deducts)' : '(No Deduction)' ?>
+                                        </span>
+                                        <span class="block text-[11px] text-slate-500">
+                                            Avail: <strong><?= (int)$pr['current_stock'] ?> <?= htmlspecialchars($pr['unit_of_measure']) ?></strong>
+                                            • Requested by <?= htmlspecialchars($pr['requested_by_name'] ?? 'Staff') ?>
+                                            <?= !empty($pr['procedure_name']) ? ' • For: ' . htmlspecialchars($pr['procedure_name']) : '' ?>
+                                            <?= !empty($pr['notes']) ? ' • Note: ' . htmlspecialchars($pr['notes']) : '' ?>
+                                        </span>
+                                    </div>
+                                </label>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="text-[11px] text-slate-500">Final Qty:</span>
+                                    <input type="number" min="0" name="quantities[<?= (int)$pr['id'] ?>]" value="<?= (int)$pr['quantity_used'] ?>"
+                                           class="w-16 p-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-bold text-center">
+                                    <span class="text-[11px] text-slate-500"><?= htmlspecialchars($pr['unit_of_measure']) ?></span>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </form>
+            </div>
+            <?php endif; ?>
+
+            <!-- Assistant / Admin: 1-Click Procedure Tool Preparation & Direct Logging -->
+            <?php if ($canFulfillSupplies): ?>
             <div class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
                 <form action="<?= BASE_URL ?>/index.php?page=inventory_prepare_procedure" method="POST" class="flex flex-col sm:flex-row sm:items-end gap-3 text-xs">
                     <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
                     <div class="flex-1">
-                        <label class="block font-bold text-slate-700 mb-1">Prepare Default Tools &amp; Materials by Procedure</label>
+                        <label class="block font-bold text-slate-700 mb-1">Assistant Quick-Prep Default Supplies &amp; Instruments by Procedure</label>
                         <select name="treatment_id" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
-                            <option value="">-- Select Procedure to Auto-Prepare &amp; Deduct Tools --</option>
+                            <option value="">-- Select Procedure to Auto-Prepare &amp; Issue --</option>
                             <?php foreach ($activeTreatments as $trtOpt):
                                 $hasTpl = !empty($procedureTemplates[(int)$trtOpt['id']]);
                             ?>
@@ -777,7 +1029,7 @@ if (!$step1Done) {
                         </select>
                     </div>
                     <button type="submit" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg whitespace-nowrap transition cursor-pointer">
-                        Prepare &amp; Deduct from Inventory
+                        Prepare &amp; Issue Defaults
                     </button>
                 </form>
             </div>
@@ -792,7 +1044,7 @@ if (!$step1Done) {
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">For Dentist Procedure (Optional)</label>
                             <select name="appointment_treatment_id" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
-                                <option value="">-- General Session Materials / Tools --</option>
+                                <option value="">-- General Session Materials / Equipment --</option>
                                 <?php foreach ($performedTreatments as $ptOpt): ?>
                                     <option value="<?= (int)$ptOpt['id'] ?>">
                                         <?= htmlspecialchars($ptOpt['treatment_name']) ?> (<?= htmlspecialchars((stripos(trim($ptOpt['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $ptOpt['dentist_name']) ?>)
@@ -805,14 +1057,15 @@ if (!$step1Done) {
                     <div id="supplyRowsContainer" class="space-y-2.5">
                         <div class="supply-row grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
                             <div class="sm:col-span-8">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Material / Tool Item</label>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Consumable / Instrument / Equipment</label>
                                 <select name="supply_ids[]" onchange="onSupplySelected(this)" required class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
-                                    <option value="">-- Choose Item From Clinic Inventory --</option>
+                                    <option value="">-- Choose Item From Mother Inventory --</option>
                                     <?php foreach ($availableSupplies as $sup): 
                                         $stock = (int)$sup['current_stock'];
                                         $reorder = (int)$sup['reorder_level'];
-                                        $typeTag = ($sup['item_type'] ?? 'Material') === 'Tool' ? '[Tool] ' : '';
-                                        $stockTag = ($stock <= 0) ? ' [OUT OF STOCK]' : (($stock <= $reorder) ? ' [LOW STOCK]' : '');
+                                        $sType = $sup['item_type'] ?? 'Consumable';
+                                        $typeTag = ($sType === 'Consumable') ? '' : "[{$sType}] ";
+                                        $stockTag = ($stock <= 0) ? ' [OUT OF STOCK]' : (($sType === 'Consumable' && $stock <= $reorder) ? ' [LOW STOCK]' : '');
                                     ?>
                                         <option value="<?= $sup['id'] ?>" data-stock="<?= $stock ?>" data-unit="<?= htmlspecialchars($sup['unit_of_measure']) ?>" <?= $stock <= 0 ? 'disabled' : '' ?>>
                                             <?= $typeTag . htmlspecialchars($sup['item_name']) ?> — <?= $stock ?> <?= htmlspecialchars($sup['unit_of_measure']) ?> available<?= $stockTag ?>
@@ -841,13 +1094,13 @@ if (!$step1Done) {
                         <button type="button" onclick="addSupplyBatchRow()"
                                 class="inline-flex items-center space-x-1 text-xs font-semibold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-lg border border-teal-200 transition cursor-pointer">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span>Add Another Material / Tool</span>
+                            <span>Add Another Item</span>
                         </button>
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Usage Notes / Details</label>
-                        <input type="text" name="notes" placeholder="e.g. 2 carpules for local infiltration, 1 pair gloves" 
+                        <input type="text" name="notes" placeholder="e.g. 2 carpules Lidocaine, 1 pair Gloves Medium" 
                                class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs">
                     </div>
 
@@ -856,40 +1109,92 @@ if (!$step1Done) {
                             Cancel
                         </button>
                         <button type="submit" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg cursor-pointer">
-                            Log &amp; Deduct Stock
+                            Log &amp; Issue Item(s)
                         </button>
                     </div>
                 </form>
             </div>
+            <?php endif; ?>
 
-            <!-- Supply Usage List -->
+            <!-- Client's Requested & Used Supplies / Equipment List (Visible to All Clinic Staff; Prices Hidden) -->
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-200">
-                            <th class="py-2.5 px-3 whitespace-nowrap">Item Description</th>
-                            <th class="py-2.5 px-3 text-center whitespace-nowrap">Quantity</th>
-                            <th class="py-2.5 px-3 whitespace-nowrap">Recorded By</th>
-                            <th class="py-2.5 px-3 whitespace-nowrap">Notes</th>
+                            <th class="py-2.5 px-3 whitespace-nowrap">Item &amp; Type</th>
+                            <th class="py-2.5 px-3 text-center whitespace-nowrap">Qty (Clinic Avail.)</th>
+                            <th class="py-2.5 px-3 text-center whitespace-nowrap">Status</th>
+                            <th class="py-2.5 px-3 whitespace-nowrap">Staff Trail</th>
+                            <th class="py-2.5 px-3 whitespace-nowrap">Notes / Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         <?php if (empty($suppliesUsed)): ?>
                             <tr>
-                                <td colspan="4" class="text-center py-6 text-slate-400 italic">No supply usage recorded for this session yet.</td>
+                                <td colspan="5" class="text-center py-6 text-slate-400 italic">No supply requests or equipment usage recorded for this session yet.</td>
                             </tr>
                         <?php else: ?>
-                            <?php foreach ($suppliesUsed as $su): ?>
+                            <?php foreach ($suppliesUsed as $su):
+                                $suType = $su['item_type'] ?? 'Consumable';
+                                $suStatus = $su['status'] ?? 'issued';
+                                $isSuCons = ($suType === 'Consumable');
+                                if ($suStatus === 'pending') {
+                                    $stClass = 'bg-amber-50 text-amber-800 border-amber-200';
+                                    $stLabel = 'Pending Assistant';
+                                } elseif ($suStatus === 'returned') {
+                                    $stClass = 'bg-slate-100 text-slate-700 border-slate-300';
+                                    $stLabel = 'Returned / Sterilized';
+                                } elseif ($isSuCons) {
+                                    $stClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                                    $stLabel = 'Issued (Deducted)';
+                                } else {
+                                    $stClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                                    $stLabel = 'Used / Checked Out';
+                                }
+                            ?>
                                 <tr class="hover:bg-slate-50 transition">
-                                    <td class="py-2.5 px-3 font-semibold text-slate-800 min-w-[150px]">
+                                    <td class="py-2.5 px-3 font-semibold text-slate-800 min-w-[160px]">
                                         <?= htmlspecialchars($su['item_name']) ?>
+                                        <span class="ml-1 inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase <?= $isSuCons ? 'bg-teal-50 text-teal-700' : 'bg-indigo-50 text-indigo-700' ?>">
+                                            <?= htmlspecialchars($suType) ?>
+                                        </span>
                                         <?php if (!empty($su['procedure_name'])): ?>
                                             <span class="block text-[10px] text-teal-700 font-normal">For: <?= htmlspecialchars($su['procedure_name']) ?></span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="py-2.5 px-3 text-center font-bold text-teal-700 whitespace-nowrap"><?= $su['quantity_used'] ?> <?= htmlspecialchars($su['unit_of_measure']) ?></td>
-                                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap"><?= htmlspecialchars($su['recorded_by_name']) ?></td>
-                                    <td class="py-2.5 px-3 text-slate-400"><?= htmlspecialchars($su['notes'] ?: '-') ?></td>
+                                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                                        <span class="font-bold text-slate-900"><?= (int)$su['quantity_used'] ?> <?= htmlspecialchars($su['unit_of_measure']) ?></span>
+                                        <span class="block text-[10px] text-slate-400">(<?= (int)($su['current_stock'] ?? 0) ?> avail. now)</span>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                                        <span class="inline-block px-2 py-0.5 rounded border text-[10px] font-bold <?= $stClass ?>">
+                                            <?= $stLabel ?>
+                                        </span>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap text-[11px]">
+                                        Req: <?= htmlspecialchars($su['requested_by_name'] ?? $su['recorded_by_name']) ?>
+                                        <?php if (!empty($su['issued_by_name'])): ?>
+                                            <span class="block text-[10px] text-slate-400">Issued: <?= htmlspecialchars($su['issued_by_name']) ?></span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-slate-500">
+                                        <span><?= htmlspecialchars($su['notes'] ?: '-') ?></span>
+                                        <?php if ($suStatus === 'pending'): ?>
+                                            <form action="<?= BASE_URL ?>/index.php?page=inventory_cancel_request" method="POST" class="inline ml-2">
+                                                <input type="hidden" name="usage_id" value="<?= (int)$su['id'] ?>">
+                                                <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                                                <button type="submit" class="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer">Cancel</button>
+                                            </form>
+                                        <?php elseif ($suStatus === 'issued' && !$isSuCons && $canFulfillSupplies): ?>
+                                            <form action="<?= BASE_URL ?>/index.php?page=inventory_return" method="POST" class="inline ml-2">
+                                                <input type="hidden" name="usage_id" value="<?= (int)$su['id'] ?>">
+                                                <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
+                                                <button type="submit" class="px-2 py-0.5 bg-slate-800 hover:bg-black text-white rounded text-[10px] font-semibold cursor-pointer">
+                                                    Mark Returned
+                                                </button>
+                                            </form>
+                                        <?php endif; ?>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
@@ -897,16 +1202,126 @@ if (!$step1Done) {
                 </table>
             </div>
         </div>
-        <?php endif; ?>
     </div>
 </div>
 
 <script>
+const TEMPLATES_MAP = <?= json_encode($templatesMap ?? [], JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+
+function renderChecklistHTML(trtId, prefix) {
+    const tpl = TEMPLATES_MAP[trtId];
+    if (!tpl || ((!tpl.auto_checked || !tpl.auto_checked.length) && (!tpl.checklist_option || !tpl.checklist_option.length))) {
+        return '<p class="text-[11px] text-slate-400 italic">No preset PDF checklist mapped for this procedure — use the Manual Extra Supplies picker below.</p>';
+    }
+
+    const renderRow = (item, isChecked) => {
+        const stock = parseInt(item.current_stock || 0, 10);
+        const disabled = stock <= 0 ? 'disabled' : '';
+        const checkedAttr = (isChecked && stock > 0) ? 'checked' : '';
+        const typeTag = item.item_type === 'Consumable'
+            ? (item.is_perishable ? '<span class="px-1 py-0.5 rounded bg-rose-50 text-rose-700 text-[9px] font-bold">Perishable</span>' : '<span class="px-1 py-0.5 rounded bg-teal-50 text-teal-700 text-[9px] font-bold">Consumable</span>')
+            : `<span class="px-1 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[9px] font-bold">${item.item_type} (No Deduct)</span>`;
+        const stockText = stock <= 0
+            ? '<span class="text-rose-600 font-bold">0 avail. [OUT OF STOCK]</span>'
+            : `<span class="${stock <= item.reorder_level && item.item_type === 'Consumable' ? 'text-amber-600' : 'text-emerald-700'} font-semibold">${stock} ${item.unit_of_measure} avail.</span>`;
+
+        return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-lg border ${isChecked ? 'bg-teal-50/50 border-teal-200' : 'bg-slate-50 border-slate-200'}">
+                <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
+                    <input type="checkbox" name="tpl_supply_ids[]" value="${item.supply_id}" ${checkedAttr} ${disabled} class="mt-0.5 rounded text-teal-600">
+                    <div class="min-w-0">
+                        <span class="font-semibold text-slate-900 text-[11px] block truncate">${item.item_name}</span>
+                        <span class="flex flex-wrap items-center gap-1.5 text-[10px]">${typeTag} ${stockText}</span>
+                    </div>
+                </label>
+                <input type="number" min="1" ${stock > 0 ? 'max="' + stock + '"' : ''} name="tpl_quantities[${item.supply_id}]" value="${item.default_qty || 1}" ${disabled}
+                       class="w-14 p-1 bg-white border border-slate-200 rounded text-[11px] font-mono text-center">
+            </div>`;
+    };
+
+    let html = '';
+    if (tpl.auto_checked && tpl.auto_checked.length) {
+        html += '<div><span class="text-[11px] font-bold text-teal-800 uppercase block mb-1.5">Auto-Filled Core Supplies &amp; Instruments (Editable)</span><div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">';
+        html += tpl.auto_checked.map(it => renderRow(it, true)).join('');
+        html += '</div></div>';
+    }
+    if (tpl.checklist_option && tpl.checklist_option.length) {
+        const listId = `${prefix}ChecklistDrawer`;
+        html += `<div>
+            <button type="button" onclick="document.getElementById('${listId}').classList.toggle('hidden')"
+                    class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 hover:text-teal-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg cursor-pointer">
+                <span>Procedure Form Checklist (${tpl.checklist_option.length} optional shades, wires, burs, forceps &amp; supplies)</span>
+                <span>&#9662;</span>
+            </button>
+            <div id="${listId}" class="hidden mt-2 grid grid-cols-1 md:grid-cols-2 gap-1.5 max-h-64 overflow-y-auto p-2 bg-slate-50/70 rounded-xl border border-slate-200">
+                ${tpl.checklist_option.map(it => renderRow(it, false)).join('')}
+            </div>
+        </div>`;
+    }
+    return html;
+}
+
 function updatePriceFromTreatment(select) {
     const opt = select.options[select.selectedIndex];
     if (opt && opt.dataset.price) {
         const inpPrice = document.getElementById('inpActualPrice');
         if (inpPrice) inpPrice.value = opt.dataset.price;
+    }
+    const target = document.getElementById('trtAutoFillTarget');
+    const orthoWrap = document.getElementById('trtOrthoColorWrap');
+    if (target) {
+        target.innerHTML = opt && opt.value ? renderChecklistHTML(opt.value, 'trt') : '<p class="text-[11px] text-slate-400 italic">Select a treatment above to auto-fill its default supplies &amp; procedure checklist.</p>';
+    }
+    if (orthoWrap) {
+        const cat = (opt && opt.dataset.category ? opt.dataset.category : '').toLowerCase();
+        if (cat.includes('ortho') || cat.includes('braces')) {
+            orthoWrap.classList.remove('hidden');
+        } else {
+            orthoWrap.classList.add('hidden');
+        }
+    }
+}
+
+function loadRequestFormChecklist(select) {
+    const opt = select.options[select.selectedIndex];
+    const target = document.getElementById('reqAutoFillTarget');
+    const orthoWrap = document.getElementById('reqOrthoColorWrap');
+    if (target) {
+        target.innerHTML = opt && opt.value ? renderChecklistHTML(opt.value, 'req') : '';
+    }
+    if (orthoWrap) {
+        const cat = (opt && opt.dataset.category ? opt.dataset.category : '').toLowerCase();
+        if (cat.includes('ortho') || cat.includes('braces')) {
+            orthoWrap.classList.remove('hidden');
+        } else {
+            orthoWrap.classList.add('hidden');
+        }
+    }
+}
+
+function addManualReqRow() {
+    const container = document.getElementById('reqSupplyRowsContainer');
+    if (!container) return;
+    const firstRow = container.querySelector('.supply-row');
+    if (!firstRow) return;
+    const clone = firstRow.cloneNode(true);
+    const sel = clone.querySelector('select');
+    if (sel) sel.selectedIndex = 0;
+    const qty = clone.querySelector('.supply-qty-input');
+    if (qty) { qty.value = 1; qty.removeAttribute('max'); }
+    const notice = clone.querySelector('.supply-stock-notice');
+    if (notice) { notice.classList.add('hidden'); notice.textContent = ''; }
+    const rmBtn = clone.querySelector('.remove-supply-row');
+    if (rmBtn) rmBtn.classList.remove('hidden');
+    container.appendChild(clone);
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function removeManualReqRow(btn) {
+    const container = document.getElementById('reqSupplyRowsContainer');
+    const row = btn.closest('.supply-row');
+    if (container && row && container.querySelectorAll('.supply-row').length > 1) {
+        row.remove();
     }
 }
 

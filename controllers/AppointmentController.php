@@ -159,6 +159,8 @@ class AppointmentController {
         $availableSupplies = Supply::getActive();
         $assistants = User::getAllAssistants();
         $procedureTemplates = Supply::getAllTemplatesSummary();
+        $templatesMap = Supply::getAllTemplatesGrouped();
+        $orthoColors = ORTHO_ELASTIC_COLORS;
 
         require_once __DIR__ . '/../views/appointments/view.php';
     }
@@ -269,36 +271,51 @@ class AppointmentController {
     }
 
     /**
-     * Dentist (or Admin) submits a standalone list of materials/tools needed or used for an appointment.
-     * Automatically deducts clinic inventory and notifies the Assistant.
+     * Front Desk, Dentist, or Admin submits a Supply / Equipment Request to the Assistant.
+     * Supports both auto-filled checklist checkboxes (tpl_supply_ids[] + tpl_quantities[id]) and manual rows (supply_ids[] + quantities[]).
+     * Does NOT deduct Mother Inventory until the Assistant confirms & issues the request.
      */
-    public function logDentistMaterials(): void {
-        Session::requireRole(['dentist', 'admin']);
+    public function requestSupplies(): void {
+        Session::requireRole(['front_desk', 'dentist', 'admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL . '/index.php?page=appointments');
             exit;
         }
 
         $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $appointmentTreatmentId = !empty($_POST['appointment_treatment_id']) ? (int)$_POST['appointment_treatment_id'] : null;
+        $orthoColor = trim($_POST['ortho_color'] ?? '');
         $notes = trim($_POST['notes'] ?? '');
+
+        $items = [];
+        // 1. Checked items from Auto-Fill / Procedure Checklist
+        $tplSupplyIds = $_POST['tpl_supply_ids'] ?? [];
+        $tplQtys = $_POST['tpl_quantities'] ?? [];
+        if (is_array($tplSupplyIds)) {
+            foreach ($tplSupplyIds as $sIdRaw) {
+                $sId = (int)$sIdRaw;
+                $qty = (int)($tplQtys[$sId] ?? 1);
+                if ($sId > 0 && $qty > 0) {
+                    $items[] = ['supply_id' => $sId, 'quantity_used' => $qty];
+                }
+            }
+        }
+
+        // 2. Manual extra rows
         $rawSupplyIds = $_POST['supply_ids'] ?? [];
         $rawQuantities = $_POST['quantities'] ?? [];
-
-        $usedMaterials = [];
-        $aggregatedQty = [];
         if (is_array($rawSupplyIds) && is_array($rawQuantities)) {
             foreach ($rawSupplyIds as $idx => $sIdRaw) {
                 $sId = (int)$sIdRaw;
                 $qty = (int)($rawQuantities[$idx] ?? 0);
                 if ($sId > 0 && $qty > 0) {
-                    $usedMaterials[] = ['supply_id' => $sId, 'quantity_used' => $qty];
-                    $aggregatedQty[$sId] = ($aggregatedQty[$sId] ?? 0) + $qty;
+                    $items[] = ['supply_id' => $sId, 'quantity_used' => $qty];
                 }
             }
         }
 
-        if (!$appointmentId || empty($usedMaterials)) {
-            Session::flash('error', 'Please select at least one material or tool with a valid quantity.');
+        if (!$appointmentId || empty($items)) {
+            Session::flash('error', 'Please select or check at least one supply, instrument, or equipment item to request.');
             header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
             exit;
         }
@@ -309,61 +326,55 @@ class AppointmentController {
                 throw new Exception('Appointment not found.');
             }
 
+            $fullNotes = $notes;
+            if ($orthoColor !== '') {
+                $colorTag = "Elastic/Ligature Color: {$orthoColor}";
+                $fullNotes = $fullNotes !== '' ? "{$colorTag} — {$fullNotes}" : $colorTag;
+            }
+
             $patientId = !empty($apt['patient_id']) ? (int)$apt['patient_id'] : null;
             $bId = !empty($apt['branch_id']) ? (int)$apt['branch_id'] : 1;
             $currentUser = Session::user();
 
-            $materialLabels = [];
-            foreach ($aggregatedQty as $sId => $totalQty) {
-                $sup = Supply::findById($sId);
-                if (!$sup) {
-                    throw new Exception("Selected item (ID {$sId}) was not found in inventory.");
-                }
-                $materialLabels[] = "{$totalQty}x {$sup['item_name']} ({$sup['unit_of_measure']})";
-            }
-
-            $loggedSupplyIds = Supply::recordBatchUsage(
+            $res = Supply::createSupplyRequest(
                 $appointmentId,
                 $patientId,
-                $usedMaterials,
+                $items,
                 (int)$currentUser['id'],
-                null,
-                $notes !== '' ? $notes : null
+                $appointmentTreatmentId,
+                $fullNotes !== '' ? $fullNotes : null
             );
 
             $aptUrl = BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId;
-            $invUrl = BASE_URL . '/index.php?page=inventory';
             $pName = !empty($apt['first_name']) ? ($apt['first_name'] . ' ' . $apt['last_name']) : ($apt['guest_name'] ?? 'Patient');
-            $docName = $currentUser['full_name'] ?? 'Dentist';
-            $materialsSummary = implode(', ', $materialLabels);
+            $requesterName = $currentUser['full_name'] ?? ucfirst(str_replace('_', ' ', $currentUser['role'] ?? 'Staff'));
+            $summary = implode(', ', array_slice($res['labels'], 0, 8)) . (count($res['labels']) > 8 ? ' (+' . (count($res['labels']) - 8) . ' more)' : '');
 
             try {
                 Notification::sendToRole(
                     'assistant',
                     'inventory',
-                    'Materials Listed by Dentist',
-                    "{$docName} listed materials for {$pName} ({$apt['appointment_code']}): {$materialsSummary}. Inventory stock has been automatically deducted.",
+                    'New Supply Request',
+                    "{$requesterName} requested supplies for {$pName} ({$apt['appointment_code']}): {$summary}.",
                     $aptUrl,
                     $bId
                 );
-
-                foreach ($loggedSupplyIds as $sId) {
-                    $supAfter = Supply::findById($sId);
-                    if ($supAfter && (int)$supAfter['current_stock'] <= (int)$supAfter['reorder_level']) {
-                        $stockMsg = "Low stock alert: {$supAfter['item_name']} has only {$supAfter['current_stock']} {$supAfter['unit_of_measure']} left.";
-                        Notification::sendToRole('assistant', 'inventory', 'Low Stock Warning', $stockMsg, $invUrl, $bId);
-                        Notification::sendToRole('admin', 'inventory', 'Low Stock Warning', $stockMsg, $invUrl, $bId);
-                    }
-                }
             } catch (Throwable $notifEx) {}
 
-            Session::flash('success', 'Materials listed, Assistant notified, and clinic inventory stock updated.');
+            Session::flash('success', 'Supply request sent to the Assistant for preparation & inventory release.');
         } catch (Throwable $e) {
-            Session::flash('error', 'Unable to log materials: ' . $e->getMessage());
+            Session::flash('error', 'Unable to submit supply request: ' . $e->getMessage());
         }
 
         header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
         exit;
+    }
+
+    /**
+     * Legacy route alias: redirects Dentist/Admin material submission through the Assistant request queue
+     */
+    public function logDentistMaterials(): void {
+        $this->requestSupplies();
     }
 
     /**

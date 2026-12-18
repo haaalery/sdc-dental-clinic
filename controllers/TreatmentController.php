@@ -20,7 +20,44 @@ class TreatmentController
         $treatments = Treatment::getApproved();
         $pendingProposals = ($user['role'] === 'admin') ? Treatment::getPendingProposals() : [];
         $myProposals = ($user['role'] === 'dentist') ? Treatment::getProposedByUser((int)$user['id']) : [];
+        $allSupplies = ($user['role'] === 'admin') ? Supply::getActive() : [];
+        $templatesGrouped = ($user['role'] === 'admin') ? Supply::getAllTemplatesGrouped() : [];
         require_once __DIR__ . '/../views/treatments/index.php';
+    }
+
+    /**
+     * Admin: Configure Auto-Fill & Procedure Checklist supplies for a Treatment
+     */
+    public function saveTemplates(): void
+    {
+        Session::requireRole(['admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=treatments');
+            exit;
+        }
+
+        $treatmentId = (int)($_POST['treatment_id'] ?? 0);
+        $autoSupplyIds = $_POST['auto_supply_ids'] ?? [];
+        $checklistSupplyIds = $_POST['checklist_supply_ids'] ?? [];
+        $defaultQtys = $_POST['default_qtys'] ?? [];
+
+        try {
+            if (!$treatmentId) {
+                throw new Exception('Invalid treatment selected.');
+            }
+            Supply::saveTreatmentTemplates(
+                $treatmentId,
+                is_array($autoSupplyIds) ? $autoSupplyIds : [],
+                is_array($checklistSupplyIds) ? $checklistSupplyIds : [],
+                is_array($defaultQtys) ? $defaultQtys : []
+            );
+            Session::flash('success', 'Auto-fill & procedure checklist supplies updated.');
+        } catch (Throwable $e) {
+            Session::flash('error', 'Failed to update supply template: ' . $e->getMessage());
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=treatments');
+        exit;
     }
 
     public function store(): void
@@ -270,11 +307,22 @@ class TreatmentController
 
         $notes = trim($_POST['notes'] ?? '');
         $feeCategory = (($_POST['fee_category'] ?? 'original') === 'additional') ? 'additional' : 'original';
+        $orthoColor = trim($_POST['ortho_color'] ?? '');
 
-        // Parse optional materials/tools used submitted alongside the procedure (Dentist & Admin only)
-        $usedMaterials = [];
-        $aggregatedQty = [];
-        if (in_array($userRole, ['dentist', 'admin'])) {
+        // Parse Auto-Fill / Checklist + Manual supplies requested alongside the treatment (Front Desk, Dentist, Admin)
+        $requestedItems = [];
+        if (in_array($userRole, ['front_desk', 'dentist', 'admin'], true)) {
+            $tplSupplyIds = $_POST['tpl_supply_ids'] ?? [];
+            $tplQtys = $_POST['tpl_quantities'] ?? [];
+            if (is_array($tplSupplyIds)) {
+                foreach ($tplSupplyIds as $sIdRaw) {
+                    $sId = (int)$sIdRaw;
+                    $qty = (int)($tplQtys[$sId] ?? 1);
+                    if ($sId > 0 && $qty > 0) {
+                        $requestedItems[] = ['supply_id' => $sId, 'quantity_used' => $qty];
+                    }
+                }
+            }
             $rawSupplyIds = $_POST['supply_ids'] ?? [];
             $rawQuantities = $_POST['quantities'] ?? [];
             if (is_array($rawSupplyIds) && is_array($rawQuantities)) {
@@ -282,8 +330,7 @@ class TreatmentController
                     $sId = (int)$sIdRaw;
                     $qty = (int)($rawQuantities[$idx] ?? 0);
                     if ($sId > 0 && $qty > 0) {
-                        $usedMaterials[] = ['supply_id' => $sId, 'quantity_used' => $qty];
-                        $aggregatedQty[$sId] = ($aggregatedQty[$sId] ?? 0) + $qty;
+                        $requestedItems[] = ['supply_id' => $sId, 'quantity_used' => $qty];
                     }
                 }
             }
@@ -296,19 +343,6 @@ class TreatmentController
         }
 
         try {
-            // Pre-validate requested material quantities against available stock before saving procedure
-            $materialLabels = [];
-            foreach ($aggregatedQty as $sId => $totalQty) {
-                $sup = Supply::findById($sId);
-                if (!$sup) {
-                    throw new Exception("Selected material (ID {$sId}) was not found in inventory.");
-                }
-                if ((int)$sup['current_stock'] < $totalQty) {
-                    throw new Exception("Requested quantity ({$totalQty}) for '{$sup['item_name']}' exceeds available stock ({$sup['current_stock']} {$sup['unit_of_measure']}).");
-                }
-                $materialLabels[] = "{$totalQty}x {$sup['item_name']} ({$sup['unit_of_measure']})";
-            }
-
             $aptTreatmentId = Treatment::recordPerformedTreatment($appointmentId, $treatmentId, $dentistId, $actualPrice, $customRate, $notes, $commissionStatus, $confirmedBy, $labFee, $feeCategory);
 
             // Automatically update or generate invoice draft for this appointment
@@ -319,31 +353,23 @@ class TreatmentController
             $patientId = !empty($aptRow['patient_id']) ? (int)$aptRow['patient_id'] : null;
             $bId = !empty($aptRow['branch_id']) ? (int)$aptRow['branch_id'] : null;
 
-            // Automatically deduct clinic inventory if materials/tools were listed
+            // Create Pending Supply Request to Assistant (inventory is only deducted when Assistant issues!)
             $materialsSummary = '';
-            if (!empty($usedMaterials)) {
-                $loggedSupplyIds = Supply::recordBatchUsage(
+            if (!empty($requestedItems)) {
+                $reqNotes = $notes;
+                if ($orthoColor !== '') {
+                    $cTag = "Elastic/Ligature Color: {$orthoColor}";
+                    $reqNotes = $reqNotes !== '' ? "{$cTag} — {$reqNotes}" : $cTag;
+                }
+                $reqRes = Supply::createSupplyRequest(
                     $appointmentId,
                     $patientId,
-                    $usedMaterials,
+                    $requestedItems,
                     (int)$currentUser['id'],
                     $aptTreatmentId,
-                    $notes !== '' ? $notes : null
+                    $reqNotes !== '' ? $reqNotes : null
                 );
-                $materialsSummary = implode(', ', $materialLabels);
-
-                // Trigger low-stock alerts if any deducted item reached reorder threshold
-                try {
-                    foreach ($loggedSupplyIds as $sId) {
-                        $supAfter = Supply::findById($sId);
-                        if ($supAfter && (int)$supAfter['current_stock'] <= (int)$supAfter['reorder_level']) {
-                            $stockMsg = "Low stock alert: {$supAfter['item_name']} has only {$supAfter['current_stock']} {$supAfter['unit_of_measure']} left.";
-                            $invUrl = BASE_URL . '/index.php?page=inventory';
-                            Notification::sendToRole('assistant', 'inventory', 'Low Stock Warning', $stockMsg, $invUrl, $bId);
-                            Notification::sendToRole('admin', 'inventory', 'Low Stock Warning', $stockMsg, $invUrl, $bId);
-                        }
-                    }
-                } catch (Throwable $lowEx) {}
+                $materialsSummary = implode(', ', array_slice($reqRes['labels'], 0, 8)) . (count($reqRes['labels']) > 8 ? ' (+' . (count($reqRes['labels']) - 8) . ' more)' : '');
             }
 
             // In-App Notification triggers
@@ -351,8 +377,7 @@ class TreatmentController
                 $aptUrl = BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId;
                 $trtInfo = Treatment::findById($treatmentId);
                 $trtTitle = $trtInfo['treatment_name'] ?? 'Procedure';
-                $docInfo = User::getDentistById($dentistId);
-                $docLabel = $docInfo['full_name'] ?? ($currentUser['full_name'] ?? 'Dentist');
+                $actorLabel = $currentUser['full_name'] ?? ucfirst(str_replace('_', ' ', $userRole));
 
                 if (!$isAdmin) {
                     Notification::sendToRole('admin', 'commission', 'Commission Split Pending Review', "A procedure (₱" . number_format($actualPrice, 2) . ") was recorded and requires split confirmation.", $aptUrl, $bId);
@@ -360,9 +385,9 @@ class TreatmentController
                 Notification::sendToRole('front_desk', 'billing', 'Invoice Updated', "New procedure recorded for appointment. Ready for invoice verification.", $aptUrl, $bId);
 
                 if ($materialsSummary !== '') {
-                    Notification::sendToRole('assistant', 'inventory', 'Materials Used & Stock Deducted', "{$docLabel} performed \"{$trtTitle}\" and listed materials used: {$materialsSummary}. Inventory stock has been automatically deducted.", $aptUrl, $bId);
+                    Notification::sendToRole('assistant', 'inventory', 'New Supply Request for Procedure', "{$actorLabel} requested supplies for \"{$trtTitle}\": {$materialsSummary}. Please prepare and confirm release.", $aptUrl, $bId);
                 } else {
-                    Notification::sendToRole('assistant', 'inventory', 'Log Materials for Procedure', "{$docLabel} performed \"{$trtTitle}\" — please log materials/tools used.", $aptUrl, $bId);
+                    Notification::sendToRole('assistant', 'inventory', 'Prepare Supplies for Procedure', "{$actorLabel} added \"{$trtTitle}\" — please prepare or log materials/equipment used.", $aptUrl, $bId);
                 }
             } catch (Throwable $notifEx) {}
 
@@ -370,7 +395,7 @@ class TreatmentController
                 ? 'Treatment recorded with confirmed commission split!'
                 : 'Procedure recorded successfully! Commission split submitted for Admin review.';
             if ($materialsSummary !== '') {
-                $msg .= ' Materials logged, Assistant notified, and inventory stock updated.';
+                $msg .= ' Supply request sent to Assistant for preparation.';
             }
             Session::flash('success', $msg);
         } catch (Throwable $e) {

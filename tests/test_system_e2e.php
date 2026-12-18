@@ -387,27 +387,33 @@ try {
     check($purgedCount >= 1 && $staleAfter && $staleAfter['medical_history'] === null && $staleAfter['allergies'] === null && $staleAfter['pda_medical_history'] === null && !empty($staleAfter['medical_history_purged_at']) && (int)$staleAfter['contract_signed'] === 1,
         '3-year inactive purge clears medical history while preserving patient & contract/accounting record', 'EMR');
 
-    // 12. Assistant-Only Inventory (Materials & Tools) & Dentist Exclusion
+    // 12. 3-Tier Inventory (Consumable / Instrument / Equipment), Mother Inventory RBAC & Admin-Only Price Privacy
     $toolId = Supply::create([
         'item_code'       => 'E2E-TOOL-1',
         'item_name'       => 'E2E Dental Explorer',
-        'category'        => 'Instruments',
-        'item_type'       => 'Tool',
+        'category'        => 'Diagnostic Instruments',
+        'item_type'       => 'Instrument',
+        'is_perishable'   => 0,
         'unit_of_measure' => 'piece',
         'current_stock'   => 10,
         'reorder_level'   => 2,
+        'unit_cost'       => 450.00,
     ]);
     $createdIds['tool_supply_id'] = $toolId;
     $toolRow = Supply::findById($toolId);
     $invCtrlCode = file_get_contents(__DIR__ . '/../controllers/InventoryController.php');
+    $invViewCode = file_get_contents(__DIR__ . '/../views/inventory/index.php');
     $sidebarCode = file_get_contents(__DIR__ . '/../views/layouts/sidebar.php');
-    check($toolRow && $toolRow['item_type'] === 'Tool'
+    check($toolRow && $toolRow['item_type'] === 'Instrument'
         && str_contains($invCtrlCode, "Session::requireRole(['assistant', 'admin'])")
+        && str_contains($invCtrlCode, "unset(\$s['unit_cost'])")
+        && str_contains($invViewCode, "if (\$isAdmin):")
         && str_contains($sidebarCode, "in_array(\$userRole, ['assistant', 'admin'])"),
-        'Inventory supports Tool/Material types and strictly excludes Dentists from supply access', 'Inventory');
+        'Inventory supports Consumable/Instrument/Equipment, restricts Mother Inventory to Assistant/Admin, and hides prices from Assistant', 'Inventory');
 
-    // 13. Assistant Batch Supply Usage & Procedure Linking + Pending Queue
+    // 13. Assistant Batch Supply Usage: Consumables Deduct vs Instruments Check Out Without Deducting
     $toolOrigStock = (int)$toolRow['current_stock'];
+    $consBefore = (int)(Supply::findById($createdIds['supply_id'])['current_stock']);
     $batchLogged = Supply::recordBatchUsage(
         $clinicAptId,
         $patientId,
@@ -419,15 +425,27 @@ try {
         $labPerfId,
         'E2E batch usage'
     );
+    $consAfterBatch = Supply::findById($createdIds['supply_id']);
     $toolAfterBatch = Supply::findById($toolId);
     $usageRows = Supply::getUsageByAppointment($clinicAptId);
     $hasLinkedProc = false;
+    $toolUsageId = 0;
     foreach ($usageRows as $ur) {
         if (!empty($ur['procedure_name'])) $hasLinkedProc = true;
+        if ((int)$ur['supply_id'] === $toolId) $toolUsageId = (int)$ur['id'];
     }
+    if ($toolUsageId > 0) {
+        Supply::markReturned($toolUsageId, $astId ?? $adminId);
+    }
+    $toolReturnedRow = $toolUsageId > 0 ? Database::fetchOne("SELECT status FROM patient_supply_usage WHERE id = ?", [$toolUsageId]) : null;
     Database::query("DELETE FROM patient_supply_usage WHERE appointment_id = ? AND notes = 'E2E batch usage'", [$clinicAptId]);
-    check(count($batchLogged) === 2 && (int)$toolAfterBatch['current_stock'] === ($toolOrigStock - 2) && $hasLinkedProc,
-        'Assistant batch supply logging deducts multiple items and links to dentist procedure', 'Inventory');
+    Database::query("UPDATE supplies SET current_stock = ? WHERE id = ?", [$consBefore, $createdIds['supply_id']]);
+    check(count($batchLogged) === 2
+        && (int)$consAfterBatch['current_stock'] === ($consBefore - 1)
+        && (int)$toolAfterBatch['current_stock'] === $toolOrigStock
+        && ($toolReturnedRow['status'] ?? '') === 'returned'
+        && $hasLinkedProc,
+        'Consumables deduct stock atomically while reusable Instruments log Used/Checked Out without subtracting count and support Return', 'Inventory');
 
     // 14. Admin Doctor Registration & Branch Management
     $newBranchId = User::createBranch([
@@ -544,18 +562,23 @@ try {
     $prepStockOk = true;
     if ($tplTrtId > 0) {
         $tplItems = Supply::getTemplatesByTreatment($tplTrtId);
+        $autoItems = array_values(array_filter($tplItems, fn($x) => ($x['selection_mode'] ?? '') === 'auto_checked'));
+        $expectedItems = !empty($autoItems) ? $autoItems : $tplItems;
         $beforeStocks = [];
-        foreach ($tplItems as $ti) {
+        foreach ($expectedItems as $ti) {
             $beforeStocks[(int)$ti['supply_id']] = (int)$ti['current_stock'];
         }
         $prepLoggedIds = Supply::prepareProcedureTools($clinicAptId, $patientId, $tplTrtId, $astId);
-        foreach ($tplItems as $ti) {
+        foreach ($expectedItems as $ti) {
             $sId = (int)$ti['supply_id'];
+            if ((int)$ti['current_stock'] <= 0) continue;
             $afterSup = Supply::findById($sId);
-            if ((int)$afterSup['current_stock'] !== ($beforeStocks[$sId] - (int)$ti['default_qty'])) {
+            $expectedAfter = Supply::isConsumable($ti['item_type'] ?? 'Consumable')
+                ? ($beforeStocks[$sId] - (int)$ti['default_qty'])
+                : $beforeStocks[$sId];
+            if ((int)$afterSup['current_stock'] !== $expectedAfter) {
                 $prepStockOk = false;
             }
-            // Restore stock & remove usage log
             Database::query("UPDATE supplies SET current_stock = ? WHERE id = ?", [$beforeStocks[$sId], $sId]);
         }
         Database::query("DELETE FROM patient_supply_usage WHERE appointment_id = ? AND notes LIKE 'Assistant-prepared tools%'", [$clinicAptId]);
@@ -563,7 +586,57 @@ try {
     check((int)($aptSec3['assigned_assistant_id'] ?? 0) === $astId
         && ($aptSec3['doctor_notes'] ?? '') === 'E2E Consultation Note: monitor tooth #36'
         && $prepStockOk,
-        'Assigned Assistant, Doctor Consultation Notes, and Assistant procedure tool auto-deduction work cleanly', 'Clinical');
+        'Assigned Assistant, Doctor Consultation Notes, and procedure auto-prep deduct Consumables while keeping Instrument/Equipment counts intact', 'Clinical');
+
+    // 19. Real PDF Catalog & Hybrid Auto-Fill Templates Verification
+    $trtCount = (int)Database::fetchValue("SELECT COUNT(*) FROM treatments WHERE is_active = 1");
+    $supCount = (int)Database::fetchValue("SELECT COUNT(*) FROM supplies WHERE is_active = 1");
+    $tplGrouped = Supply::getAllTemplatesGrouped();
+    $hasAutoAndChecklist = false;
+    foreach ($tplGrouped as $g) {
+        if (!empty($g['auto_checked']) && !empty($g['checklist_option'])) {
+            $hasAutoAndChecklist = true;
+            break;
+        }
+    }
+    check($trtCount >= 65 && $supCount >= 230 && $hasAutoAndChecklist,
+        "Real PDF treatments ({$trtCount}), Mother Inventory ({$supCount} items), and Auto-Fill + Checklist templates are loaded", 'Catalog');
+
+    // 20. 2-Stage Supply Request Workflow (Front Desk/Dentist Request -> Assistant Fulfillment)
+    $fdReqUserId = (int)($fdUser['id'] ?? $adminId);
+    $consBeforeReq = (int)Supply::findById($createdIds['supply_id'])['current_stock'];
+    $reqOut = Supply::createSupplyRequest(
+        $clinicAptId,
+        $patientId,
+        [
+            ['supply_id' => $createdIds['supply_id'], 'quantity_used' => 2],
+            ['supply_id' => $toolId, 'quantity_used' => 1],
+        ],
+        $fdReqUserId,
+        $performedId,
+        'E2E 2-stage request test'
+    );
+    $consWhilePending = (int)Supply::findById($createdIds['supply_id'])['current_stock'];
+    $pendingQueue = Supply::getPendingSupplyRequests($branchId);
+    $foundInQueue = false;
+    foreach ($pendingQueue as $pq) {
+        if ((int)$pq['id'] === $clinicAptId) {
+            $foundInQueue = true;
+            break;
+        }
+    }
+    $fulfillRes = Supply::fulfillSupplyRequests($clinicAptId, $reqOut['usage_ids'], [], $astId);
+    $consAfterFulfill = (int)Supply::findById($createdIds['supply_id'])['current_stock'];
+    $toolAfterFulfill = (int)Supply::findById($toolId)['current_stock'];
+    Database::query("DELETE FROM patient_supply_usage WHERE appointment_id = ? AND notes = 'E2E 2-stage request test'", [$clinicAptId]);
+    Database::query("UPDATE supplies SET current_stock = ? WHERE id = ?", [$consBeforeReq, $createdIds['supply_id']]);
+    check($consWhilePending === $consBeforeReq
+        && $foundInQueue
+        && $fulfillRes['consumables_deducted'] === 1
+        && $fulfillRes['equipment_checked_out'] === 1
+        && $consAfterFulfill === ($consBeforeReq - 2)
+        && $toolAfterFulfill === $toolOrigStock,
+        '2-stage Supply Request holds stock while pending and Assistant fulfillment deducts Consumables only while checking out Instruments', 'Inventory');
 
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');

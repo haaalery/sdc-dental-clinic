@@ -127,6 +127,25 @@ $isDentist = Session::hasRole(['dentist']);
 </div>
 <?php endif; ?>
 
+<!-- Search & Filter Bar -->
+<div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="relative w-full sm:w-80">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+        <input type="text" id="trtSearchInput" oninput="filterTreatments()" placeholder="Search treatment code, name, or category..."
+               class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+    </div>
+    <select id="trtCategoryFilter" onchange="filterTreatments()" class="w-full sm:w-64 p-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
+        <option value="">All Treatment Categories (<?= count($treatments) ?>)</option>
+        <?php
+        $trtCategories = array_values(array_unique(array_map(fn($x) => $x['category'], $treatments)));
+        sort($trtCategories);
+        foreach ($trtCategories as $catOpt):
+        ?>
+            <option value="<?= htmlspecialchars(strtolower($catOpt)) ?>"><?= htmlspecialchars($catOpt) ?></option>
+        <?php endforeach; ?>
+    </select>
+</div>
+
 <!-- Treatments Table -->
 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
     <div class="overflow-x-auto">
@@ -143,9 +162,13 @@ $isDentist = Session::hasRole(['dentist']);
                     <?php endif; ?>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
-                <?php foreach ($treatments as $t): ?>
-                    <tr class="hover:bg-slate-50 transition">
+            <tbody class="divide-y divide-slate-100 text-slate-700" id="treatmentsTableBody">
+                <?php foreach ($treatments as $t):
+                    $tTpl = ($templatesGrouped ?? [])[(int)$t['id']] ?? ['auto_checked' => [], 'checklist_option' => []];
+                    $autoCnt = count($tTpl['auto_checked'] ?? []);
+                    $chkCnt = count($tTpl['checklist_option'] ?? []);
+                ?>
+                    <tr class="trt-row hover:bg-slate-50 transition" data-cat="<?= htmlspecialchars(strtolower($t['category'])) ?>" data-search="<?= htmlspecialchars(strtolower($t['treatment_code'] . ' ' . $t['treatment_name'] . ' ' . $t['category'])) ?>">
                         <td class="py-3 px-4 font-mono font-bold text-teal-700 whitespace-nowrap"><?= htmlspecialchars($t['treatment_code']) ?></td>
                         <td class="py-3 px-4 min-w-[160px]">
                             <span class="font-bold text-slate-900 block"><?= htmlspecialchars($t['treatment_name']) ?></span>
@@ -158,17 +181,28 @@ $isDentist = Session::hasRole(['dentist']);
                         </td>
                         <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
                             <?= APP_CURRENCY ?><?= number_format($t['standard_price'], 2) ?>
+                            <?php if (!empty($t['unit_basis'])): ?>
+                                <span class="block text-[10px] font-normal text-slate-400"><?= htmlspecialchars($t['unit_basis']) ?></span>
+                            <?php endif; ?>
                         </td>
                         <td class="py-3 px-4 text-center whitespace-nowrap">
                             <span class="inline-block w-2 h-2 rounded-full <?= $t['is_active'] ? 'bg-emerald-500' : 'bg-slate-300' ?>"></span>
                         </td>
                         <?php if ($isAdmin): ?>
                             <td class="py-3 px-4 text-center whitespace-nowrap">
-                                <button onclick="editTreatment(<?= htmlspecialchars(json_encode($t)) ?>)" 
-                                        class="inline-flex items-center space-x-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white rounded-xl text-slate-700 text-xs font-semibold border border-slate-200 shadow-2xs whitespace-nowrap transition">
-                                    <i data-lucide="edit" class="w-3.5 h-3.5"></i>
-                                    <span>Edit</span>
-                                </button>
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button onclick="openTemplateModal(<?= (int)$t['id'] ?>, '<?= addslashes(htmlspecialchars($t['treatment_name'])) ?>')"
+                                            class="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-teal-50 hover:bg-teal-600 hover:text-white rounded-xl text-teal-800 text-[11px] font-semibold border border-teal-200 whitespace-nowrap transition cursor-pointer"
+                                            title="Configure Auto-Fill & Checklist Supplies">
+                                        <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+                                        <span>Supplies (<?= $autoCnt ?>+<?= $chkCnt ?>)</span>
+                                    </button>
+                                    <button onclick="editTreatment(<?= htmlspecialchars(json_encode($t)) ?>)" 
+                                            class="inline-flex items-center space-x-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white rounded-xl text-slate-700 text-xs font-semibold border border-slate-200 shadow-2xs whitespace-nowrap transition cursor-pointer">
+                                        <i data-lucide="edit" class="w-3.5 h-3.5"></i>
+                                        <span>Edit</span>
+                                    </button>
+                                </div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -285,7 +319,122 @@ function reviewProposal(p) {
 function toggleRejectReason() {
     document.getElementById('rejectReasonBox').classList.toggle('hidden');
 }
+
+function filterTreatments() {
+    const q = (document.getElementById('trtSearchInput')?.value || '').trim().toLowerCase();
+    const cat = (document.getElementById('trtCategoryFilter')?.value || '').trim().toLowerCase();
+    document.querySelectorAll('#treatmentsTableBody .trt-row').forEach(row => {
+        const hay = row.dataset.search || '';
+        const rCat = row.dataset.cat || '';
+        const matchQ = !q || hay.includes(q);
+        const matchC = !cat || rCat === cat;
+        row.style.display = (matchQ && matchC) ? '' : 'none';
+    });
+}
+
+const TRT_TEMPLATES_MAP = <?= json_encode($templatesGrouped ?? [], JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+
+function openTemplateModal(trtId, trtName) {
+    const modal = document.getElementById('editTemplateModal');
+    if (!modal) return;
+    document.getElementById('tplTreatmentId').value = trtId;
+    document.getElementById('tplTreatmentTitle').innerText = trtName;
+    const tpl = TRT_TEMPLATES_MAP[trtId] || { auto_checked: [], checklist_option: [] };
+    const autoMap = {};
+    const chkMap = {};
+    (tpl.auto_checked || []).forEach(x => { autoMap[x.supply_id] = x.default_qty || 1; });
+    (tpl.checklist_option || []).forEach(x => { chkMap[x.supply_id] = x.default_qty || 1; });
+
+    document.querySelectorAll('.tpl-item-row').forEach(row => {
+        const sid = parseInt(row.dataset.supplyId, 10);
+        const autoCb = row.querySelector('.tpl-auto-cb');
+        const chkCb = row.querySelector('.tpl-chk-cb');
+        const qtyInp = row.querySelector('.tpl-qty-inp');
+        autoCb.checked = !!autoMap[sid];
+        chkCb.checked = !!chkMap[sid];
+        qtyInp.value = autoMap[sid] || chkMap[sid] || 1;
+    });
+    const search = document.getElementById('tplSupplySearch');
+    if (search) { search.value = ''; filterTemplateSupplies(''); }
+    modal.classList.remove('hidden');
+}
+
+function filterTemplateSupplies(q) {
+    const term = (q || '').trim().toLowerCase();
+    document.querySelectorAll('#tplSuppliesBody .tpl-item-row').forEach(row => {
+        const hay = row.dataset.search || '';
+        row.style.display = (!term || hay.includes(term)) ? '' : 'none';
+    });
+}
 </script>
+
+<!-- Admin: Configure Auto-Fill & Procedure Checklist Modal -->
+<div id="editTemplateModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-fade">
+        <div class="bg-slate-900 text-white p-5 flex items-center justify-between flex-shrink-0">
+            <div>
+                <h3 class="font-bold text-base">Configure Auto-Fill &amp; Checklist Supplies</h3>
+                <p id="tplTreatmentTitle" class="text-xs text-teal-300 mt-0.5"></p>
+            </div>
+            <button onclick="document.getElementById('editTemplateModal').classList.add('hidden')" class="text-white/80 hover:text-white p-1 rounded-lg">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <form action="<?= BASE_URL ?>/index.php?page=treatment_save_templates" method="POST" class="flex-1 flex flex-col min-h-0">
+            <input type="hidden" name="treatment_id" id="tplTreatmentId">
+
+            <div class="p-4 border-b border-slate-100 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 flex-shrink-0">
+                <p class="text-[11px] text-slate-600"><strong>Auto-Fill:</strong> pre-checked automatically. <strong>Checklist:</strong> shown under optional form items.</p>
+                <input type="text" id="tplSupplySearch" oninput="filterTemplateSupplies(this.value)" placeholder="Filter supplies/equipment..."
+                       class="w-full sm:w-56 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs">
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-200">
+                            <th class="py-2 px-3">Supply / Equipment Item</th>
+                            <th class="py-2 px-3 text-center">Auto-Fill</th>
+                            <th class="py-2 px-3 text-center">Checklist</th>
+                            <th class="py-2 px-3 text-center">Default Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tplSuppliesBody" class="divide-y divide-slate-100">
+                        <?php foreach (($allSupplies ?? []) as $sup): ?>
+                            <tr class="tpl-item-row hover:bg-slate-50" data-supply-id="<?= (int)$sup['id'] ?>" data-search="<?= htmlspecialchars(strtolower($sup['item_code'] . ' ' . $sup['item_name'] . ' ' . ($sup['item_type'] ?? '') . ' ' . $sup['category'])) ?>">
+                                <td class="py-2 px-3">
+                                    <span class="font-semibold text-slate-900"><?= htmlspecialchars($sup['item_name']) ?></span>
+                                    <span class="ml-1 text-[10px] text-slate-400 font-mono">(<?= htmlspecialchars($sup['item_type'] ?? 'Consumable') ?> • <?= htmlspecialchars($sup['category']) ?>)</span>
+                                </td>
+                                <td class="py-2 px-3 text-center">
+                                    <input type="checkbox" name="auto_supply_ids[]" value="<?= (int)$sup['id'] ?>" class="tpl-auto-cb rounded text-teal-600"
+                                           onchange="if(this.checked) this.closest('tr').querySelector('.tpl-chk-cb').checked = false;">
+                                </td>
+                                <td class="py-2 px-3 text-center">
+                                    <input type="checkbox" name="checklist_supply_ids[]" value="<?= (int)$sup['id'] ?>" class="tpl-chk-cb rounded text-indigo-600"
+                                           onchange="if(this.checked) this.closest('tr').querySelector('.tpl-auto-cb').checked = false;">
+                                </td>
+                                <td class="py-2 px-3 text-center">
+                                    <input type="number" min="1" name="default_qtys[<?= (int)$sup['id'] ?>]" value="1" class="tpl-qty-inp w-14 p-1 bg-slate-50 border border-slate-200 rounded text-center font-mono text-xs">
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end space-x-2 flex-shrink-0">
+                <button type="button" onclick="document.getElementById('editTemplateModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">
+                    Cancel
+                </button>
+                <button type="submit" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg cursor-pointer">
+                    Save Template
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <!-- Admin: Verify & Approve Proposal Modal -->
 <div id="reviewProposalModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">

@@ -124,10 +124,27 @@ class Database {
                 self::$instance->exec("ALTER TABLE `patient_files` ADD COLUMN `document_type` ENUM('Contract', 'PDA Medical History', 'X-Ray', 'Other') NOT NULL DEFAULT 'Other' AFTER `file_type`");
             }
 
-            // 12. Ensure supplies supports item_type (Material vs Tool)
+            // 12. Ensure supplies supports 3-tier item_type (Consumable, Instrument, Equipment), is_perishable, old_qty, new_qty
             $itemTypeCol = self::$instance->query("SHOW COLUMNS FROM `supplies` LIKE 'item_type'")->fetch();
             if (!$itemTypeCol) {
-                self::$instance->exec("ALTER TABLE `supplies` ADD COLUMN `item_type` ENUM('Material', 'Tool') NOT NULL DEFAULT 'Material' AFTER `category`");
+                self::$instance->exec("ALTER TABLE `supplies` ADD COLUMN `item_type` ENUM('Consumable', 'Instrument', 'Equipment') NOT NULL DEFAULT 'Consumable' AFTER `category`");
+            } elseif (strpos((string)($itemTypeCol['Type'] ?? ''), "'Material'") !== false || strpos((string)($itemTypeCol['Type'] ?? ''), "'Tool'") !== false) {
+                self::$instance->exec("ALTER TABLE `supplies` MODIFY COLUMN `item_type` ENUM('Material', 'Tool', 'Consumable', 'Instrument', 'Equipment') NOT NULL DEFAULT 'Consumable'");
+                self::$instance->exec("UPDATE `supplies` SET `item_type` = 'Consumable' WHERE `item_type` = 'Material'");
+                self::$instance->exec("UPDATE `supplies` SET `item_type` = 'Instrument' WHERE `item_type` = 'Tool'");
+                self::$instance->exec("ALTER TABLE `supplies` MODIFY COLUMN `item_type` ENUM('Consumable', 'Instrument', 'Equipment') NOT NULL DEFAULT 'Consumable'");
+            }
+            $perishCol = self::$instance->query("SHOW COLUMNS FROM `supplies` LIKE 'is_perishable'")->fetch();
+            if (!$perishCol) {
+                self::$instance->exec("ALTER TABLE `supplies` ADD COLUMN `is_perishable` TINYINT(1) NOT NULL DEFAULT 1 AFTER `item_type`");
+                self::$instance->exec("ALTER TABLE `supplies` ADD COLUMN `old_qty` INT NULL DEFAULT NULL AFTER `current_stock`");
+                self::$instance->exec("ALTER TABLE `supplies` ADD COLUMN `new_qty` INT NULL DEFAULT NULL AFTER `old_qty`");
+            }
+
+            // Ensure treatments.unit_basis and wider treatment_name/category
+            $unitBasisCol = self::$instance->query("SHOW COLUMNS FROM `treatments` LIKE 'unit_basis'")->fetch();
+            if (!$unitBasisCol) {
+                self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `unit_basis` VARCHAR(50) NULL DEFAULT NULL AFTER `standard_price`");
             }
 
             // 13. Ensure dentist_commission_rules table exists & seed Dr. Zack, Dr. Sison, Dr. Marwa rules
@@ -185,10 +202,32 @@ class Database {
                 UNIQUE KEY `uniq_dentist_treatment` (`dentist_id`, `treatment_id`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
-            // 15. Ensure patient_supply_usage supports appointment_treatment_id link
+            // 15. Ensure patient_supply_usage supports appointment_treatment_id, request/issue lifecycle, and equipment return tracking
             $psuCol = self::$instance->query("SHOW COLUMNS FROM `patient_supply_usage` LIKE 'appointment_treatment_id'")->fetch();
             if (!$psuCol) {
                 self::$instance->exec("ALTER TABLE `patient_supply_usage` ADD COLUMN `appointment_treatment_id` INT NULL AFTER `appointment_id`");
+            }
+            $psuStatusCol = self::$instance->query("SHOW COLUMNS FROM `patient_supply_usage` LIKE 'status'")->fetch();
+            if (!$psuStatusCol) {
+                self::$instance->exec("ALTER TABLE `patient_supply_usage` ADD COLUMN `status` ENUM('pending', 'issued', 'returned', 'cancelled') NOT NULL DEFAULT 'issued' AFTER `quantity_used`");
+                self::$instance->exec("ALTER TABLE `patient_supply_usage` ADD COLUMN `requested_by` INT NULL AFTER `status`");
+                self::$instance->exec("ALTER TABLE `patient_supply_usage` ADD COLUMN `issued_by` INT NULL AFTER `requested_by`");
+                self::$instance->exec("ALTER TABLE `patient_supply_usage` ADD COLUMN `issued_at` TIMESTAMP NULL AFTER `issued_by`");
+                self::$instance->exec("ALTER TABLE `patient_supply_usage` ADD COLUMN `returned_at` TIMESTAMP NULL AFTER `issued_at`");
+            }
+
+            // 16. Ensure treatment_supply_templates has selection_mode for Auto-Fill vs Checklist Options
+            self::$instance->exec("CREATE TABLE IF NOT EXISTS `treatment_supply_templates` (
+                `id` INT AUTO_INCREMENT PRIMARY KEY,
+                `treatment_id` INT NOT NULL,
+                `supply_id` INT NOT NULL,
+                `default_qty` INT NOT NULL DEFAULT 1,
+                `selection_mode` ENUM('auto_checked', 'checklist_option') NOT NULL DEFAULT 'checklist_option',
+                UNIQUE KEY `uniq_trt_sup` (`treatment_id`, `supply_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            $tplModeCol = self::$instance->query("SHOW COLUMNS FROM `treatment_supply_templates` LIKE 'selection_mode'")->fetch();
+            if (!$tplModeCol) {
+                self::$instance->exec("ALTER TABLE `treatment_supply_templates` ADD COLUMN `selection_mode` ENUM('auto_checked', 'checklist_option') NOT NULL DEFAULT 'checklist_option' AFTER `default_qty`");
             }
         } catch (Throwable $e) {
             // Gracefully ignore if tables do not exist yet or privileges restricted

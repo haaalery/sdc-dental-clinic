@@ -1,7 +1,7 @@
 <?php
 /**
  * SDC Dental Care Management System
- * Inventory & Per-Patient Supply Usage Controller
+ * Inventory & Per-Patient Supply Usage / Request Fulfillment Controller
  */
 
 require_once __DIR__ . '/../config/session.php';
@@ -14,12 +14,33 @@ class InventoryController {
     public function index(): void {
         Session::requireRole(['assistant', 'admin']);
         $user = Session::user();
-        $branchId = ($user['role'] === 'admin')
+        $isAdmin = ($user['role'] === 'admin');
+        $branchId = $isAdmin
             ? (!empty($_GET['branch_id']) ? (int)$_GET['branch_id'] : null)
             : (!empty($user['branch_id']) ? (int)$user['branch_id'] : null);
-        $supplies = Supply::getAll();
+
+        $filterType = trim($_GET['type'] ?? '');
+        if (!in_array($filterType, ['Consumable', 'Instrument', 'Equipment'], true)) {
+            $filterType = null;
+        }
+
+        $supplies = Supply::getAll($filterType);
         $lowStock = Supply::getLowStock();
+        $pendingRequests = Supply::getPendingSupplyRequests($branchId);
         $pendingMaterialLogs = Supply::getAppointmentsNeedingMaterialLog($branchId);
+
+        // Enforce price privacy: strip unit_cost from non-Admin views
+        if (!$isAdmin) {
+            foreach ($supplies as &$s) {
+                unset($s['unit_cost']);
+            }
+            unset($s);
+            foreach ($lowStock as &$ls) {
+                unset($ls['unit_cost']);
+            }
+            unset($ls);
+        }
+
         require_once __DIR__ . '/../views/inventory/index.php';
     }
 
@@ -30,17 +51,26 @@ class InventoryController {
             exit;
         }
 
+        $user = Session::user();
+        $isAdmin = ($user['role'] === 'admin');
+
         try {
-            $itemType = in_array($_POST['item_type'] ?? '', ['Material', 'Tool'], true) ? $_POST['item_type'] : 'Material';
+            $itemType = Supply::normalizeItemType($_POST['item_type'] ?? 'Consumable');
+            $isPerishable = ($itemType === 'Consumable')
+                ? (isset($_POST['is_perishable']) ? (int)(bool)$_POST['is_perishable'] : 1)
+                : 0;
+
             $data = [
                 'item_code'       => trim($_POST['item_code'] ?? ''),
                 'item_name'       => trim($_POST['item_name'] ?? ''),
-                'category'        => trim($_POST['category'] ?? 'General'),
+                'category'        => trim($_POST['category'] ?? 'General Dental'),
                 'item_type'       => $itemType,
+                'is_perishable'   => $isPerishable,
                 'unit_of_measure' => trim($_POST['unit_of_measure'] ?? 'piece'),
                 'current_stock'   => (int)($_POST['current_stock'] ?? 0),
-                'reorder_level'   => (int)($_POST['reorder_level'] ?? 10),
-                'unit_cost'       => (float)($_POST['unit_cost'] ?? 0.00),
+                'reorder_level'   => (int)($_POST['reorder_level'] ?? 5),
+                // Only Admin may set unit_cost; Assistant always defaults to 0.00
+                'unit_cost'       => $isAdmin ? max(0.0, (float)($_POST['unit_cost'] ?? 0.00)) : 0.00,
                 'is_active'       => 1
             ];
 
@@ -49,9 +79,31 @@ class InventoryController {
             }
 
             Supply::create($data);
-            Session::flash('success', 'Dental supply added to catalog.');
+            Session::flash('success', 'Inventory item added to Mother Inventory.');
         } catch (Throwable $e) {
             Session::flash('error', $e->getMessage());
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=inventory');
+        exit;
+    }
+
+    /**
+     * Admin-only: Update inventory unit cost (hidden from Assistant & all other roles)
+     */
+    public function updateCost(): void {
+        Session::requireRole(['admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=inventory');
+            exit;
+        }
+
+        $id = (int)($_POST['supply_id'] ?? 0);
+        $unitCost = max(0.0, (float)($_POST['unit_cost'] ?? 0.00));
+
+        if ($id > 0) {
+            Supply::updateUnitCost($id, $unitCost);
+            Session::flash('success', 'Unit cost updated (Admin pricing only).');
         }
 
         header('Location: ' . BASE_URL . '/index.php?page=inventory');
@@ -74,7 +126,7 @@ class InventoryController {
 
             try {
                 $item = Supply::findById($id);
-                if ($item && (int)$item['current_stock'] <= (int)$item['reorder_level']) {
+                if ($item && Supply::isConsumable($item) && (int)$item['current_stock'] <= (int)$item['reorder_level']) {
                     $bId = !empty($item['branch_id']) ? (int)$item['branch_id'] : null;
                     Notification::sendToRole('assistant', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
                     Notification::sendToRole('admin', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
@@ -87,7 +139,119 @@ class InventoryController {
     }
 
     /**
-     * Record per-patient supply usage (supports single item or multi-item batch + procedure link)
+     * Assistant fulfills pending supply requests from Front Desk / Dentist.
+     * Consumables deduct from Mother Inventory; Instruments & Equipment log as Used/Checked Out without deducting.
+     */
+    public function fulfillRequests(): void {
+        Session::requireRole(['assistant', 'admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=inventory');
+            exit;
+        }
+
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $usageIds = $_POST['usage_ids'] ?? [];
+        $adjustedQuantities = $_POST['quantities'] ?? [];
+        $assistantUserId = (int)Session::user()['id'];
+
+        if (!$appointmentId) {
+            Session::flash('error', 'Missing appointment reference.');
+            header('Location: ' . BASE_URL . '/index.php?page=inventory');
+            exit;
+        }
+
+        try {
+            // If fulfill_all is set and usage_ids wasn't passed explicitly, grab all pending rows for this appointment
+            if (!empty($_POST['fulfill_all']) && empty($usageIds)) {
+                $pendingRows = Database::fetchAll(
+                    "SELECT id FROM patient_supply_usage WHERE appointment_id = ? AND status = 'pending'",
+                    [$appointmentId]
+                );
+                $usageIds = array_column($pendingRows, 'id');
+            }
+
+            $result = Supply::fulfillSupplyRequests(
+                $appointmentId,
+                is_array($usageIds) ? $usageIds : [],
+                is_array($adjustedQuantities) ? $adjustedQuantities : [],
+                $assistantUserId
+            );
+
+            $msgParts = [];
+            if ($result['consumables_deducted'] > 0) {
+                $msgParts[] = "{$result['consumables_deducted']} consumable(s) deducted from Mother Inventory";
+            }
+            if ($result['equipment_checked_out'] > 0) {
+                $msgParts[] = "{$result['equipment_checked_out']} instrument/equipment item(s) marked Used / Checked Out (stock retained)";
+            }
+            Session::flash('success', !empty($msgParts)
+                ? 'Request fulfilled: ' . implode(' & ', $msgParts) . '.'
+                : 'Selected supply requests updated.');
+
+            // Low-stock alerts strictly for Consumables
+            try {
+                $apt = Appointment::findById($appointmentId);
+                $bId = !empty($apt['branch_id']) ? (int)$apt['branch_id'] : null;
+                foreach ($result['issued_supply_ids'] as $sId) {
+                    $item = Supply::findById($sId);
+                    if ($item && Supply::isConsumable($item) && (int)$item['current_stock'] <= (int)$item['reorder_level']) {
+                        Notification::sendToRole('assistant', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
+                        Notification::sendToRole('admin', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
+                    }
+                }
+            } catch (Throwable $notifEx) {}
+        } catch (Throwable $e) {
+            Session::flash('error', 'Unable to fulfill supply request: ' . $e->getMessage());
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        exit;
+    }
+
+    /**
+     * Assistant marks a checked-out Instrument or Equipment as Returned / Sterilized
+     */
+    public function returnEquipment(): void {
+        Session::requireRole(['assistant', 'admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        $usageId = (int)($_POST['usage_id'] ?? 0);
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        if ($usageId > 0) {
+            Supply::markReturned($usageId, (int)Session::user()['id']);
+            Session::flash('success', 'Instrument/equipment marked as Returned & Sterilized.');
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        exit;
+    }
+
+    /**
+     * Cancel a pending supply request before Assistant fulfillment
+     */
+    public function cancelRequest(): void {
+        Session::requireRole(['assistant', 'admin', 'front_desk', 'dentist']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        $usageId = (int)($_POST['usage_id'] ?? 0);
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        if ($usageId > 0) {
+            Supply::cancelRequest($usageId);
+            Session::flash('success', 'Pending supply request cancelled.');
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        exit;
+    }
+
+    /**
+     * Direct per-patient supply usage / equipment checkout (Recorded by Assistant / Admin)
      */
     public function recordUsage(): void {
         Session::requireRole(['assistant', 'admin']);
@@ -102,7 +266,6 @@ class InventoryController {
         $notes = trim($_POST['notes'] ?? '');
         $recordedBy = Session::user()['id'];
 
-        // Build items list from batch arrays (supply_ids[] / quantities[]) or legacy single inputs
         $items = [];
         if (!empty($_POST['supply_ids']) && is_array($_POST['supply_ids'])) {
             $qtys = $_POST['quantities'] ?? [];
@@ -121,7 +284,7 @@ class InventoryController {
         }
 
         if (!$appointmentId || empty($items)) {
-            Session::flash('error', 'Please select at least one material/tool and enter a valid quantity.');
+            Session::flash('error', 'Please select at least one supply, instrument, or equipment item and enter a valid quantity.');
             header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
             exit;
         }
@@ -129,13 +292,12 @@ class InventoryController {
         try {
             $loggedIds = Supply::recordBatchUsage($appointmentId, $patientId, $items, $recordedBy, $appointmentTreatmentId, $notes);
             $count = count($loggedIds);
-            Session::flash('success', "Logged {$count} material/tool item(s) and updated inventory stock.");
+            Session::flash('success', "Logged {$count} item(s) (consumables deducted from stock; reusable equipment checked out).");
 
-            // Check if any logged item reached low stock threshold
             try {
                 foreach ($loggedIds as $sId) {
                     $item = Supply::findById($sId);
-                    if ($item && (int)$item['current_stock'] <= (int)$item['reorder_level']) {
+                    if ($item && Supply::isConsumable($item) && (int)$item['current_stock'] <= (int)$item['reorder_level']) {
                         $bId = !empty($item['branch_id']) ? (int)$item['branch_id'] : null;
                         Notification::sendToRole('assistant', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
                         Notification::sendToRole('admin', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
@@ -151,7 +313,7 @@ class InventoryController {
     }
 
     /**
-     * Assistant prepares default tools/materials for a selected procedure & auto-deducts from mother inventory
+     * Assistant prepares default tools/materials for a selected procedure & auto-deducts consumables
      */
     public function prepareProcedureTools(): void {
         Session::requireRole(['assistant', 'admin']);
@@ -181,13 +343,13 @@ class InventoryController {
                 $aptTrtId
             );
             $count = count($loggedIds);
-            Session::flash('success', "Prepared {$count} procedure tool/material item(s) and automatically deducted from clinic mother inventory.");
+            Session::flash('success', "Prepared {$count} procedure item(s): consumables deducted from Mother Inventory and equipment marked Used / Checked Out.");
 
             try {
                 $bId = !empty($apt['branch_id']) ? (int)$apt['branch_id'] : null;
                 foreach ($loggedIds as $sId) {
                     $item = Supply::findById($sId);
-                    if ($item && (int)$item['current_stock'] <= (int)$item['reorder_level']) {
+                    if ($item && Supply::isConsumable($item) && (int)$item['current_stock'] <= (int)$item['reorder_level']) {
                         Notification::sendToRole('assistant', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
                         Notification::sendToRole('admin', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
                     }
@@ -201,4 +363,3 @@ class InventoryController {
         exit;
     }
 }
-
