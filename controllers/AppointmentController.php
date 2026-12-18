@@ -242,7 +242,24 @@ class AppointmentController {
                 exit;
             }
 
+            $currentApt = Appointment::findById($id);
+            if ($currentApt && ($currentApt['status'] ?? '') === STATUS_COMPLETED && in_array($status, [STATUS_CANCELLED, STATUS_NO_SHOW], true)) {
+                Session::flash('error', 'Completed appointments cannot be cancelled.');
+                header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $id);
+                exit;
+            }
+
             Appointment::updateStatus($id, $status);
+
+            // Auto-cancel pending supply requests if appointment is cancelled
+            if ($status === STATUS_CANCELLED) {
+                try {
+                    Database::query(
+                        "UPDATE patient_supply_usage SET status = 'cancelled' WHERE appointment_id = ? AND status = 'pending'",
+                        [$id]
+                    );
+                } catch (Throwable $e) {}
+            }
 
             // Automatically generate or sync invoice if session is completed or in progress
             if (in_array($status, [STATUS_COMPLETED, STATUS_IN_PROGRESS])) {
@@ -274,6 +291,16 @@ class AppointmentController {
                     }
                 } elseif ($status === STATUS_COMPLETED) {
                     Notification::sendToRole('front_desk', 'billing', 'Procedure Completed', "{$pName}'s appointment is complete. Ready for invoice collection.", $aptUrl, $bId);
+                } elseif ($status === STATUS_CANCELLED) {
+                    if (!empty($apt['assigned_dentist_id'])) {
+                        $dentistUser = Database::fetchOne("SELECT user_id FROM dentists WHERE id = ?", [$apt['assigned_dentist_id']]);
+                        if ($dentistUser && !empty($dentistUser['user_id'])) {
+                            Notification::sendToUser((int)$dentistUser['user_id'], 'appointment', 'Appointment Cancelled', "{$pName} ({$apt['appointment_code']}) cancelled their appointment.", $aptUrl, $bId);
+                        }
+                    }
+                    if (!empty($apt['assigned_assistant_id'])) {
+                        Notification::sendToUser((int)$apt['assigned_assistant_id'], 'appointment', 'Appointment Cancelled', "{$pName} ({$apt['appointment_code']}) cancelled their appointment — no tool prep needed.", $aptUrl, $bId);
+                    }
                 }
             } catch (Throwable $notifEx) {}
 

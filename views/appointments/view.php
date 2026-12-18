@@ -7,6 +7,9 @@ $isAdmin = ($userRole === 'admin');
 $isDoctor = ($userRole === 'dentist');
 $isGuestOnly = empty($appointment['patient_id']);
 $isVisitCompleted = (($appointment['status'] ?? '') === STATUS_COMPLETED);
+$isVisitCancelled = (($appointment['status'] ?? '') === STATUS_CANCELLED);
+$isVisitLocked = ($isVisitCompleted || $isVisitCancelled);
+$lockLabel = $isVisitCancelled ? 'Visit Cancelled (Locked)' : 'Visit Completed (Locked)';
 
 $defaultDentistId = ($isDoctor && !empty($currentUser['dentist_id'])) 
     ? (int)$currentUser['dentist_id'] 
@@ -92,6 +95,14 @@ if (count($guestParts) === 2) {
             <a href="<?= BASE_URL ?>/index.php?page=appointment_status&id=<?= $appointment['id'] ?>&status=<?= STATUS_COMPLETED ?>" 
                class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
                 Complete Visit
+            </a>
+        <?php endif; ?>
+
+        <?php if (in_array($appointment['status'], [STATUS_PENDING, STATUS_CONFIRMED], true) && in_array($userRole, ['admin', 'front_desk'])): ?>
+            <a href="<?= BASE_URL ?>/index.php?page=appointment_status&id=<?= $appointment['id'] ?>&status=<?= STATUS_CANCELLED ?>" 
+               onclick="return confirm('Cancel this appointment? Pending supply requests for this visit will also be cancelled.');"
+               class="px-3.5 py-2 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-semibold rounded-xl shadow-xs transition">
+                Cancel Appointment
             </a>
         <?php endif; ?>
 
@@ -292,11 +303,11 @@ if (!$step1Done) {
 
             <!-- Assign / Reassign Form Toggle -->
             <?php if (in_array($userRole, ['admin', 'front_desk'])): ?>
-                <?php if ($isVisitCompleted): ?>
+                <?php if ($isVisitLocked): ?>
                     <div class="mt-4 pt-3 border-t border-slate-100">
                         <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-[11px] font-semibold flex items-center gap-2">
                             <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>Visit Completed — Dentist &amp; Assistant assignment locked.</span>
+                            <span><?= $lockLabel ?> — Dentist &amp; Assistant assignment locked.</span>
                         </div>
                     </div>
                 <?php elseif ($isGuestOnly): ?>
@@ -354,14 +365,14 @@ if (!$step1Done) {
             <?php endif; ?>
 
             <!-- Assigned Dental Assistant (#9) -->
-            <div class="mt-4 pt-3 border-t border-slate-100 space-y-2.5 text-xs <?= ($isVisitCompleted || $isGuestOnly) ? 'opacity-60' : '' ?>">
+            <div class="mt-4 pt-3 border-t border-slate-100 space-y-2.5 text-xs <?= ($isVisitLocked || $isGuestOnly) ? 'opacity-60' : '' ?>">
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                     <span class="text-[11px] text-slate-500 font-bold uppercase block">Assigned Assistant (Tool Prep)</span>
                     <span class="font-bold text-slate-900 text-sm">
                         <?= !empty($appointment['assigned_assistant_name']) ? htmlspecialchars($appointment['assigned_assistant_name']) : 'Not Yet Assigned' ?>
                     </span>
                 </div>
-                <?php if (in_array($userRole, ['admin', 'front_desk']) && !empty($assistants) && !$isVisitCompleted && !$isGuestOnly): ?>
+                <?php if (in_array($userRole, ['admin', 'front_desk']) && !empty($assistants) && !$isVisitLocked && !$isGuestOnly): ?>
                     <form action="<?= BASE_URL ?>/index.php?page=appointment_assign_assistant" method="POST" class="flex items-center gap-2">
                         <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
                         <select name="assigned_assistant_id" required class="flex-1 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
@@ -477,14 +488,14 @@ if (!$step1Done) {
     <!-- Right 2 Columns: Clinical Treatments Performed & Dental Supplies Consumed -->
     <div class="lg:col-span-2 space-y-6">
         <!-- Treatments Performed & Commission Calculation Section -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 <?= $isVisitCompleted ? 'bg-slate-50/70' : '' ?>">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 <?= $isVisitLocked ? 'bg-slate-50/70' : '' ?>">
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <div class="flex items-center gap-2">
                         <h3 class="text-base font-bold text-slate-900">Clinical Treatments Performed</h3>
-                        <?php if ($isVisitCompleted): ?>
+                        <?php if ($isVisitLocked): ?>
                             <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold uppercase flex items-center gap-1">
-                                <i data-lucide="lock" class="w-3 h-3"></i> Visit Completed (Locked)
+                                <i data-lucide="lock" class="w-3 h-3"></i> <?= $lockLabel ?>
                             </span>
                         <?php endif; ?>
                     </div>
@@ -501,7 +512,7 @@ if (!$step1Done) {
                             </button>
                         </form>
                     <?php endif; ?>
-                    <?php if (!$isVisitCompleted && !$isGuestOnly): ?>
+                    <?php if (!$isVisitLocked && !$isGuestOnly): ?>
                         <button onclick="document.getElementById('addTreatmentForm').classList.toggle('hidden')" 
                                 class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -511,7 +522,7 @@ if (!$step1Done) {
                 </div>
             </div>
 
-            <?php if ($isGuestOnly && !$isVisitCompleted): ?>
+            <?php if ($isGuestOnly && !$isVisitLocked): ?>
                 <div class="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold flex items-center gap-2">
                     <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0"></i>
                     <span>This patient is still an Online Guest. Register or link them as a Permanent Patient first before adding treatments.</span>
@@ -794,8 +805,8 @@ if (!$step1Done) {
                                     <?php endif; ?>
 
                                     <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                                        <?php if ($isVisitCompleted): ?>
-                                            <span class="text-slate-400 text-[10px] italic inline-flex items-center gap-1" title="Visit Completed — Locked">
+                                        <?php if ($isVisitLocked): ?>
+                                            <span class="text-slate-400 text-[10px] italic inline-flex items-center gap-1" title="<?= $lockLabel ?>">
                                                 <i data-lucide="lock" class="w-3 h-3"></i> Locked
                                             </span>
                                         <?php else: ?>
@@ -828,7 +839,7 @@ if (!$step1Done) {
                 </span>
             </div>
 
-            <?php if (($isDoctor || $isAdmin) && !$isVisitCompleted): ?>
+            <?php if (($isDoctor || $isAdmin) && !$isVisitLocked): ?>
                 <form action="<?= BASE_URL ?>/index.php?page=appointment_save_doctor_notes" method="POST" class="space-y-3">
                     <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
                     <textarea name="doctor_notes" rows="4"
@@ -886,14 +897,14 @@ if (!$step1Done) {
                             </button>
                         </form>
                     <?php endif; ?>
-                    <?php if ($canRequestSupplies && !$isVisitCompleted && !$isGuestOnly): ?>
+                    <?php if ($canRequestSupplies && !$isVisitLocked && !$isGuestOnly): ?>
                         <button type="button" onclick="document.getElementById('requestSupplyForm').classList.toggle('hidden')" 
                                 class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition cursor-pointer">
                             <i data-lucide="send" class="w-3.5 h-3.5"></i>
                             <span>Request Supplies / Equipment</span>
                         </button>
                     <?php endif; ?>
-                    <?php if ($canFulfillSupplies && !$isVisitCompleted && !$isGuestOnly): ?>
+                    <?php if ($canFulfillSupplies && !$isVisitLocked && !$isGuestOnly): ?>
                         <button type="button" onclick="document.getElementById('addSupplyUsageForm').classList.toggle('hidden')" 
                                 class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition cursor-pointer">
                             <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
@@ -904,7 +915,7 @@ if (!$step1Done) {
             </div>
 
             <!-- Front Desk / Dentist / Admin: Hybrid Auto-Fill + Manual Request Form -->
-            <?php if ($canRequestSupplies && !$isVisitCompleted && !$isGuestOnly): ?>
+            <?php if ($canRequestSupplies && !$isVisitLocked && !$isGuestOnly): ?>
             <div id="requestSupplyForm" class="hidden mb-6 p-4 bg-teal-50/40 border border-teal-200 rounded-xl">
                 <form action="<?= BASE_URL ?>/index.php?page=appointment_request_supplies" method="POST" class="space-y-3">
                     <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
