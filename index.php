@@ -168,6 +168,15 @@ switch ($page) {
     case 'admin_branch_toggle':
         (new AdminController())->toggleBranch();
         break;
+    case 'admin_staff':
+        (new AdminController())->staff();
+        break;
+    case 'admin_staff_store':
+        (new AdminController())->storeStaff();
+        break;
+    case 'admin_staff_toggle':
+        (new AdminController())->toggleStaffStatus();
+        break;
     case 'treatment_record_performed':
         (new TreatmentController())->recordPerformed();
         break;

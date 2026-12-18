@@ -196,5 +196,57 @@ class User {
         Database::query("UPDATE branches SET is_active = IF(is_active = 1, 0, 1) WHERE id = ?", [$branchId]);
         return true;
     }
+
+    public static function getStaffAccounts(): array {
+        return Database::fetchAll(
+            "SELECT u.*, b.branch_name
+             FROM users u
+             LEFT JOIN branches b ON u.branch_id = b.id
+             WHERE u.role IN ('front_desk', 'assistant')
+             ORDER BY u.role ASC, u.full_name ASC"
+        );
+    }
+
+    public static function createStaff(array $data): int {
+        $role = $data['role'] ?? '';
+        if (!in_array($role, ['front_desk', 'assistant'], true)) {
+            throw new Exception("Invalid staff role. Must be Receptionist (front_desk) or Dental Assistant (assistant).");
+        }
+
+        $existingUser = Database::fetch("SELECT id FROM users WHERE username = ?", [$data['username']]);
+        if ($existingUser) {
+            throw new Exception("Username '{$data['username']}' is already taken.");
+        }
+        if (!empty($data['email'])) {
+            $existingEmail = Database::fetch("SELECT id FROM users WHERE email = ?", [$data['email']]);
+            if ($existingEmail) {
+                throw new Exception("Email '{$data['email']}' is already registered.");
+            }
+        }
+
+        $hash = password_hash($data['password'], PASSWORD_BCRYPT);
+        Database::query(
+            "INSERT INTO users (branch_id, role, username, password_hash, full_name, email, phone, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 'active')",
+            [
+                !empty($data['branch_id']) ? (int)$data['branch_id'] : 1,
+                $role,
+                $data['username'],
+                $hash,
+                $data['full_name'],
+                !empty($data['email']) ? $data['email'] : null,
+                !empty($data['phone']) ? $data['phone'] : null,
+            ]
+        );
+        return (int) Database::lastInsertId();
+    }
+
+    public static function toggleStaffStatus(int $userId): bool {
+        Database::query(
+            "UPDATE users SET status = IF(status = 'active', 'inactive', 'active') WHERE id = ? AND role IN ('front_desk', 'assistant')",
+            [$userId]
+        );
+        return true;
+    }
 }
 

@@ -120,6 +120,12 @@ $userRole = Session::role();
                     <span>Register / Add Doctor</span>
                 </a>
 
+                <a href="<?= BASE_URL ?>/index.php?page=admin_staff" 
+                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium transition <?= $currentPage === 'admin_staff' ? 'bg-slate-900 text-white font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' ?>">
+                    <i data-lucide="users" class="w-4 h-4 <?= $currentPage === 'admin_staff' ? 'text-white' : 'text-slate-400' ?>"></i>
+                    <span>Register / Add Staff</span>
+                </a>
+
                 <a href="<?= BASE_URL ?>/index.php?page=admin_branches" 
                    class="flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium transition <?= $currentPage === 'admin_branches' ? 'bg-slate-900 text-white font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' ?>">
                     <i data-lucide="building-2" class="w-4 h-4 <?= $currentPage === 'admin_branches' ? 'text-white' : 'text-slate-400' ?>"></i>
