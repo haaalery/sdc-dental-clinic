@@ -233,7 +233,7 @@ if (!$step1Done) {
                         </div>
                     <?php endif; ?>
 
-                    <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 space-y-2">
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 space-y-2">
                         <div>
                             <strong>Online Guest Booking.</strong>
                             <?php if (!empty($appointment['notes']) && stripos($appointment['notes'], 'Returning Patient') !== false): ?>
@@ -291,9 +291,9 @@ if (!$step1Done) {
                 </div>
 
                 <?php if (!empty($appointment['reassignment_reason'])): ?>
-                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-                        <strong class="font-semibold block mb-0.5 flex items-center space-x-1">
-                            <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-600"></i>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs">
+                        <strong class="font-semibold block mb-0.5 flex items-center space-x-1 text-slate-900">
+                            <i data-lucide="info" class="w-3.5 h-3.5 text-slate-500"></i>
                             <span>Reassignment Note:</span>
                         </strong>
                         <p><?= htmlspecialchars($appointment['reassignment_reason']) ?></p>
@@ -312,8 +312,8 @@ if (!$step1Done) {
                     </div>
                 <?php elseif ($isGuestOnly): ?>
                     <div class="mt-4 pt-3 border-t border-slate-100">
-                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-start gap-2">
-                            <i data-lucide="user-x" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-medium flex items-start gap-2">
+                            <i data-lucide="user-x" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i>
                             <span>Guest booking: Register or link as a Permanent Patient first before assigning a dentist.</span>
                         </div>
                     </div>
@@ -440,12 +440,12 @@ if (!$step1Done) {
                         </span>
                     </div>
                     <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
-                        <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1">
-                            <div class="flex justify-between font-bold">
+                        <div class="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+                            <div class="flex justify-between font-semibold">
                                 <span>Previous Balance Carry-Over:</span>
-                                <span class="font-mono text-rose-700"><?= APP_CURRENCY ?><?= number_format($prevBalances['total_previous_balance'], 2) ?></span>
+                                <span class="font-mono text-rose-600"><?= APP_CURRENCY ?><?= number_format($prevBalances['total_previous_balance'], 2) ?></span>
                             </div>
-                            <div class="flex justify-between font-bold text-slate-900 border-t border-amber-200/70 pt-1">
+                            <div class="flex justify-between font-bold text-slate-900 border-t border-slate-200 pt-1">
                                 <span>Combined Balance Due:</span>
                                 <span class="font-mono"><?= APP_CURRENCY ?><?= number_format((float)$invoice['balance_amount'] + (float)$prevBalances['total_previous_balance'], 2) ?></span>
                             </div>
@@ -465,15 +465,15 @@ if (!$step1Done) {
                     No treatments billed yet. Invoice generates automatically once clinical procedures are performed.
                 </div>
                 <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
-                    <div class="mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1.5">
-                        <div class="flex justify-between font-bold">
+                    <div class="mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 space-y-1.5">
+                        <div class="flex justify-between font-semibold">
                             <span>Previous Balance Carry-Over:</span>
-                            <span class="font-mono text-rose-700"><?= APP_CURRENCY ?><?= number_format($prevBalances['total_previous_balance'], 2) ?></span>
+                            <span class="font-mono text-rose-600"><?= APP_CURRENCY ?><?= number_format($prevBalances['total_previous_balance'], 2) ?></span>
                         </div>
-                        <div class="flex flex-wrap gap-1.5 pt-1 border-t border-amber-200/70">
+                        <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200">
                             <?php foreach ($prevBalances['invoices'] as $prevInv): ?>
                                 <a href="<?= BASE_URL ?>/index.php?page=invoice_view&id=<?= (int)$prevInv['id'] ?>"
-                                   class="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-amber-200 rounded font-mono text-[10px] text-slate-700 hover:text-teal-700">
+                                   class="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-slate-200 rounded font-mono text-[10px] text-slate-700 hover:text-teal-700">
                                     <span><?= htmlspecialchars($prevInv['invoice_number']) ?></span>
                                     <strong class="text-rose-600"><?= APP_CURRENCY ?><?= number_format($prevInv['balance_amount'], 2) ?></strong>
                                 </a>
@@ -523,8 +523,8 @@ if (!$step1Done) {
             </div>
 
             <?php if ($isGuestOnly && !$isVisitLocked): ?>
-                <div class="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold flex items-center gap-2">
-                    <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-slate-500 shrink-0"></i>
                     <span>This patient is still an Online Guest. Register or link them as a Permanent Patient first before adding treatments.</span>
                 </div>
             <?php endif; ?>
@@ -916,7 +916,7 @@ if (!$step1Done) {
 
             <!-- Front Desk / Dentist / Admin: Hybrid Auto-Fill + Manual Request Form -->
             <?php if ($canRequestSupplies && !$isVisitLocked && !$isGuestOnly): ?>
-            <div id="requestSupplyForm" class="hidden mb-6 p-4 bg-teal-50/40 border border-teal-200 rounded-xl">
+            <div id="requestSupplyForm" class="hidden mb-6 p-4 bg-slate-50 border border-slate-200 rounded-xl">
                 <form action="<?= BASE_URL ?>/index.php?page=appointment_request_supplies" method="POST" class="space-y-3">
                     <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
 
@@ -1023,7 +1023,7 @@ if (!$step1Done) {
 
             <!-- Assistant / Admin: Pending Supply Requests Fulfillment Panel -->
             <?php if ($canFulfillSupplies && !empty($pendingSupplyRows)): ?>
-            <div class="mb-6 p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+            <div class="mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
                 <form action="<?= BASE_URL ?>/index.php?page=inventory_fulfill" method="POST" class="space-y-3">
                     <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">

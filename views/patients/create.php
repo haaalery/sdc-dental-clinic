@@ -41,7 +41,7 @@ $linkAppointmentId = $_GET['link_appointment_id'] ?? null;
         <form action="<?= BASE_URL ?>/index.php?page=patient_store" method="POST" class="space-y-6">
             <?php if ($linkAppointmentId): ?>
                 <input type="hidden" name="link_appointment_id" value="<?= htmlspecialchars($linkAppointmentId) ?>">
-                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700">
                     Registering guest patient from appointment #<?= htmlspecialchars($linkAppointmentId) ?>.
                 </div>
             <?php endif; ?>
@@ -95,7 +95,7 @@ $linkAppointmentId = $_GET['link_appointment_id'] ?? null;
                         <span class="text-[10px] text-teal-600 font-normal">Requested Field</span>
                     </label>
                     <input type="text" name="occupation" placeholder="e.g. Teacher, Engineer, Student"
-                           class="w-full px-3.5 py-2.5 bg-teal-50/40 border border-teal-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
                 </div>
             </div>
 

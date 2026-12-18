@@ -180,7 +180,7 @@ $activePeriod = $period ?? ($_GET['period'] ?? 'all');
 <!-- Add Expense Modal -->
 <div id="addExpenseModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden animate-fade">
-        <div class="bg-gradient-to-r from-rose-700 to-rose-600 text-white p-5 flex items-center justify-between">
+        <div class="bg-slate-900 text-white p-5 flex items-center justify-between">
             <h3 class="font-bold text-base">Record Operating Expense</h3>
             <button onclick="document.getElementById('addExpenseModal').classList.add('hidden')" class="text-white/80 hover:text-white p-1 rounded-lg">
                 <i data-lucide="x" class="w-5 h-5"></i>

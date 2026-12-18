@@ -141,7 +141,7 @@ $discStatus = $invoice['discount_status'] ?? 'none';
                 </div>
 
                 <?php if ($discStatus === 'pending'): ?>
-                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 space-y-2">
                         <p class="font-semibold">
                             Requested Discount:
                             <?= ($invoice['discount_type'] ?? 'fixed') === 'percent' ? number_format((float)$invoice['discount_value'], 2) . '%' : (APP_CURRENCY . number_format((float)$invoice['discount_value'], 2)) ?>
@@ -186,7 +186,7 @@ $discStatus = $invoice['discount_status'] ?? 'none';
         <?php endif; ?>
 
         <!-- Balance Card (Account Summary) -->
-        <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-5 text-white shadow-xs">
+        <div class="bg-slate-900 rounded-2xl p-5 text-white shadow-xs">
             <span class="text-xs uppercase font-bold text-slate-400">Account Summary</span>
             <div class="mt-3 space-y-2 text-xs">
                 <div class="flex justify-between text-slate-300">

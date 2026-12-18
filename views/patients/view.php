@@ -20,7 +20,7 @@ $activeTab = in_array($_GET['tab'] ?? '', $allowedTabs, true) ? $_GET['tab'] : '
 <!-- Header -->
 <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
     <div class="flex items-center space-x-4">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-teal-600 to-cyan-500 text-white font-bold text-xl flex items-center justify-center shadow-md shadow-teal-500/20 flex-shrink-0">
+        <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white font-bold text-xl flex items-center justify-center flex-shrink-0">
             <?= strtoupper(substr($patient['first_name'], 0, 1) . substr($patient['last_name'], 0, 1)) ?>
         </div>
         <div>
@@ -223,7 +223,7 @@ $activeTab = in_array($_GET['tab'] ?? '', $allowedTabs, true) ? $_GET['tab'] : '
                     <p class="text-rose-800 font-medium"><?= htmlspecialchars($patient['allergies'] ?: 'No known drug allergies reported.') ?></p>
                 </div>
 
-                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
                     <span class="font-bold text-amber-900 uppercase text-[10px] block mb-1">Systemic Medical History:</span>
                     <p class="text-amber-800"><?= htmlspecialchars($patient['medical_history'] ?: 'No systemic illnesses reported.') ?></p>
                 </div>
@@ -264,7 +264,7 @@ $activeTab = in_array($_GET['tab'] ?? '', $allowedTabs, true) ? $_GET['tab'] : '
         </div>
 
         <?php if (!empty($patient['medical_history_purged_at'])): ?>
-            <div class="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+            <div class="mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
                 <strong>Retention Notice:</strong> Previous medical history and clinical attachments were automatically purged on <?= date('M d, Y', strtotime($patient['medical_history_purged_at'])) ?> due to 3+ years of inactivity. Re-enter below if the patient has returned.
             </div>
         <?php endif; ?>
@@ -392,11 +392,11 @@ $activeTab = in_array($_GET['tab'] ?? '', $allowedTabs, true) ? $_GET['tab'] : '
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-[11px] font-bold text-rose-700 mb-1">Allergies (Drugs / Anesthesia / Latex)</label>
-                    <input type="text" name="allergies" value="<?= htmlspecialchars($patient['allergies'] ?? '') ?>" placeholder="None reported" class="w-full p-2.5 bg-rose-50/40 border border-rose-200 rounded-xl text-xs">
+                    <input type="text" name="allergies" value="<?= htmlspecialchars($patient['allergies'] ?? '') ?>" placeholder="None reported" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold text-amber-800 mb-1">Systemic Conditions (HPN, Diabetes, Heart, Asthma)</label>
-                    <input type="text" name="medical_history" value="<?= htmlspecialchars($patient['medical_history'] ?? '') ?>" placeholder="None reported" class="w-full p-2.5 bg-amber-50/40 border border-amber-200 rounded-xl text-xs">
+                    <input type="text" name="medical_history" value="<?= htmlspecialchars($patient['medical_history'] ?? '') ?>" placeholder="None reported" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                 </div>
             </div>
 

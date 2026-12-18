@@ -216,7 +216,7 @@ $isDentist = Session::hasRole(['dentist']);
 <?php if ($isAdmin): ?>
 <div id="addTreatmentModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden animate-fade">
-        <div class="bg-gradient-to-r from-teal-700 to-cyan-700 text-white p-5 flex items-center justify-between">
+        <div class="bg-slate-900 text-white p-5 flex items-center justify-between">
             <h3 id="trtModalTitle" class="font-bold text-base">Add New Treatment</h3>
             <button onclick="document.getElementById('addTreatmentModal').classList.add('hidden')" class="text-white/80 hover:text-white p-1 rounded-lg">
                 <i data-lucide="x" class="w-5 h-5"></i>
@@ -514,7 +514,7 @@ function filterTemplateSupplies(q) {
         </form>
 
         <!-- Decline Sub-Form -->
-        <form id="rejectReasonBox" action="<?= BASE_URL ?>/index.php?page=treatment_reject" method="POST" class="hidden px-6 pb-6 pt-3 bg-rose-50/70 border-t border-rose-200 space-y-3">
+        <form id="rejectReasonBox" action="<?= BASE_URL ?>/index.php?page=treatment_reject" method="POST" class="hidden px-6 pb-6 pt-3 bg-slate-50 border-t border-slate-200 space-y-3">
             <input type="hidden" name="id" id="rejId">
             <div>
                 <label class="block text-xs font-bold text-rose-800 uppercase mb-1">Reason for Declining (Optional)</label>
@@ -577,7 +577,7 @@ function filterTemplateSupplies(q) {
                           class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
             </div>
 
-            <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-800">
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-700">
                 Admin will verify the final fee and set the commission split rate before this treatment becomes active.
             </div>
 

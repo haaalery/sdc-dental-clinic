@@ -59,7 +59,7 @@ require_once __DIR__ . '/../layouts/header.php';
             </div>
 
             <!-- Preferred & Assigned Dentist (Explicit Interview Requirement) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 bg-teal-50/50 p-4 rounded-xl border border-teal-100">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-teal-900 mb-1.5">
                         Patient-Preferred Dentist

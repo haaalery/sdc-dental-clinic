@@ -17,7 +17,7 @@ require_once __DIR__ . '/../../config/session.php';
     <!-- Navbar -->
     <header class="bg-white border-b border-slate-200 py-4 px-6 md:px-12 flex items-center justify-between sticky top-0 z-30 shadow-xs">
         <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-600 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-teal-500/20">
+            <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white">
                 <i data-lucide="activity" class="w-6 h-6"></i>
             </div>
             <div>
@@ -36,7 +36,7 @@ require_once __DIR__ . '/../../config/session.php';
     <!-- Main Container -->
     <main class="flex-1 max-w-4xl mx-auto w-full p-4 md:p-8">
         <!-- Hero Banner -->
-        <div class="bg-gradient-to-r from-teal-700 via-teal-600 to-cyan-700 rounded-3xl p-8 md:p-10 text-white shadow-xl mb-8 relative overflow-hidden">
+        <div class="bg-slate-900 rounded-3xl p-8 md:p-10 text-white shadow-lg mb-8 relative overflow-hidden">
             <div class="relative z-10 max-w-xl">
                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-md mb-3">
                     Fast & Convenient Booking
