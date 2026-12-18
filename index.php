@@ -87,6 +87,12 @@ switch ($page) {
     case 'appointment_link_existing':
         (new AppointmentController())->linkExistingPatient();
         break;
+    case 'appointment_assign_assistant':
+        (new AppointmentController())->assignAssistant();
+        break;
+    case 'appointment_save_doctor_notes':
+        (new AppointmentController())->saveDoctorNotes();
+        break;
 
     // Patients EMR
     case 'patients':
@@ -215,6 +221,9 @@ switch ($page) {
         break;
     case 'inventory_record_usage':
         (new InventoryController())->recordUsage();
+        break;
+    case 'inventory_prepare_procedure':
+        (new InventoryController())->prepareProcedureTools();
         break;
 
     // Reports & Commissions

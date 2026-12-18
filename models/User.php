@@ -66,6 +66,23 @@ class User {
         return Database::fetchAll($sql, $params);
     }
 
+    /**
+     * Get all active dental assistants
+     */
+    public static function getAllAssistants(?int $branchId = null): array {
+        $sql = "SELECT u.id as user_id, u.username, u.full_name, u.email, u.phone, b.branch_name
+                FROM users u
+                LEFT JOIN branches b ON u.branch_id = b.id
+                WHERE u.role = 'assistant' AND u.status = 'active'";
+        $params = [];
+        if ($branchId) {
+            $sql .= " AND (u.branch_id = ? OR u.branch_id IS NULL)";
+            $params[] = $branchId;
+        }
+        $sql .= " ORDER BY u.full_name ASC";
+        return Database::fetchAll($sql, $params);
+    }
+
     public static function getDentistById(int $dentistId): ?array {
         return Database::fetch("SELECT d.id as dentist_id, d.license_no, d.specialization, d.default_commission_rate, 
                                        u.id as user_id, u.full_name, u.email, u.phone, u.branch_id, b.branch_name 

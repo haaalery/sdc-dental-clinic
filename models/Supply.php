@@ -173,5 +173,58 @@ class Supply {
                 ORDER BY a.appointment_date DESC, psu.id DESC";
         return Database::fetchAll($sql, [$patientId]);
     }
+
+    /**
+     * Get default tool/material templates for a specific treatment
+     */
+    public static function getTemplatesByTreatment(int $treatmentId): array {
+        return Database::fetchAll(
+            "SELECT tst.*, s.item_name, s.item_type, s.unit_of_measure, s.current_stock
+             FROM treatment_supply_templates tst
+             JOIN supplies s ON tst.supply_id = s.id
+             WHERE tst.treatment_id = ? AND s.is_active = 1
+             ORDER BY s.item_type DESC, s.item_name ASC",
+            [$treatmentId]
+        );
+    }
+
+    /**
+     * Get all treatment tool templates grouped cleanly for display
+     */
+    public static function getAllTemplatesSummary(): array {
+        $rows = Database::fetchAll(
+            "SELECT tst.treatment_id, s.item_name, s.item_type, s.unit_of_measure, tst.default_qty
+             FROM treatment_supply_templates tst
+             JOIN supplies s ON tst.supply_id = s.id
+             WHERE s.is_active = 1
+             ORDER BY tst.treatment_id ASC, s.item_name ASC"
+        );
+        $grouped = [];
+        foreach ($rows as $r) {
+            $tid = (int)$r['treatment_id'];
+            $grouped[$tid][] = $r;
+        }
+        return $grouped;
+    }
+
+    /**
+     * Assistant prepares default tools/materials for a procedure and auto-deducts from mother inventory
+     */
+    public static function prepareProcedureTools(int $appointmentId, ?int $patientId, int $treatmentId, int $assistantUserId, ?int $appointmentTreatmentId = null): array {
+        $templates = self::getTemplatesByTreatment($treatmentId);
+        if (empty($templates)) {
+            throw new Exception("No default tools/materials template is mapped for this procedure yet. Please log items manually below.");
+        }
+        $items = [];
+        foreach ($templates as $tpl) {
+            $items[] = [
+                'supply_id'     => (int)$tpl['supply_id'],
+                'quantity_used' => max(1, (int)$tpl['default_qty']),
+            ];
+        }
+        $trt = Database::fetch("SELECT treatment_name FROM treatments WHERE id = ?", [$treatmentId]);
+        $note = 'Assistant-prepared tools for ' . ($trt['treatment_name'] ?? 'procedure');
+        return self::recordBatchUsage($appointmentId, $patientId, $items, $assistantUserId, $appointmentTreatmentId, $note);
+    }
 }
 

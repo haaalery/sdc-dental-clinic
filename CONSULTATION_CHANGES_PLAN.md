@@ -59,19 +59,19 @@ Detailed analysis of the client consultation notes, organized by module and numb
 ## 3. Clinical Workflow: Doctor's Notes & Assistant Tool Preparation
 *(Notes: Add doctor's notes per every consultation · Dentist does NOT request tools; Assistant prepares them based on the procedure & auto-deducts from mother inventory · Assigned assistant per appointment)*
 
-### 8. [ ] Doctor's Notes Per Consultation
+### 8. [x] Doctor's Notes Per Consultation
 * **Client Note:** *Add doctor's notes per every consultation*
 * **Current Behavior:** Notes are only attached to individual performed treatment rows (`appointment_treatments.notes`), not per consultation/appointment overall.
 * **What Must Change:** Add a dedicated **Doctor's / Consultation Notes** field inside every appointment (saved per visit by the attending Dentist/Admin) and display it chronologically in the patient's **Treatment History** tab.
 * **Affected Areas:** `database/schema.sql`, `models/Appointment.php`, `controllers/AppointmentController.php`, `views/appointments/view.php`, `views/patients/view.php`
 
-### 9. [ ] Assigned Assistant Per Appointment
+### 9. [x] Assigned Assistant Per Appointment
 * **Client Note:** *Per appointment there should be an assistant who is preparing all tools that are needed for the procedure*
 * **Current Behavior:** Appointments store `preferred_dentist_id` and `assigned_dentist_id`, but have no assigned assistant field.
 * **What Must Change:** Add an **Assigned Assistant** field on each appointment (just like Attending Dentist) so every visit tracks which assistant prepared the tools and supplies for that procedure.
 * **Affected Areas:** `database/schema.sql`, `models/Appointment.php`, `controllers/AppointmentController.php`, `views/appointments/view.php`
 
-### 10. [ ] Assistant-Prepared Tools Based on Procedure & Auto-Deduct from Mother Inventory
+### 10. [x] Assistant-Prepared Tools Based on Procedure & Auto-Deduct from Mother Inventory
 * **Client Note:** *For tools to use in treatment, the dentist will not request for tools; the assistant will prepare it depending on the treatment or procedure and it will automatically deduct in the mother inventory*
 * **Current Behavior:** The Dentist currently has a standalone **Materials & Tools Request / Used** section (`?page=appointment_log_materials`) on `views/appointments/view.php`.
 * **What Must Change:** Remove the Dentist's **Materials & Tools Request / Used** form from the appointment view. Instead, map **default materials/tools per treatment/procedure** (or let the assigned Assistant prepare them based on the selected procedure) so that when prepared/logged, they **automatically deduct from the main ("mother") `inventory_items` inventory**.

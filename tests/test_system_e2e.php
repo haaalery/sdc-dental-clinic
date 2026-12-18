@@ -534,6 +534,37 @@ try {
         && $afterDocStats['day'] === ($beforeDocStats['day'] + 1),
         'Successful Patients summary accurately counts completed visits across Day, Week, Month, and Year', 'Reports');
 
+    // 18. Clinical Section 3: Doctor Notes, Assigned Assistant & Procedure Tool Prep Auto-Deduction
+    $astUser = Database::fetchOne("SELECT id FROM users WHERE role = 'assistant' AND status = 'active' LIMIT 1");
+    $astId = (int)($astUser['id'] ?? $adminId);
+    Appointment::assignAssistant($clinicAptId, $astId);
+    Appointment::saveDoctorNotes($clinicAptId, 'E2E Consultation Note: monitor tooth #36');
+    $aptSec3 = Appointment::findById($clinicAptId);
+    $tplTrtId = (int)Database::fetchValue("SELECT treatment_id FROM treatment_supply_templates LIMIT 1");
+    $prepStockOk = true;
+    if ($tplTrtId > 0) {
+        $tplItems = Supply::getTemplatesByTreatment($tplTrtId);
+        $beforeStocks = [];
+        foreach ($tplItems as $ti) {
+            $beforeStocks[(int)$ti['supply_id']] = (int)$ti['current_stock'];
+        }
+        $prepLoggedIds = Supply::prepareProcedureTools($clinicAptId, $patientId, $tplTrtId, $astId);
+        foreach ($tplItems as $ti) {
+            $sId = (int)$ti['supply_id'];
+            $afterSup = Supply::findById($sId);
+            if ((int)$afterSup['current_stock'] !== ($beforeStocks[$sId] - (int)$ti['default_qty'])) {
+                $prepStockOk = false;
+            }
+            // Restore stock & remove usage log
+            Database::query("UPDATE supplies SET current_stock = ? WHERE id = ?", [$beforeStocks[$sId], $sId]);
+        }
+        Database::query("DELETE FROM patient_supply_usage WHERE appointment_id = ? AND notes LIKE 'Assistant-prepared tools%'", [$clinicAptId]);
+    }
+    check((int)($aptSec3['assigned_assistant_id'] ?? 0) === $astId
+        && ($aptSec3['doctor_notes'] ?? '') === 'E2E Consultation Note: monitor tooth #36'
+        && $prepStockOk,
+        'Assigned Assistant, Doctor Consultation Notes, and Assistant procedure tool auto-deduction work cleanly', 'Clinical');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {

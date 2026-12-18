@@ -68,6 +68,7 @@ class Appointment {
                        b.branch_name, b.address as branch_address, b.contact_number as branch_phone,
                        u_pref.full_name as preferred_dentist_name,
                        u_asgn.full_name as assigned_dentist_name, d_asgn.license_no as assigned_license_no,
+                       u_ast.full_name as assigned_assistant_name,
                        i.id as invoice_id, i.invoice_number, i.total_amount, i.paid_amount, i.balance_amount, i.payment_status
                 FROM appointments a
                 LEFT JOIN patients p ON a.patient_id = p.id
@@ -76,6 +77,7 @@ class Appointment {
                 LEFT JOIN users u_pref ON d_pref.user_id = u_pref.id
                 LEFT JOIN dentists d_asgn ON a.assigned_dentist_id = d_asgn.id
                 LEFT JOIN users u_asgn ON d_asgn.user_id = u_asgn.id
+                LEFT JOIN users u_ast ON a.assigned_assistant_id = u_ast.id
                 LEFT JOIN billing_invoices i ON i.appointment_id = a.id
                 WHERE a.id = ?";
         return Database::fetch($sql, [$id]);
@@ -150,6 +152,22 @@ class Appointment {
                 SET assigned_dentist_id = ?, reassignment_reason = ? 
                 WHERE id = ?";
         Database::query($sql, [$newDentistId, $reason, $appointmentId]);
+        return true;
+    }
+
+    /**
+     * Assign a dental assistant responsible for preparing tools for this appointment
+     */
+    public static function assignAssistant(int $appointmentId, int $assistantUserId): bool {
+        Database::query("UPDATE appointments SET assigned_assistant_id = ? WHERE id = ?", [$assistantUserId, $appointmentId]);
+        return true;
+    }
+
+    /**
+     * Save attending doctor's consultation notes for an appointment
+     */
+    public static function saveDoctorNotes(int $appointmentId, string $doctorNotes): bool {
+        Database::query("UPDATE appointments SET doctor_notes = ? WHERE id = ?", [$doctorNotes !== '' ? $doctorNotes : null, $appointmentId]);
         return true;
     }
 

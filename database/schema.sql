@@ -125,7 +125,9 @@ CREATE TABLE `appointments` (
     `guest_phone` VARCHAR(30) NULL,
     `preferred_dentist_id` INT NULL,
     `assigned_dentist_id` INT NULL,
+    `assigned_assistant_id` INT NULL,
     `reassignment_reason` TEXT NULL,
+    `doctor_notes` TEXT NULL,
     `appointment_date` DATE NOT NULL,
     `appointment_time` TIME NOT NULL,
     `dental_concern` TEXT NOT NULL,
@@ -281,6 +283,17 @@ CREATE TABLE `patient_supply_usage` (
     FOREIGN KEY (`patient_id`) REFERENCES `patients`(`id`) ON DELETE SET NULL,
     FOREIGN KEY (`supply_id`) REFERENCES `supplies`(`id`),
     FOREIGN KEY (`recorded_by`) REFERENCES `users`(`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 13B. Default Tools & Materials Template per Procedure (Assistant Prep)
+CREATE TABLE IF NOT EXISTS `treatment_supply_templates` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `treatment_id` INT NOT NULL,
+    `supply_id` INT NOT NULL,
+    `default_qty` INT NOT NULL DEFAULT 1,
+    UNIQUE KEY `uniq_trt_sup` (`treatment_id`, `supply_id`),
+    FOREIGN KEY (`treatment_id`) REFERENCES `treatments`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`supply_id`) REFERENCES `supplies`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 14. Notifications Table

@@ -149,5 +149,56 @@ class InventoryController {
         header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
         exit;
     }
+
+    /**
+     * Assistant prepares default tools/materials for a selected procedure & auto-deducts from mother inventory
+     */
+    public function prepareProcedureTools(): void {
+        Session::requireRole(['assistant', 'admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=inventory');
+            exit;
+        }
+
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $treatmentId   = (int)($_POST['treatment_id'] ?? 0);
+        $aptTrtId      = !empty($_POST['appointment_treatment_id']) ? (int)$_POST['appointment_treatment_id'] : null;
+
+        if (!$appointmentId || !$treatmentId) {
+            Session::flash('error', 'Please select a procedure to prepare tools for.');
+            header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+            exit;
+        }
+
+        try {
+            $apt = Appointment::findById($appointmentId);
+            $patientId = !empty($apt['patient_id']) ? (int)$apt['patient_id'] : null;
+            $loggedIds = Supply::prepareProcedureTools(
+                $appointmentId,
+                $patientId,
+                $treatmentId,
+                (int)Session::user()['id'],
+                $aptTrtId
+            );
+            $count = count($loggedIds);
+            Session::flash('success', "Prepared {$count} procedure tool/material item(s) and automatically deducted from clinic mother inventory.");
+
+            try {
+                $bId = !empty($apt['branch_id']) ? (int)$apt['branch_id'] : null;
+                foreach ($loggedIds as $sId) {
+                    $item = Supply::findById($sId);
+                    if ($item && (int)$item['current_stock'] <= (int)$item['reorder_level']) {
+                        Notification::sendToRole('assistant', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
+                        Notification::sendToRole('admin', 'inventory', 'Low Stock Alert', "Item '{$item['item_name']}' is low in stock ({$item['current_stock']} {$item['unit_of_measure']} remaining).", BASE_URL . '/index.php?page=inventory', $bId);
+                    }
+                }
+            } catch (Throwable $notifEx) {}
+        } catch (Throwable $e) {
+            Session::flash('error', 'Unable to prepare procedure tools: ' . $e->getMessage());
+        }
+
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        exit;
+    }
 }
 

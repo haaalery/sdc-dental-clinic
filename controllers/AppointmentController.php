@@ -157,6 +157,8 @@ class AppointmentController {
         }
         $suppliesUsed = Supply::getUsageByAppointment($id);
         $availableSupplies = Supply::getActive();
+        $assistants = User::getAllAssistants();
+        $procedureTemplates = Supply::getAllTemplatesSummary();
 
         require_once __DIR__ . '/../views/appointments/view.php';
     }
@@ -473,6 +475,70 @@ class AppointmentController {
         $pt = Patient::findById($patientId);
         $code = $pt['patient_code'] ?? 'Patient';
         Session::flash('success', "Online booking linked cleanly to existing permanent patient ({$code}) without creating a duplicate.");
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        exit;
+    }
+
+    /**
+     * Assign a Dental Assistant to prepare tools/materials for an appointment
+     */
+    public function assignAssistant(): void {
+        Session::requireRole(['admin', 'front_desk']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $assistantId   = (int)($_POST['assigned_assistant_id'] ?? 0);
+
+        if (!$appointmentId || !$assistantId) {
+            Session::flash('error', 'Please select a dental assistant to assign.');
+            header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+            exit;
+        }
+
+        Appointment::assignAssistant($appointmentId, $assistantId);
+
+        try {
+            $apt = Appointment::findById($appointmentId);
+            $pName = !empty($apt['first_name']) ? ($apt['first_name'] . ' ' . $apt['last_name']) : ($apt['guest_name'] ?? 'Patient');
+            $bId = !empty($apt['branch_id']) ? (int)$apt['branch_id'] : null;
+            Notification::sendToUser(
+                $assistantId,
+                'inventory',
+                'Assigned to Prepare Procedure Tools',
+                "You are assigned to prepare tools & materials for {$pName} ({$apt['appointment_code']}).",
+                BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId,
+                $bId
+            );
+        } catch (Throwable $notifEx) {}
+
+        Session::flash('success', 'Dental Assistant assigned to appointment.');
+        header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
+        exit;
+    }
+
+    /**
+     * Save Doctor's Consultation Notes per Appointment
+     */
+    public function saveDoctorNotes(): void {
+        Session::requireRole(['dentist', 'admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        $appointmentId = (int)($_POST['appointment_id'] ?? 0);
+        $doctorNotes   = trim($_POST['doctor_notes'] ?? '');
+
+        if (!$appointmentId) {
+            header('Location: ' . BASE_URL . '/index.php?page=appointments');
+            exit;
+        }
+
+        Appointment::saveDoctorNotes($appointmentId, $doctorNotes);
+        Session::flash('success', "Doctor's consultation notes saved.");
         header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $appointmentId);
         exit;
     }

@@ -94,7 +94,7 @@ class Patient {
      */
     public static function getTreatmentHistory(int $patientId): array {
         $sql = "SELECT at.*, t.treatment_name, t.category, 
-                       a.appointment_code, a.appointment_date, a.dental_concern, a.status as appointment_status,
+                       a.appointment_code, a.appointment_date, a.dental_concern, a.doctor_notes as consultation_notes, a.status as appointment_status,
                        u.full_name as dentist_name, d.specialization as dentist_specialization,
                        b.branch_name
                 FROM appointment_treatments at

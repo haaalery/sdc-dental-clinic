@@ -443,6 +443,11 @@ $activeTab = in_array($_GET['tab'] ?? '', $allowedTabs, true) ? $_GET['tab'] : '
                                 </td>
                                 <td class="py-3 px-3 max-w-xs text-slate-700 font-medium">
                                     <?= htmlspecialchars($th['dental_concern']) ?>
+                                    <?php if (!empty($th['consultation_notes'])): ?>
+                                        <span class="block text-[11px] text-slate-500 font-normal mt-1">
+                                            <strong>Doctor's Note:</strong> <?= htmlspecialchars($th['consultation_notes']) ?>
+                                        </span>
+                                    <?php endif; ?>
                                 </td>
                                 <td class="py-3 px-3">
                                     <span class="font-bold text-slate-900 block"><?= htmlspecialchars($th['treatment_name']) ?></span>
