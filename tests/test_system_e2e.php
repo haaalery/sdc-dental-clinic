@@ -508,6 +508,29 @@ try {
     }
     check($foundSelf, 'Fuzzy duplicate matcher detects misspelled returning guest name before creating duplicate patient', 'Portal');
 
+    // 17. Reports: Successful Patients Count (Day / Week / Month / Year)
+    $beforeStats = Report::getSuccessfulPatientsSummary($branchId);
+    $statAptId = Appointment::create([
+        'branch_id'            => $branchId,
+        'patient_id'           => $patientId,
+        'preferred_dentist_id' => $dentistId,
+        'assigned_dentist_id'  => $dentistId,
+        'appointment_date'     => date('Y-m-d'),
+        'appointment_time'     => '16:00:00',
+        'dental_concern'       => 'E2E Successful Count Test',
+        'source'               => 'walk_in',
+        'status'               => 'confirmed',
+        'created_by'           => $adminId,
+    ]);
+    Appointment::updateStatus($statAptId, STATUS_COMPLETED);
+    $afterStats = Report::getSuccessfulPatientsSummary($branchId);
+    Database::query("DELETE FROM appointments WHERE id = ?", [$statAptId]);
+    check($afterStats['day'] === ($beforeStats['day'] + 1)
+        && $afterStats['week'] === ($beforeStats['week'] + 1)
+        && $afterStats['month'] === ($beforeStats['month'] + 1)
+        && $afterStats['year'] === ($beforeStats['year'] + 1),
+        'Successful Patients summary accurately counts completed visits across Day, Week, Month, and Year', 'Reports');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {

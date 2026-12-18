@@ -30,6 +30,7 @@ class ReportController {
         $activeTab = $_GET['tab'] ?? 'day';
 
         $summary = Report::getIncomeSummary($branchId);
+        $patientStats = Report::getSuccessfulPatientsSummary($branchId);
         $methodBreakdown = Report::getPaymentMethodBreakdown(date('Y-m-d'), $branchId);
         $branches = User::getAllBranches();
         $monthlyTrend = Report::getMonthlyTrend((int)date('Y'), $branchId);

@@ -22,6 +22,37 @@ $filterDate = $_GET['date'] ?? '';
     </div>
 </div>
 
+<!-- Successful Patients Summary (Visible to Receptionist & Admin) -->
+<?php if (!empty($patientStats) && is_array($patientStats)): ?>
+<div class="mb-6 bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+    <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center space-x-2">
+            <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Successful Patients (Completed Appointments)</h3>
+        </div>
+        <span class="text-[11px] text-slate-400">Day · Week · Month · Year</span>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="font-semibold text-slate-600">Today</span>
+            <span class="font-mono text-base font-extrabold text-slate-900"><?= (int)$patientStats['day'] ?></span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="font-semibold text-slate-600">This Week</span>
+            <span class="font-mono text-base font-extrabold text-slate-900"><?= (int)$patientStats['week'] ?></span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="font-semibold text-slate-600">This Month</span>
+            <span class="font-mono text-base font-extrabold text-slate-900"><?= (int)$patientStats['month'] ?></span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="font-semibold text-slate-600">This Year</span>
+            <span class="font-mono text-base font-extrabold text-slate-900"><?= (int)$patientStats['year'] ?></span>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
 <!-- Filters & Search Bar -->
 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mb-6">
     <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">

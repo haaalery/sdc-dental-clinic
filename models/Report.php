@@ -54,6 +54,43 @@ class Report {
     }
 
     /**
+     * Count Successful (Completed) Patient Visits for Day, Week, Month, and Year
+     */
+    public static function getSuccessfulPatientsSummary(?int $branchId = null): array {
+        $today = date('Y-m-d');
+        $branchFilter = "";
+        $params = [$today];
+        if ($branchId) {
+            $branchFilter = " AND branch_id = ?";
+            $params[] = $branchId;
+        }
+
+        $day = (int) Database::fetchValue(
+            "SELECT COUNT(*) FROM appointments WHERE status = 'completed' AND appointment_date = ? $branchFilter",
+            $params
+        );
+        $week = (int) Database::fetchValue(
+            "SELECT COUNT(*) FROM appointments WHERE status = 'completed' AND YEARWEEK(appointment_date, 1) = YEARWEEK(?, 1) $branchFilter",
+            $params
+        );
+        $month = (int) Database::fetchValue(
+            "SELECT COUNT(*) FROM appointments WHERE status = 'completed' AND YEAR(appointment_date) = YEAR(?) AND MONTH(appointment_date) = MONTH(?) $branchFilter",
+            array_merge([$today, $today], $branchId ? [$branchId] : [])
+        );
+        $year = (int) Database::fetchValue(
+            "SELECT COUNT(*) FROM appointments WHERE status = 'completed' AND YEAR(appointment_date) = YEAR(?) $branchFilter",
+            $params
+        );
+
+        return [
+            'day'   => $day,
+            'week'  => $week,
+            'month' => $month,
+            'year'  => $year,
+        ];
+    }
+
+    /**
      * Income breakdown by Payment Method (Cash, Online, Card)
      */
     public static function getPaymentMethodBreakdown(?string $date = null, ?int $branchId = null): array {

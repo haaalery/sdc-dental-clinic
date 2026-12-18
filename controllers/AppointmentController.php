@@ -44,6 +44,12 @@ class AppointmentController {
         $appointments = Appointment::getAll($filters);
         $dentists = User::getAllDentists();
         $branches = User::getAllBranches();
+        $patientStats = null;
+        if (in_array($user['role'], ['admin', 'front_desk'], true)) {
+            require_once __DIR__ . '/../models/Report.php';
+            $statBranchId = !empty($filters['branch_id']) ? (int)$filters['branch_id'] : null;
+            $patientStats = Report::getSuccessfulPatientsSummary($statBranchId);
+        }
 
         require_once __DIR__ . '/../views/appointments/index.php';
     }

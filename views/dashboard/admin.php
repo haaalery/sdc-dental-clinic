@@ -106,6 +106,35 @@ $branchId = $_GET['branch_id'] ?? null;
     </div>
 </div>
 
+<!-- Successful Patients Count (Day / Week / Month / Year) -->
+<div class="mb-8 bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div class="flex items-center space-x-2">
+            <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Successful Patients Served (Completed Visits)</h3>
+        </div>
+        <span class="text-[11px] text-slate-500">Tracked across Day, Week, Month, and Year</span>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-3.5 rounded-xl border <?= $activeTab === 'day' ? 'border-slate-900 bg-slate-50' : 'border-slate-200 bg-white' ?>">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Today</span>
+            <span class="text-2xl font-extrabold text-slate-900 mt-1 block"><?= (int)($patientStats['day'] ?? 0) ?></span>
+        </div>
+        <div class="p-3.5 rounded-xl border <?= $activeTab === 'week' ? 'border-slate-900 bg-slate-50' : 'border-slate-200 bg-white' ?>">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">This Week</span>
+            <span class="text-2xl font-extrabold text-slate-900 mt-1 block"><?= (int)($patientStats['week'] ?? 0) ?></span>
+        </div>
+        <div class="p-3.5 rounded-xl border <?= $activeTab === 'month' ? 'border-slate-900 bg-slate-50' : 'border-slate-200 bg-white' ?>">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">This Month</span>
+            <span class="text-2xl font-extrabold text-slate-900 mt-1 block"><?= (int)($patientStats['month'] ?? 0) ?></span>
+        </div>
+        <div class="p-3.5 rounded-xl border <?= $activeTab === 'year' ? 'border-slate-900 bg-slate-50' : 'border-slate-200 bg-white' ?>">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">This Year</span>
+            <span class="text-2xl font-extrabold text-slate-900 mt-1 block"><?= (int)($patientStats['year'] ?? 0) ?></span>
+        </div>
+    </div>
+</div>
+
 <!-- Income Breakdown by Payment Method (Cash, Online, Card) - Explicit Interview Requirement -->
 <div class="mb-8">
     <div class="flex items-center justify-between mb-4">
