@@ -1158,7 +1158,7 @@ $currentUser = Session::user();
                                         3/f, Unit 4, Centro Capital Bldg, Campaner St., Zamboanga City
                                     </p>
                                     <p class="inline-block px-2 py-0.5 bg-[#F7F6F2] border border-[#E5E1D8] text-[11px] font-medium text-stone-600 rounded-none">
-                                        (fronting Pasonanca Jeep Terminal)
+                                        (fronting Pasonanca Jeep Terminal, same building as Anytime Fitness)
                                     </p>
                                 </div>
 
@@ -1184,7 +1184,7 @@ $currentUser = Session::user();
                     <!-- 4. Bottom Solid Black Action & Directions Bar -->
                     <div class="bg-stone-950 text-white px-6 sm:px-7 py-4 border-t border-black flex flex-wrap items-center justify-between gap-3 rounded-none">
                         <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-stone-400">
-                            Mon - Sat &middot; 9:00 AM - 6:00 PM
+                            Mon - Sat &middot; 9:00 AM - 5:00 PM &middot; Sun Closed
                         </span>
                         <div class="flex items-center space-x-5">
                             <a href="https://www.google.com/maps/search/?api=1&query=Centro+Capital+Bldg+Campaner+St+Zamboanga+City"
@@ -1308,7 +1308,7 @@ $currentUser = Session::user();
                     <!-- 4. Bottom Solid Black Action & Directions Bar -->
                     <div class="bg-stone-950 text-white px-6 sm:px-7 py-4 border-t border-black flex flex-wrap items-center justify-between gap-3 rounded-none">
                         <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-stone-400">
-                            Mon - Sat &middot; 9:00 AM - 6:00 PM
+                            Mon - Sat &middot; 9:00 AM - 5:00 PM &middot; Sun Closed
                         </span>
                         <div class="flex items-center space-x-5">
                             <a href="https://www.google.com/maps/search/?api=1&query=Corner+Tugbungan+Rd+and+Morning+Breeze+Zamboanga+City"
@@ -1550,6 +1550,14 @@ $currentUser = Session::user();
                     <p class="text-xs sm:text-[13px] text-stone-400 leading-relaxed max-w-sm">
                         Gentle, evidence-based dentistry and modern clinical care across two accessible branches in Zamboanga City.
                     </p>
+                    <div class="space-y-1.5 text-[11px] font-mono text-stone-300">
+                        <p>Mon - Sat &middot; 9:00 AM - 5:00 PM &middot; Sunday Closed</p>
+                        <a href="mailto:sdcsmiledental@gmail.com"
+                            class="inline-flex items-center space-x-1.5 text-stone-200 hover:text-white underline underline-offset-4 transition">
+                            <i data-lucide="mail" class="w-3.5 h-3.5 text-stone-400"></i>
+                            <span>sdcsmiledental@gmail.com</span>
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Navigation -->
@@ -1587,7 +1595,7 @@ $currentUser = Session::user();
                         3/F, Unit 4, Centro Capital Bldg, Campaner St., Zamboanga City
                     </p>
                     <p class="text-[11px] text-stone-400">
-                        Fronting Pasonanca Jeep Terminal
+                        Fronting Pasonanca Jeep Terminal (same building as Anytime Fitness)
                     </p>
                     <div class="pt-1 flex flex-wrap items-center gap-4 text-xs">
                         <a href="tel:09658355595"
