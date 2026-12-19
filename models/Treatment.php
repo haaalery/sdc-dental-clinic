@@ -63,7 +63,7 @@ class Treatment {
             $data['fixed_commission_rate'] ?? 30.00,
             $data['description'] ?? null,
             isset($data['is_active']) ? (int)$data['is_active'] : 1,
-            isset($data['allows_monthly']) ? (int)$data['allows_monthly'] : 1
+            isset($data['allows_monthly']) ? (int)$data['allows_monthly'] : 0
         ]);
         return (int) Database::lastInsertId();
     }
@@ -121,7 +121,7 @@ class Treatment {
             $data['fixed_commission_rate'],
             $data['description'] ?? null,
             isset($data['is_active']) ? (int)$data['is_active'] : 1,
-            isset($data['allows_monthly']) ? (int)$data['allows_monthly'] : 1,
+            isset($data['allows_monthly']) ? (int)$data['allows_monthly'] : 0,
             $id
         ]);
         return true;

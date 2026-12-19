@@ -766,8 +766,8 @@ try {
         'Pack units converted to piece, dual Consumable & Perishable option sets/filters properly, and modal header shows Perishable badge', 'Inventory');
 
     // 18. Dynamic Monthly Toggle, Advance Payment Deduction & Next-Month Receipt Details
-    $toggledOff = Treatment::toggleMonthly($treatmentId);
     $toggledOn = Treatment::toggleMonthly($treatmentId);
+    $toggledOff = Treatment::toggleMonthly($treatmentId);
     $advPlanId = Invoice::createPaymentPlan([
         'patient_id'            => $patientId,
         'branch_id'             => $branchId,

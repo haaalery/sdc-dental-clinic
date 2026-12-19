@@ -113,7 +113,7 @@ CREATE TABLE `treatments` (
     `fixed_commission_rate` DECIMAL(5,2) NOT NULL DEFAULT 30.00,
     `description` TEXT,
     `is_active` TINYINT(1) DEFAULT 1,
-    `allows_monthly` TINYINT(1) NOT NULL DEFAULT 1,
+    `allows_monthly` TINYINT(1) NOT NULL DEFAULT 0,
     `approval_status` ENUM('approved', 'pending', 'rejected') NOT NULL DEFAULT 'approved',
     `proposed_by` INT NULL,
     `approved_by` INT NULL,

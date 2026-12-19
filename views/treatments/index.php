@@ -187,7 +187,7 @@ $isDentist = Session::hasRole(['dentist']);
                             <?php endif; ?>
                         </td>
                         <td class="py-3 px-4 text-center whitespace-nowrap">
-                            <?php $monthlyOn = !isset($t['allows_monthly']) || (int)$t['allows_monthly'] === 1; ?>
+                            <?php $monthlyOn = !empty($t['allows_monthly']) && (int)$t['allows_monthly'] === 1; ?>
                             <?php if ($isAdmin): ?>
                                 <form action="<?= BASE_URL ?>/index.php?page=treatment_toggle_monthly" method="POST" class="inline">
                                     <input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
@@ -287,7 +287,7 @@ $isDentist = Session::hasRole(['dentist']);
 
             <div class="flex flex-col space-y-2 pt-1">
                 <div class="flex items-center space-x-2">
-                    <input type="checkbox" name="allows_monthly" id="trtMonthly" value="1" checked class="rounded text-teal-600">
+                    <input type="checkbox" name="allows_monthly" id="trtMonthly" value="1" class="rounded text-teal-600">
                     <label for="trtMonthly" class="text-xs text-slate-700 font-medium">Allow Monthly Installment Plan (Toggle ON/OFF)</label>
                 </div>
                 <div class="flex items-center space-x-2">
@@ -319,7 +319,7 @@ function editTreatment(t) {
     document.getElementById('trtPrice').value = t.standard_price;
     document.getElementById('trtRate').value = parseFloat(t.fixed_commission_rate).toFixed(2);
     document.getElementById('trtDesc').value = t.description || '';
-    document.getElementById('trtMonthly').checked = (t.allows_monthly === undefined || t.allows_monthly == 1);
+    document.getElementById('trtMonthly').checked = (t.allows_monthly == 1);
     document.getElementById('trtActive').checked = t.is_active == 1;
 
     document.getElementById('addTreatmentModal').classList.remove('hidden');
