@@ -171,14 +171,14 @@ require_once __DIR__ . '/../layouts/header.php';
                             </td>
 
                             <td class="py-3 px-4 text-center whitespace-nowrap">
-                                <?php if ($isConfirmed): ?>
+                                <?php if ($isApproved || $isToRelease): ?>
                                     <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($rec['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($rec['dentist_name'])) ?>', <?= (float)$rec['actual_price'] ?>, <?= (float)$rec['commission_rate'] ?>, <?= (float)$rec['dentist_commission_amount'] ?>, <?= (float)$rec['clinic_share_amount'] ?>)" 
                                             class="inline-flex items-center space-x-1 px-2.5 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded-lg border border-slate-200 whitespace-nowrap transition">
                                         <i data-lucide="calculator" class="w-3 h-3"></i>
                                         <span>Formula</span>
                                     </button>
                                 <?php else: ?>
-                                    <span class="text-slate-400 text-[10px] italic">Awaiting Admin</span>
+                                    <span class="text-slate-400 text-[10px] italic">Unpaid</span>
                                 <?php endif; ?>
                             </td>
                         </tr>
