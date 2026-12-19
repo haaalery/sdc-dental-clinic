@@ -12,6 +12,7 @@ require_once __DIR__ . '/../models/Treatment.php';
 require_once __DIR__ . '/../models/Invoice.php';
 require_once __DIR__ . '/../models/Supply.php';
 require_once __DIR__ . '/../models/Notification.php';
+require_once __DIR__ . '/../models/Mailer.php';
 
 class AppointmentController {
     public function index(): void {
@@ -286,6 +287,8 @@ class AppointmentController {
                     }
                 } elseif ($status === STATUS_COMPLETED) {
                     Notification::sendToRole('front_desk', 'billing', 'Procedure Completed', "{$pName}'s appointment is complete. Ready for invoice collection.", $aptUrl, $bId);
+                } elseif ($status === STATUS_CONFIRMED && $apt) {
+                    Mailer::sendAppointmentConfirmed($apt);
                 }
             } catch (Throwable $notifEx) {}
 
@@ -465,6 +468,12 @@ class AppointmentController {
 
         $appointmentId = Appointment::createOnlineBooking($data);
         $appointment = Appointment::findById($appointmentId);
+        $bookingEmail = trim($_POST['email'] ?? '');
+        if ($appointment && filter_var($bookingEmail, FILTER_VALIDATE_EMAIL)) {
+            try {
+                Mailer::sendBookingReceived($appointment, $bookingEmail);
+            } catch (Throwable $mailEx) {}
+        }
 
         // Notification triggers for new online booking
         try {

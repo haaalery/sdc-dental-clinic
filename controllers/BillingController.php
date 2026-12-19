@@ -10,6 +10,7 @@ require_once __DIR__ . '/../models/Appointment.php';
 require_once __DIR__ . '/../models/Treatment.php';
 require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/Notification.php';
+require_once __DIR__ . '/../models/Mailer.php';
 
 class BillingController {
     public function index(): void {
@@ -92,6 +93,9 @@ class BillingController {
                 Notification::sendToRole('front_desk', 'billing', 'Payment Recorded', "Payment of " . APP_CURRENCY . number_format($amount, 2) . " recorded for {$invNum}.", $notifUrl, $bId);
                 if ($inv && ($inv['payment_status'] ?? '') === 'paid' && !empty($inv['appointment_id'])) {
                     Notification::sendToRole('admin', 'commission', 'Commission Splits To Release', "{$invNum} is now paid in full. Procedure commission splits are 'To Release' and awaiting your approval.", BASE_URL . '/index.php?page=appointment_view&id=' . (int)$inv['appointment_id'], $bId);
+                }
+                if ($rct = Invoice::getReceiptDetails($paymentId)) {
+                    Mailer::sendPaymentReceipt($rct);
                 }
             } catch (Throwable $notifEx) {}
 
@@ -264,6 +268,11 @@ class BillingController {
 
         try {
             $paymentId = Invoice::recordPlanInstallment($planId, $amount, $method, $ref, $userId, $notes);
+            try {
+                if ($rct = Invoice::getReceiptDetails($paymentId)) {
+                    Mailer::sendPaymentReceipt($rct);
+                }
+            } catch (Throwable $mailEx) {}
             Session::flash('success', 'Monthly installment of ' . APP_CURRENCY . number_format($amount, 2) . ' recorded! Receipt generated.');
             header('Location: ' . BASE_URL . '/index.php?page=receipt&id=' . $paymentId);
             exit;

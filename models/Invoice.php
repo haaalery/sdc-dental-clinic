@@ -574,7 +574,7 @@ class Invoice {
                        pp.plan_title, pp.total_contract_amount as plan_total_amount, pp.monthly_installment as plan_monthly_amount,
                        pp.down_payment as plan_down_payment, pp.advance_credit as plan_advance_credit, pp.next_due_date as plan_next_due_date, pp.start_date as plan_start_date,
                        pp.months_paid as plan_months_paid, pp.total_months as plan_total_months, pp.remaining_balance as plan_remaining_balance,
-                       pt.patient_code, pt.first_name, pt.middle_initial, pt.last_name, pt.phone as patient_phone, pt.occupation,
+                       pt.patient_code, pt.first_name, pt.middle_initial, pt.last_name, pt.phone as patient_phone, pt.email as patient_email, pt.occupation,
                        a.guest_name, a.guest_phone,
                        COALESCE(TRIM(CONCAT(pt.first_name, ' ', COALESCE(pt.middle_initial, ''), ' ', pt.last_name)), a.guest_name, 'Guest Patient') as display_patient_name,
                        b.branch_name, b.branch_code, b.address as branch_address, b.contact_number as branch_phone,

@@ -1429,13 +1429,23 @@ $currentUser = Session::user();
                         </div>
                     </div>
 
-                    <div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <!-- Phone Number -->
-                        <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
-                            Contact Phone Number <span class="text-rose-500">*</span>
-                        </label>
-                        <input type="tel" name="phone" required placeholder="e.g. 0917 123 4567"
-                            class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
+                        <div>
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
+                                Contact Phone Number <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="tel" name="phone" required placeholder="e.g. 0917 123 4567"
+                                class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
+                        </div>
+                        <!-- Optional Email for Confirmation -->
+                        <div>
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
+                                Email Address (Optional)
+                            </label>
+                            <input type="email" name="email" placeholder="For confirmation email"
+                                class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
