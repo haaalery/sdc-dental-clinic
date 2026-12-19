@@ -452,11 +452,11 @@ $currentUser = Session::user();
                     </div>
 
                     <h3 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-stone-950 tracking-tight leading-[1.1]">
-                        We believe visiting the dentist should feel calm, unhurried, and reassuring—where gentle care meets modern dentistry<span class="font-serif italic font-normal text-stone-500">.</span>
+                        We believe visiting the dentist should feel calm, unhurried, and reassuring &mdash; where gentle care meets modern dentistry<span class="font-serif italic font-normal text-stone-500">.</span>
                     </h3>
 
                     <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-stone-400 font-bold pt-2">
-                        SDC DENTAL CARE · ZAMBOANGA CITY
+                        SDC DENTAL CARE &middot; ZAMBOANGA CITY
                     </p>
                 </div>
 
@@ -476,7 +476,7 @@ $currentUser = Session::user();
                             Dentistry designed around your comfort, clarity, and lasting oral health.
                         </h4>
                         <p class="text-sm sm:text-base text-stone-700 leading-relaxed font-normal">
-                            Serving individuals and families across Zamboanga City from our Downtown and Tugbungan branches, SDC Dental Care was built to replace dental anxiety with genuine warmth. Every visit begins with listening—walking you through clear findings and conservative options that put your natural teeth first.
+                            Serving individuals and families across Zamboanga City from our Downtown and Tugbungan branches, SDC Dental Care was built to replace dental anxiety with genuine warmth. Every visit begins with listening &mdash; walking you through clear findings and conservative options that put your natural teeth first.
                         </p>
                         <p class="text-xs sm:text-sm text-stone-500 leading-relaxed font-normal">
                             From routine preventive cleanings and tooth-colored restorations to orthodontic braces and oral surgery, our attending dentists combine modern clinical techniques with an attentive, unhurried chairside approach.
@@ -583,7 +583,7 @@ $currentUser = Session::user();
             'category'    => 'Oral Surgery',
             'name'        => 'Tooth Extraction & Odontectomy',
             'description' => 'Atraumatic anterior/molar extractions and tiered third-molar surgical odontectomy performed under profound local anesthesia.',
-            'duration'    => '45–90 mins',
+            'duration'    => '45-90 mins',
             'comfort'     => 'Local Comfort',
             'inclusions'  => 'Simple, Complicated & Wisdom Tooth Surgery',
             'gallery'     => [
@@ -628,7 +628,7 @@ $currentUser = Session::user();
             'category'    => 'Veneers',
             'name'        => 'Aesthetic Dental Veneers',
             'description' => 'Direct composite and zirconium-reinforced veneers sculpted per tooth or full arch for bright, harmonious smile design.',
-            'duration'    => '60–90 mins',
+            'duration'    => '60-90 mins',
             'comfort'     => 'Smile Design',
             'inclusions'  => 'Direct Composite & Zirconium Veneers',
             'gallery'     => [
@@ -660,7 +660,7 @@ $currentUser = Session::user();
             'description' => 'Multi-cycle in-office whitening systems alongside titanium and zirconia dental implant rehabilitation.',
             'duration'    => '60 mins',
             'comfort'     => 'Enamel-Safe',
-            'inclusions'  => '1–3 Cycle Whitening & Dental Implants',
+            'inclusions'  => '1-3 Cycle Whitening & Dental Implants',
             'gallery'     => [
                 'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
                 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
@@ -712,7 +712,7 @@ $currentUser = Session::user();
                 <!-- Minimalist Navigation Controls -->
                 <div class="flex items-center space-x-5">
                     <span class="hidden sm:inline-block text-[11px] uppercase tracking-widest text-stone-500 font-mono">
-                        [ 01 — 09 ]
+                        [ 01 &mdash; 09 ]
                     </span>
                     <div class="flex items-center space-x-2">
                         <button id="sliderPrevBtn" aria-label="Previous treatment"
@@ -773,7 +773,7 @@ $currentUser = Session::user();
                     <span id="modalActiveCounter" class="font-semibold text-stone-800">VIEW 01 / 04</span>
                     <button type="button" onclick="closeProcedureModal()"
                         class="text-stone-500 hover:text-stone-950 font-bold uppercase tracking-wider text-xs flex items-center space-x-1 transition">
-                        <span>Close [✕]</span>
+                        <span>Close [&times;]</span>
                     </button>
                 </div>
             </div>
@@ -810,7 +810,7 @@ $currentUser = Session::user();
                         <p id="modalDescription"
                             class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-xl font-light mt-4 mb-6">
                             Professional in-clinic clinical bleaching engineered to gently lift deep enamel
-                            discoloration by up to 6–8 shades in a single sitting.
+                            discoloration by up to 6-8 shades in a single sitting.
                         </p>
 
                         <!-- Editorial Specifications Bar -->
@@ -1172,7 +1172,7 @@ $currentUser = Session::user();
                             <div class="flex items-start justify-between gap-4">
                                 <div>
                                     <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-stone-400 font-bold block mb-1">
-                                        CLINIC 1 · CITY PROPER
+                                        CLINIC 1 &middot; CITY PROPER
                                     </span>
                                     <h4 class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight uppercase leading-none">
                                         DOWNTOWN BRANCH
@@ -1222,7 +1222,7 @@ $currentUser = Session::user();
                     <!-- 4. Bottom Solid Black Action & Directions Bar -->
                     <div class="bg-stone-950 text-white px-6 sm:px-7 py-4 border-t border-black flex flex-wrap items-center justify-between gap-3 rounded-none">
                         <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-stone-400">
-                            Mon – Sat · 9:00 AM – 6:00 PM
+                            Mon - Sat &middot; 9:00 AM - 6:00 PM
                         </span>
                         <div class="flex items-center space-x-5">
                             <a href="https://www.google.com/maps/search/?api=1&query=Centro+Capital+Bldg+Campaner+St+Zamboanga+City"
@@ -1296,7 +1296,7 @@ $currentUser = Session::user();
                             <div class="flex items-start justify-between gap-4">
                                 <div>
                                     <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-stone-400 font-bold block mb-1">
-                                        CLINIC 2 · EAST COAST CORRIDOR
+                                        CLINIC 2 &middot; EAST COAST CORRIDOR
                                     </span>
                                     <h4 class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight uppercase leading-none">
                                         TUGBUNGAN BRANCH
@@ -1346,7 +1346,7 @@ $currentUser = Session::user();
                     <!-- 4. Bottom Solid Black Action & Directions Bar -->
                     <div class="bg-stone-950 text-white px-6 sm:px-7 py-4 border-t border-black flex flex-wrap items-center justify-between gap-3 rounded-none">
                         <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-stone-400">
-                            Mon – Sat · 9:00 AM – 6:00 PM
+                            Mon - Sat &middot; 9:00 AM - 6:00 PM
                         </span>
                         <div class="flex items-center space-x-5">
                             <a href="https://www.google.com/maps/search/?api=1&query=Corner+Tugbungan+Rd+and+Morning+Breeze+Zamboanga+City"
@@ -1431,7 +1431,7 @@ $currentUser = Session::user();
                         </div>
                         <div id="returningPatientCodeWrap" class="hidden">
                             <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1">
-                                Patient ID (Optional — e.g. PAT-2026-001)
+                                Patient ID (Optional - e.g. PAT-2026-001)
                             </label>
                             <input type="text" name="returning_patient_code" placeholder="PAT-2026-XXX (leave blank if forgotten)"
                                 class="w-full px-3.5 py-2 bg-white border border-[#DCD7CC] rounded-none text-xs font-mono text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-950 transition">
