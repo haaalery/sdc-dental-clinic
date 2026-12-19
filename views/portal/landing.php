@@ -150,7 +150,7 @@ $currentUser = Session::user();
             class="fixed top-0 left-0 w-full z-40 bg-white border-b border-stone-200 px-4 sm:px-8 lg:px-14 py-3.5 sm:py-4 flex items-center justify-between gap-3 transition-shadow duration-200 rounded-none">
             <!-- Brand with Official Logo -->
             <div class="flex items-center lg:pr-10 xl:pr-16 lg:border-r lg:border-stone-200/80 flex-shrink-0">
-                <a href="<?= BASE_URL ?>/index.php" id="brandLogoLink" onclick="handleBrandClick(event)"
+                <a href="<?= BASE_URL ?>/index.php" id="brandLogoLink" onclick="handleBrandClick(event)" ondblclick="goToStaffLogin(event)"
                     class="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer select-none group" title="Return to top">
                     <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care"
                         class="w-9 h-9 sm:w-10 sm:h-10 object-contain flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
@@ -185,12 +185,6 @@ $currentUser = Session::user();
                         <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
                         <span>Dashboard</span>
                     </a>
-                <?php else: ?>
-                    <a href="<?= BASE_URL ?>/index.php?page=login"
-                        class="hidden sm:inline-flex items-center space-x-1.5 uppercase font-mono text-[11px] font-bold tracking-wider text-stone-600 hover:text-black transition whitespace-nowrap">
-                        <i data-lucide="lock" class="w-3 h-3 text-stone-400"></i>
-                        <span>Staff Login</span>
-                    </a>
                 <?php endif; ?>
 
                 <a href="#booking-form" onclick="openBookingModal(event)"
@@ -221,12 +215,6 @@ $currentUser = Session::user();
                         class="flex-1 inline-flex items-center justify-center space-x-2 py-2.5 border border-stone-950 text-stone-950 font-mono text-[11px] font-bold uppercase tracking-wider rounded-none">
                         <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
                         <span>Dashboard</span>
-                    </a>
-                <?php else: ?>
-                    <a href="<?= BASE_URL ?>/index.php?page=login"
-                        class="flex-1 inline-flex items-center justify-center space-x-2 py-2.5 border border-stone-300 text-stone-800 font-mono text-[11px] font-bold uppercase tracking-wider rounded-none">
-                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                        <span>Staff Login</span>
                     </a>
                 <?php endif; ?>
                 <a href="#booking-form" onclick="toggleMobileLandingMenu(false); openBookingModal(event)"
@@ -1543,7 +1531,7 @@ $currentUser = Session::user();
 
                 <!-- Brand & Hours -->
                 <div class="sm:col-span-2 lg:col-span-4 space-y-5">
-                    <button type="button" onclick="handleBrandClick(event)" title="Return to top"
+                    <button type="button" onclick="handleBrandClick(event)" ondblclick="goToStaffLogin(event)" title="Return to top"
                         class="inline-flex items-center space-x-3 text-left group cursor-pointer select-none">
                         <img src="<?= BASE_URL ?>/assets/images/logo_mark_white.png" alt="SDC Logo"
                             class="w-9 h-9 object-contain flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
@@ -1679,6 +1667,18 @@ $currentUser = Session::user();
                 behavior: 'smooth'
             });
         }
+
+        function goToStaffLogin(event) {
+            if (event) event.preventDefault();
+            window.location.href = '<?= BASE_URL ?>/index.php?page=<?= $isLoggedIn ? 'dashboard' : 'login' ?>';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.shiftKey && (e.key === 'L' || e.key === 'l')) {
+                e.preventDefault();
+                goToStaffLogin();
+            }
+        });
 
         function toggleMobileLandingMenu(forceOpen) {
             const menu = document.getElementById('mobileLandingMenu');
