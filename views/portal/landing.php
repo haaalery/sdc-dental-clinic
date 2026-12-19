@@ -531,167 +531,103 @@ $currentUser = Session::user();
 
     <!-- Services & Treatments Section (Awwwards Contiguous Diagonal Slices) -->
     <?php
-    // Curated 9 signature disciplines representing our full PDF clinical catalog (without displaying pricing publicly)
-    $signatureCatalog = [
-        [
-            'code'        => 'TRT-060',
-            'category'    => 'Oral Prophylaxis',
-            'name'        => 'Oral Prophylaxis & Scaling',
-            'description' => 'Comprehensive ultrasonic scaling, stain removal, and gentle enamel polishing tailored for simple, moderate, severe, and orthodontic cases.',
-            'duration'    => '45 mins',
-            'comfort'     => 'Gentle Ultrasonic',
-            'inclusions'  => 'OP Ortho, Simple, Moderate & Severe',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85'
-            ],
+    $categoryGalleries = [
+        'Oral Prophylaxis' => [
+            'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-057',
-            'category'    => 'Restorative',
-            'name'        => 'Composite Restoration & Pasta',
-            'description' => 'Shade-matched light-cured composite restorations, laminate pasta, and diastema closure engineered for seamless natural tooth strength.',
-            'duration'    => '40 mins',
-            'comfort'     => 'Shade-Matched',
-            'inclusions'  => 'Surface Fillings, Laminate & Diastema',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Restorative' => [
+            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-038',
-            'category'    => 'Orthodontics & Braces',
-            'name'        => 'Orthodontic Braces & Aligners',
-            'description' => 'Full and single-arch metal braces, clear aligners, retainers, and monthly wire & elastic adjustments crafted for balanced alignment.',
-            'duration'    => 'Monthly Care',
-            'comfort'     => 'Custom Alignment',
-            'inclusions'  => 'Metal Braces, Clear Aligners & Retainers',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Oral Surgery' => [
+            'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-049',
-            'category'    => 'Oral Surgery',
-            'name'        => 'Tooth Extraction & Odontectomy',
-            'description' => 'Atraumatic anterior/molar extractions and tiered third-molar surgical odontectomy performed under profound local anesthesia.',
-            'duration'    => '45-90 mins',
-            'comfort'     => 'Local Comfort',
-            'inclusions'  => 'Simple, Complicated & Wisdom Tooth Surgery',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Orthodontics & Braces' => [
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-024',
-            'category'    => 'Endodontics',
-            'name'        => 'Root Canal Therapy & Endodontics',
-            'description' => 'Precision canal debridement, rotary instrumentation, and internal bleaching designed to preserve natural teeth comfortably.',
-            'duration'    => '75 mins',
-            'comfort'     => 'Tooth-Saving',
-            'inclusions'  => 'Canal Therapy & Internal Bleaching',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Veneers' => [
+            'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-004',
-            'category'    => 'Fixed Bridge & Crowns',
-            'name'        => 'Fixed Bridge & Ceramic Crowns',
-            'description' => 'Custom-fabricated Acrylic, Porcelain, EMAX, and Zirconia crowns and bridges built for lifelike translucency and durability.',
-            'duration'    => '60 mins',
-            'comfort'     => 'Precision Fit',
-            'inclusions'  => 'Acrylic, Porcelain, EMAX & Zirconia',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Fixed Bridge & Crowns' => [
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-020',
-            'category'    => 'Veneers',
-            'name'        => 'Aesthetic Dental Veneers',
-            'description' => 'Direct composite and zirconium-reinforced veneers sculpted per tooth or full arch for bright, harmonious smile design.',
-            'duration'    => '60-90 mins',
-            'comfort'     => 'Smile Design',
-            'inclusions'  => 'Direct Composite & Zirconium Veneers',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Removable Denture' => [
+            'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-014',
-            'category'    => 'Removable Denture',
-            'name'        => 'Removable & Flexible Dentures',
-            'description' => 'Partial and full Acrylic, Porcelain, Flexible, and Ivocap dentures plus professional relining for comfortable daily function.',
-            'duration'    => 'Custom Impressions',
-            'comfort'     => 'Bite Balanced',
-            'inclusions'  => 'Acrylic, Porcelain, Flexible & Ivocap',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Root Canal & Endodontics' => [
+            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-064',
-            'category'    => 'Whitening & Implants',
-            'name'        => 'Clinical Whitening & Implants',
-            'description' => 'Multi-cycle in-office whitening systems alongside titanium and zirconia dental implant rehabilitation.',
-            'duration'    => '60 mins',
-            'comfort'     => 'Enamel-Safe',
-            'inclusions'  => '1-3 Cycle Whitening & Dental Implants',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Whitening & Implants' => [
+            'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85'
         ],
     ];
+    $fallbackGallery = $categoryGalleries['Oral Prophylaxis'];
 
-    $trtByCode = [];
+    $groupedByCategory = [];
     foreach ($treatments as $tRow) {
-        $trtByCode[$tRow['treatment_code']] = $tRow;
+        $cat = trim((string)($tRow['category'] ?? 'General Dental')) ?: 'General Dental';
+        if (!isset($groupedByCategory[$cat])) {
+            $groupedByCategory[$cat] = [];
+        }
+        $groupedByCategory[$cat][] = $tRow;
     }
 
     $treatmentsData = [];
-    foreach ($signatureCatalog as $idx => $sig) {
-        $matched = $trtByCode[$sig['code']] ?? null;
+    $catIdx = 0;
+    foreach ($groupedByCategory as $catName => $catItems) {
+        $catIdx++;
+        $gallery = $categoryGalleries[$catName] ?? $fallbackGallery;
+        $firstItem = $catItems[0];
+        $procList = [];
+        foreach ($catItems as $ci) {
+            $procList[] = [
+                'code'       => $ci['treatment_code'],
+                'name'       => $ci['treatment_name'],
+                'unit_basis' => $ci['unit_basis'] ?? '',
+            ];
+        }
         $treatmentsData[] = [
-            'id'          => $matched['id'] ?? ($idx + 1),
-            'index'       => str_pad($idx + 1, 2, '0', STR_PAD_LEFT),
-            'code'        => $sig['code'],
-            'name'        => $sig['name'],
-            'category'    => $sig['category'],
-            'description' => $sig['description'],
-            'image'       => $sig['gallery'][0],
-            'gallery'     => $sig['gallery'],
-            'duration'    => $sig['duration'],
-            'comfort'     => $sig['comfort'],
-            'inclusions'  => $sig['inclusions'],
+            'id'          => (int)$firstItem['id'],
+            'index'       => str_pad((string)$catIdx, 2, '0', STR_PAD_LEFT),
+            'code'        => $firstItem['treatment_code'],
+            'name'        => $catName,
+            'category'    => count($catItems) . ' Procedures',
+            'description' => 'Explore all ' . count($catItems) . ' clinical procedures available under ' . $catName . ' at our Downtown and Tugbungan clinics.',
+            'image'       => $gallery[0],
+            'gallery'     => $gallery,
+            'duration'    => count($catItems) . ' Options',
+            'comfort'     => 'Gentle Care',
+            'inclusions'  => implode(', ', array_slice(array_column($procList, 'name'), 0, 2)) . (count($procList) > 2 ? ' +' . (count($procList) - 2) . ' more' : ''),
+            'procedures'  => $procList,
         ];
     }
+    $totalServiceSlices = count($treatmentsData);
     ?>
     <section id="services" class="py-24 bg-[#EFECE6] text-stone-900 overflow-hidden border-b border-[#E5E1D8] relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
@@ -704,15 +640,14 @@ $currentUser = Session::user();
                         Signature Treatments<span class="font-serif italic font-normal text-stone-500">.</span>
                     </h3>
                     <p class="text-stone-600 text-xs sm:text-sm mt-3 max-w-xl leading-relaxed">
-                        Nine focused dental disciplines across our Downtown and Tugbungan clinics. Hover across each slice to
-                        expand, or click any picture to open the full procedure lookbook.
+                        <?= $totalServiceSlices ?> dental disciplines powered directly by our live clinical catalog across Downtown and Tugbungan. Hover across each slice to expand, or click any picture to browse all procedures in that category.
                     </p>
                 </div>
 
                 <!-- Minimalist Navigation Controls -->
                 <div class="flex items-center space-x-5">
                     <span class="hidden sm:inline-block text-[11px] uppercase tracking-widest text-stone-500 font-mono">
-                        [ 01 &mdash; 09 ]
+                        [ 01 &mdash; <?= str_pad((string)$totalServiceSlices, 2, '0', STR_PAD_LEFT) ?> ]
                     </span>
                     <div class="flex items-center space-x-2">
                         <button id="sliderPrevBtn" aria-label="Previous treatment"
@@ -833,6 +768,16 @@ $currentUser = Session::user();
                                     LED Laser</span>
                             </div>
                         </div>
+
+                        <!-- Dynamic List of All Procedures in this Category -->
+                        <div class="mt-4 max-w-xl">
+                            <span class="block text-[10px] uppercase tracking-widest font-mono text-stone-500 mb-2">
+                                Available Procedures in This Discipline (Click to Inquire)
+                            </span>
+                            <div id="modalProceduresList"
+                                 class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-1">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -884,6 +829,23 @@ $currentUser = Session::user();
             if (duration) duration.innerText = t.duration;
             if (comfort) comfort.innerText = t.comfort;
             if (inclusions) inclusions.innerText = t.inclusions;
+
+            const procListEl = document.getElementById('modalProceduresList');
+            if (procListEl) {
+                procListEl.innerHTML = '';
+                const procs = Array.isArray(t.procedures) ? t.procedures : [];
+                procs.forEach((p) => {
+                    const itemBtn = document.createElement('button');
+                    itemBtn.type = 'button';
+                    itemBtn.className = 'text-left px-2.5 py-1.5 bg-white/80 hover:bg-stone-950 hover:text-white border border-stone-300 text-[11px] font-medium text-stone-800 transition flex items-center justify-between gap-2 cursor-pointer';
+                    itemBtn.innerHTML = `<span class="truncate">${p.name}</span><span class="text-[9px] font-mono opacity-60 flex-shrink-0">${p.code}</span>`;
+                    itemBtn.onclick = () => {
+                        closeProcedureModal();
+                        prefillConcern(p.name);
+                    };
+                    procListEl.appendChild(itemBtn);
+                });
+            }
 
             // Set the big image to the first photo of this procedure
             setBigImage(t.gallery[0], 0, t.gallery.length);
