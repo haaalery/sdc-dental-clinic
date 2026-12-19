@@ -300,7 +300,7 @@ $currentUser = Session::user();
                             <span>SMILES</span>
                             <span
                                 class="text-[8px] sm:text-[10px] font-mono font-bold tracking-[0.14em] sm:tracking-[0.2em] uppercase text-stone-500 leading-tight">
-                                GENTLE CARE &amp;<br>MODERN DENTISTRY
+                                PREMIUM DENTISTRY &amp;<br>EXPERT CARE
                             </span>
                         </span>
                     </h1>
@@ -309,10 +309,10 @@ $currentUser = Session::user();
                     <div class="max-w-[260px] sm:max-w-[295px] bg-white/80 sm:bg-transparent px-1 sm:px-0 py-0.5 sm:py-0">
                         <div class="w-6 h-[1.5px] bg-stone-400 mt-2.5 sm:mt-3 xl:mt-4 mb-1.5 sm:mb-2 xl:mb-2.5"></div>
                         <h3 class="text-[13px] sm:text-[15px] font-bold text-stone-950 tracking-tight leading-snug">
-                            Dentistry, designed around you.
+                            Modern Dentistry. Gentle Care.
                         </h3>
                         <p class="text-[11px] sm:text-[12.5px] text-stone-500 leading-relaxed mt-1 font-normal">
-                            Gentle care, modern techniques, and<br>personalized treatment for every smile.
+                            Right here in Zamboanga City&mdash;no need<br>to go elsewhere for a confident smile.
                         </p>
                     </div>
                 </div>
@@ -325,10 +325,10 @@ $currentUser = Session::user();
                         <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-700 transition-transform group-hover/approach:translate-x-0.5 group-hover/approach:-translate-y-0.5"></i>
                     </div>
                     <h4 class="text-base xl:text-[17px] font-bold text-stone-950 leading-[1.2] tracking-tight mt-2.5">
-                        Precision meets<br>comfort.
+                        Comfort meets<br>precision.
                     </h4>
                     <p class="text-[11px] text-stone-400 leading-relaxed mt-2 font-normal">
-                        Thoughtful dentistry.<br>Exceptional attention to detail.
+                        Modern &amp; advanced dentistry.<br>Tailored for your peace of mind.
                     </p>
                 </a>
 
@@ -452,7 +452,7 @@ $currentUser = Session::user();
                     </div>
 
                     <h3 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-stone-950 tracking-tight leading-[1.1]">
-                        We believe visiting the dentist should feel calm, unhurried, and reassuring &mdash; where gentle care meets modern dentistry<span class="font-serif italic font-normal text-stone-500">.</span>
+                        Modern dentistry, gentle care, and unhurried comfort &mdash; right here in Zamboanga City, so you never have to go elsewhere for a confident smile<span class="font-serif italic font-normal text-stone-500">.</span>
                     </h3>
 
                     <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-stone-400 font-bold pt-2">
@@ -1548,7 +1548,7 @@ $currentUser = Session::user();
                     </button>
 
                     <p class="text-xs sm:text-[13px] text-stone-400 leading-relaxed max-w-sm">
-                        Gentle, evidence-based dentistry and modern clinical care across two accessible branches in Zamboanga City.
+                        Premium, patient-first dental care with modern clinical precision &mdash; right here in Zamboanga City, so you never have to go elsewhere.
                     </p>
                     <div class="space-y-1.5 text-[11px] font-mono text-stone-300">
                         <p>Mon - Sat &middot; 9:00 AM - 5:00 PM &middot; Sunday Closed</p>
