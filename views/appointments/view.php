@@ -153,6 +153,33 @@ if (!$step1Done) {
     </div>
 </div>
 
+<?php if (!empty($previousDoctorNotes)): ?>
+    <div class="mb-6 bg-amber-50/80 border border-amber-200 border-l-4 border-l-amber-500 rounded-2xl p-4 shadow-xs">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center space-x-2">
+                <i data-lucide="file-text" class="w-4 h-4 text-amber-600"></i>
+                <span>Previous Doctor&rsquo;s Notes (Returning Patient Follow-Up)</span>
+            </h3>
+            <span class="text-[10px] font-mono font-semibold text-amber-700 bg-white border border-amber-200 px-2 py-0.5 rounded">
+                <?= count($previousDoctorNotes) ?> prior note<?= count($previousDoctorNotes) > 1 ? 's' : '' ?>
+            </span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-<?= min(3, count($previousDoctorNotes)) ?> gap-3">
+            <?php foreach ($previousDoctorNotes as $pNote): ?>
+                <div class="p-3 bg-white border border-amber-200/80 rounded-xl text-xs space-y-1">
+                    <div class="flex items-center justify-between text-[10px] font-mono text-slate-500">
+                        <span><?= htmlspecialchars($pNote['appointment_code']) ?> &middot; <?= date('M d, Y', strtotime($pNote['appointment_date'])) ?></span>
+                        <?php if (!empty($pNote['dentist_name'])): ?>
+                            <span class="font-semibold text-teal-700"><?= htmlspecialchars((stripos(trim($pNote['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $pNote['dentist_name']) ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <p class="text-slate-800 leading-relaxed whitespace-pre-line"><?= htmlspecialchars($pNote['doctor_notes']) ?></p>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+<?php endif; ?>
+
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
     <!-- Left Column: Patient & Dentist Info -->
     <div class="space-y-6">

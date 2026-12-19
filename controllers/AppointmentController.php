@@ -42,6 +42,19 @@ class AppointmentController {
         }
 
         $appointments = Appointment::getAll($filters);
+        foreach ($appointments as &$aptRow) {
+            if (($aptRow['status'] ?? '') === 'pending_confirmation') {
+                $prevNotes = Appointment::getPreviousDoctorNotes(
+                    !empty($aptRow['patient_id']) ? (int)$aptRow['patient_id'] : null,
+                    (int)$aptRow['id'],
+                    $aptRow['patient_phone'] ?? $aptRow['guest_phone'] ?? null,
+                    $aptRow['display_patient_name'] ?? $aptRow['guest_name'] ?? null,
+                    1
+                );
+                $aptRow['previous_doctor_note'] = $prevNotes[0] ?? null;
+            }
+        }
+        unset($aptRow);
         $dentists = User::getAllDentists();
         $branches = User::getAllBranches();
         $patientStats = null;
@@ -158,6 +171,16 @@ class AppointmentController {
             );
             $allPatientsForLink = Patient::getAll();
         }
+        $lookupPatientId = !empty($appointment['patient_id'])
+            ? (int)$appointment['patient_id']
+            : (!empty($possibleMatches[0]['id']) ? (int)$possibleMatches[0]['id'] : null);
+        $previousDoctorNotes = Appointment::getPreviousDoctorNotes(
+            $lookupPatientId,
+            $id,
+            $appointment['patient_phone'] ?? $appointment['guest_phone'] ?? null,
+            $appointment['guest_name'] ?? null,
+            3
+        );
         $suppliesUsed = Supply::getUsageByAppointment($id);
         $availableSupplies = Supply::getActive();
         $assistants = User::getAllAssistants();

@@ -158,6 +158,12 @@ $filterDate = $_GET['date'] ?? '';
                                 <p class="truncate" title="<?= htmlspecialchars($apt['dental_concern']) ?>">
                                     <?= htmlspecialchars($apt['dental_concern']) ?>
                                 </p>
+                                <?php if (!empty($apt['previous_doctor_note']['doctor_notes'])): ?>
+                                    <p class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 truncate"
+                                       title="<?= htmlspecialchars($apt['previous_doctor_note']['doctor_notes']) ?>">
+                                        <strong>Prior Dr. Note:</strong> <?= htmlspecialchars($apt['previous_doctor_note']['doctor_notes']) ?>
+                                    </p>
+                                <?php endif; ?>
                             </td>
                             <td class="py-3 px-4 whitespace-nowrap">
                                 <?php $asgnName = $apt['assigned_dentist_name'] ?? 'Not Assigned'; ?>

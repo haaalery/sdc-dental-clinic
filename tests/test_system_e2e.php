@@ -796,6 +796,25 @@ try {
         && (float)$runningBal['total_plan_balance'] >= 21000.00,
         'Dynamic allows_monthly toggle, advance credit auto-deduction (₱1,000 next due), receipt next-due schedule, and continuous running balance work cleanly', 'Billing');
 
+    // 19. Returning Patient Previous Doctor's Notes Surfaced on Approval
+    Appointment::saveDoctorNotes($clinicAptId, 'Follow-up next visit: check healing & bracket alignment');
+    $followUpAptId = Appointment::create([
+        'branch_id'            => $branchId,
+        'patient_id'           => $patientId,
+        'preferred_dentist_id' => $dentistId,
+        'assigned_dentist_id'  => $dentistId,
+        'appointment_date'     => date('Y-m-d', strtotime('+7 days')),
+        'appointment_time'     => '10:00:00',
+        'dental_concern'       => 'Follow-up check',
+        'source'               => 'online_portal',
+        'status'               => 'pending_confirmation',
+        'created_by'           => $adminId,
+    ]);
+    $prevNotesList = Appointment::getPreviousDoctorNotes($patientId, $followUpAptId);
+    Database::query("DELETE FROM appointments WHERE id = ?", [$followUpAptId]);
+    check(count($prevNotesList) >= 1 && str_contains($prevNotesList[0]['doctor_notes'], 'check healing & bracket alignment'),
+        'Returning patient previous doctor consultation notes surface on new pending_confirmation appointment', 'Appointments');
+
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
 } finally {

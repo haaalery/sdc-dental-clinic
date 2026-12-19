@@ -172,6 +172,54 @@ class Appointment {
     }
 
     /**
+     * Fetch previous appointments' doctor_notes for a returning patient (or matched guest)
+     */
+    public static function getPreviousDoctorNotes(?int $patientId, ?int $excludeAppointmentId = null, ?string $guestPhone = null, ?string $guestName = null, int $limit = 3): array {
+        $params = [];
+        $whereParts = [];
+
+        if ($patientId && $patientId > 0) {
+            $whereParts[] = "a.patient_id = ?";
+            $params[] = $patientId;
+        } else {
+            $cleanPhone = preg_replace('/\D+/', '', (string)$guestPhone);
+            if ($cleanPhone !== '' && strlen($cleanPhone) >= 7) {
+                $whereParts[] = "(REPLACE(REPLACE(REPLACE(COALESCE(a.guest_phone, ''), '-', ''), ' ', ''), '+', '') LIKE ? OR REPLACE(REPLACE(REPLACE(COALESCE(p.phone, ''), '-', ''), ' ', ''), '+', '') LIKE ?)";
+                $params[] = '%' . substr($cleanPhone, -10) . '%';
+                $params[] = '%' . substr($cleanPhone, -10) . '%';
+            }
+            $cleanName = trim((string)$guestName);
+            if ($cleanName !== '') {
+                $whereParts[] = "(LOWER(TRIM(COALESCE(a.guest_name, ''))) = LOWER(?) OR LOWER(TRIM(CONCAT(COALESCE(p.first_name, ''), ' ', COALESCE(p.last_name, '')))) = LOWER(?))";
+                $params[] = $cleanName;
+                $params[] = $cleanName;
+            }
+        }
+
+        if (empty($whereParts)) {
+            return [];
+        }
+
+        $sql = "SELECT a.id, a.appointment_code, a.appointment_date, a.dental_concern, a.doctor_notes,
+                       u.full_name as dentist_name
+                FROM appointments a
+                LEFT JOIN patients p ON a.patient_id = p.id
+                LEFT JOIN dentists d ON a.assigned_dentist_id = d.id
+                LEFT JOIN users u ON d.user_id = u.id
+                WHERE (" . implode(' OR ', $whereParts) . ")
+                  AND a.doctor_notes IS NOT NULL
+                  AND TRIM(a.doctor_notes) <> ''";
+
+        if ($excludeAppointmentId && $excludeAppointmentId > 0) {
+            $sql .= " AND a.id <> ?";
+            $params[] = $excludeAppointmentId;
+        }
+
+        $sql .= " ORDER BY a.appointment_date DESC, a.id DESC LIMIT " . max(1, (int)$limit);
+        return Database::fetchAll($sql, $params);
+    }
+
+    /**
      * Update appointment status
      */
     public static function updateStatus(int $id, string $status): bool {
