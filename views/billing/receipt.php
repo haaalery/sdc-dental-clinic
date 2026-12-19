@@ -202,6 +202,23 @@ require_once __DIR__ . '/../../config/session.php';
                 <span>REMAINING BALANCE DUE:</span>
                 <span><?= APP_CURRENCY ?><?= number_format($remBal, 2) ?></span>
             </div>
+            <?php if (!empty($receipt['payment_plan_id']) && (float)($receipt['plan_remaining_balance'] ?? 0) > 0): ?>
+                <?php
+                    $advCredit = (float)($receipt['plan_advance_credit'] ?? 0);
+                    $nextDueAmt = (float)($receipt['plan_next_due_amount'] ?? 0);
+                    $nextDueDate = !empty($receipt['plan_next_due_date']) ? date('M d, Y', strtotime($receipt['plan_next_due_date'])) : 'Next Visit';
+                ?>
+                <?php if ($advCredit > 0): ?>
+                    <div class="flex justify-between text-[11px] font-semibold text-teal-700">
+                        <span>ADVANCE CREDIT APPLIED:</span>
+                        <span><?= APP_CURRENCY ?><?= number_format($advCredit, 2) ?></span>
+                    </div>
+                <?php endif; ?>
+                <div class="flex justify-between text-[11px] font-bold text-slate-800 pt-1 border-t border-dashed border-slate-200">
+                    <span>NEXT MONTH DUE (<?= htmlspecialchars($nextDueDate) ?>):</span>
+                    <span><?= APP_CURRENCY ?><?= number_format($nextDueAmt, 2) ?></span>
+                </div>
+            <?php endif; ?>
             <?php if (!empty($receipt['previous_balance']) && (float)$receipt['previous_balance'] > 0): ?>
                 <div class="flex justify-between text-[11px] font-bold text-amber-700">
                     <span>PRIOR BALANCE CARRIED OVER:</span>

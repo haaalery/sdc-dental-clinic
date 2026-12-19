@@ -156,6 +156,7 @@ $isDentist = Session::hasRole(['dentist']);
                     <th class="py-3 px-4 whitespace-nowrap">Treatment Name</th>
                     <th class="py-3 px-4 whitespace-nowrap">Category</th>
                     <th class="py-3 px-4 text-right whitespace-nowrap">Standard Fee</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">Monthly</th>
                     <th class="py-3 px-4 text-center whitespace-nowrap">Status</th>
                     <?php if ($isAdmin): ?>
                         <th class="py-3 px-4 text-center whitespace-nowrap">Action</th>
@@ -183,6 +184,22 @@ $isDentist = Session::hasRole(['dentist']);
                             <?= APP_CURRENCY ?><?= number_format($t['standard_price'], 2) ?>
                             <?php if (!empty($t['unit_basis'])): ?>
                                 <span class="block text-[10px] font-normal text-slate-400"><?= htmlspecialchars($t['unit_basis']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <?php $monthlyOn = !isset($t['allows_monthly']) || (int)$t['allows_monthly'] === 1; ?>
+                            <?php if ($isAdmin): ?>
+                                <form action="<?= BASE_URL ?>/index.php?page=treatment_toggle_monthly" method="POST" class="inline">
+                                    <input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
+                                    <button type="submit" title="Toggle Monthly Payment Eligibility"
+                                            class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border transition cursor-pointer <?= $monthlyOn ? 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100' : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200' ?>">
+                                        <?= $monthlyOn ? 'ON' : 'OFF' ?>
+                                    </button>
+                                </form>
+                            <?php else: ?>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold <?= $monthlyOn ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-400' ?>">
+                                    <?= $monthlyOn ? 'Monthly' : 'One-Time' ?>
+                                </span>
                             <?php endif; ?>
                         </td>
                         <td class="py-3 px-4 text-center whitespace-nowrap">
@@ -268,9 +285,15 @@ $isDentist = Session::hasRole(['dentist']);
                           class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
             </div>
 
-            <div class="flex items-center space-x-2 pt-1">
-                <input type="checkbox" name="is_active" id="trtActive" value="1" checked class="rounded text-teal-600">
-                <label for="trtActive" class="text-xs text-slate-700">Active and available for treatment recording</label>
+            <div class="flex flex-col space-y-2 pt-1">
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" name="allows_monthly" id="trtMonthly" value="1" checked class="rounded text-teal-600">
+                    <label for="trtMonthly" class="text-xs text-slate-700 font-medium">Allow Monthly Installment Plan (Toggle ON/OFF)</label>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" name="is_active" id="trtActive" value="1" checked class="rounded text-teal-600">
+                    <label for="trtActive" class="text-xs text-slate-700">Active and available for treatment recording</label>
+                </div>
             </div>
 
             <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100">
@@ -296,6 +319,7 @@ function editTreatment(t) {
     document.getElementById('trtPrice').value = t.standard_price;
     document.getElementById('trtRate').value = parseFloat(t.fixed_commission_rate).toFixed(2);
     document.getElementById('trtDesc').value = t.description || '';
+    document.getElementById('trtMonthly').checked = (t.allows_monthly === undefined || t.allows_monthly == 1);
     document.getElementById('trtActive').checked = t.is_active == 1;
 
     document.getElementById('addTreatmentModal').classList.remove('hidden');

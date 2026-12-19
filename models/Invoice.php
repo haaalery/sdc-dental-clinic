@@ -62,6 +62,16 @@ class Invoice {
         $subtotal = round($originalFeeTotal + $additionalFeeTotal, 2);
 
         $existing = self::findByAppointment($appointmentId);
+        $autoPlanId = null;
+        if (!empty($appointment['patient_id']) && $originalFeeTotal > 0) {
+            $activePlan = Database::fetch(
+                "SELECT id FROM patient_payment_plans WHERE patient_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1",
+                [(int)$appointment['patient_id']]
+            );
+            if ($activePlan) {
+                $autoPlanId = (int)$activePlan['id'];
+            }
+        }
 
         if ($existing) {
             // Preserve approved discount; unapproved (pending/rejected/none) discounts do not reduce balance
@@ -81,6 +91,7 @@ class Invoice {
 
             $sql = "UPDATE billing_invoices 
                     SET patient_id = COALESCE(?, patient_id),
+                        payment_plan_id = COALESCE(payment_plan_id, ?),
                         original_fee_total = ?,
                         additional_fee_total = ?,
                         subtotal = ?,
@@ -91,6 +102,7 @@ class Invoice {
                     WHERE id = ?";
             Database::query($sql, [
                 !empty($appointment['patient_id']) ? (int)$appointment['patient_id'] : null,
+                $autoPlanId,
                 $originalFeeTotal,
                 $additionalFeeTotal,
                 $subtotal,
@@ -104,13 +116,14 @@ class Invoice {
         } else {
             $totalAmount = max(0, round($subtotal - $discount, 2));
             $invNum = self::generateInvoiceNumber();
-            $sql = "INSERT INTO billing_invoices (invoice_number, appointment_id, patient_id, branch_id, original_fee_total, additional_fee_total, subtotal, discount_amount, total_amount, paid_amount, balance_amount, payment_status) 
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, ?, 'unpaid')";
+            $sql = "INSERT INTO billing_invoices (invoice_number, appointment_id, patient_id, branch_id, payment_plan_id, original_fee_total, additional_fee_total, subtotal, discount_amount, total_amount, paid_amount, balance_amount, payment_status) 
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, ?, 'unpaid')";
             Database::query($sql, [
                 $invNum,
                 $appointmentId,
                 !empty($appointment['patient_id']) ? (int)$appointment['patient_id'] : null,
                 $appointment['branch_id'],
+                $autoPlanId,
                 $originalFeeTotal,
                 $additionalFeeTotal,
                 $subtotal,
@@ -137,6 +150,7 @@ class Invoice {
 
         $paymentCategory = in_array($paymentCategory, ['original', 'additional', 'combined'], true) ? $paymentCategory : 'combined';
         $planId = !empty($invoice['payment_plan_id']) ? (int)$invoice['payment_plan_id'] : null;
+        $preBreakdown = self::getFeeBreakdown($invoiceId);
 
         $receiptNumber = self::generateReceiptNumber();
         $sql = "INSERT INTO payments (receipt_number, invoice_id, patient_id, branch_id, payment_plan_id, payment_category, amount_paid, payment_method, reference_number, received_by, notes) 
@@ -146,7 +160,7 @@ class Invoice {
             $invoiceId,
             !empty($invoice['patient_id']) ? (int)$invoice['patient_id'] : null,
             $invoice['branch_id'],
-            $planId,
+            ($paymentCategory === 'additional') ? null : $planId,
             $paymentCategory,
             $amount,
             $paymentMethod,
@@ -158,7 +172,7 @@ class Invoice {
 
         // Update Invoice Paid Amount and Balance
         $newPaid = (float)$invoice['paid_amount'] + $amount;
-        $newBalance = max(0, (float)$invoice['total_amount'] - $newPaid);
+        $newBalance = max(0, round((float)$invoice['total_amount'] - $newPaid, 2));
         $newStatus = ($newBalance <= 0) ? 'paid' : 'partially_paid';
 
         Database::query("UPDATE billing_invoices SET paid_amount = ?, balance_amount = ?, payment_status = ? WHERE id = ?", [
@@ -168,9 +182,20 @@ class Invoice {
             $invoiceId
         ]);
 
-        // If invoice is linked to a monthly plan and payment applies to original/plan fee, update plan progress
+        // If invoice is linked to a monthly plan, apply ONLY the original/plan portion (never additional fees!)
         if ($planId && $paymentCategory !== 'additional') {
-            self::applyAmountToPlan($planId, $amount);
+            $planPortion = ($paymentCategory === 'original')
+                ? $amount
+                : min($amount, (float)($preBreakdown['original_balance'] ?? $amount));
+            if ($planPortion > 0) {
+                self::applyAmountToPlan($planId, $planPortion);
+            }
+        }
+
+        // After full payment, unlock procedure commission splits to 'to_release' (requires Admin approval)
+        if ($newBalance <= 0 && !empty($invoice['appointment_id'])) {
+            require_once __DIR__ . '/Treatment.php';
+            Treatment::unlockSplitsOnFullPayment((int)$invoice['appointment_id']);
         }
 
         return $paymentId;
@@ -265,6 +290,32 @@ class Invoice {
     }
 
     /**
+     * Get full continuous running balance for a patient (prior unpaid invoices + active monthly plans)
+     */
+    public static function getPatientRunningBalance(int $patientId, ?int $excludeAppointmentId = null): array {
+        $prev = self::getPatientPreviousBalances($patientId, $excludeAppointmentId);
+        $plans = $patientId > 0 ? self::getPatientPaymentPlans($patientId) : [];
+        $activePlans = [];
+        $totalPlanRemaining = 0.0;
+
+        foreach ($plans as $pl) {
+            if (($pl['status'] ?? '') === 'active' && (float)($pl['remaining_balance'] ?? 0) > 0) {
+                $pl['schedule'] = self::getPlanScheduleSummary($pl);
+                $activePlans[] = $pl;
+                $totalPlanRemaining += (float)$pl['remaining_balance'];
+            }
+        }
+
+        return [
+            'prior_invoices'         => $prev['invoices'],
+            'total_previous_balance' => $prev['total_previous_balance'],
+            'active_plans'           => $activePlans,
+            'total_plan_balance'     => round($totalPlanRemaining, 2),
+            'total_running_balance'  => round($prev['total_previous_balance'] + $totalPlanRemaining, 2),
+        ];
+    }
+
+    /**
      * Request (or immediately apply if Admin) an optional invoice discount
      */
     public static function requestDiscount(int $invoiceId, string $type, float $value, string $reason, int $requestedBy, bool $autoApprove = false): bool {
@@ -353,11 +404,13 @@ class Invoice {
             : round(max(0.0, $totalContract - $downPayment) / $totalMonths, 2);
         $remaining = max(0.0, round($totalContract - $downPayment, 2));
         $status    = ($remaining <= 0 && $totalContract > 0) ? 'completed' : 'active';
+        $startDate = !empty($data['start_date']) ? $data['start_date'] : date('Y-m-d');
+        $nextDueDate = ($status === 'active') ? date('Y-m-d', strtotime('+1 month', strtotime($startDate))) : null;
 
         Database::query(
             "INSERT INTO patient_payment_plans
-             (patient_id, branch_id, plan_title, total_contract_amount, down_payment, monthly_installment, total_months, months_paid, paid_amount, remaining_balance, status, start_date, notes, created_by)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)",
+             (patient_id, branch_id, plan_title, total_contract_amount, down_payment, monthly_installment, total_months, months_paid, paid_amount, remaining_balance, advance_credit, status, start_date, next_due_date, notes, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0.00, ?, ?, ?, ?, ?)",
             [
                 (int)$data['patient_id'],
                 (int)$data['branch_id'],
@@ -369,7 +422,8 @@ class Invoice {
                 $downPayment,
                 $remaining,
                 $status,
-                !empty($data['start_date']) ? $data['start_date'] : date('Y-m-d'),
+                $startDate,
+                $nextDueDate,
                 trim($data['notes'] ?? '') ?: null,
                 (int)$data['created_by'],
             ]
@@ -400,17 +454,71 @@ class Invoice {
         );
     }
 
+    public static function getPlanScheduleSummary(array $plan): array {
+        $monthly       = (float)($plan['monthly_installment'] ?? 0);
+        $remaining     = max(0.0, (float)($plan['remaining_balance'] ?? 0));
+        $advanceCredit = max(0.0, (float)($plan['advance_credit'] ?? 0));
+        $totalMonths   = max(1, (int)($plan['total_months'] ?? 1));
+        $monthsPaid    = (int)($plan['months_paid'] ?? 0);
+        $startDate     = !empty($plan['start_date']) ? $plan['start_date'] : date('Y-m-d');
+
+        $nextDueDate = !empty($plan['next_due_date'])
+            ? $plan['next_due_date']
+            : date('Y-m-d', strtotime('+' . ($monthsPaid + 1) . ' month', strtotime($startDate)));
+
+        $nextDueAmount = ($remaining <= 0)
+            ? 0.0
+            : ($monthly > 0 ? max(0.0, min($remaining, round($monthly - $advanceCredit, 2))) : $remaining);
+
+        return [
+            'monthly_installment'     => round($monthly, 2),
+            'advance_credit'          => round($advanceCredit, 2),
+            'remaining_balance'       => round($remaining, 2),
+            'next_due_amount'         => round($nextDueAmount, 2),
+            'next_due_date'           => ($remaining <= 0) ? null : $nextDueDate,
+            'next_installment_number' => min($totalMonths, $monthsPaid + 1),
+        ];
+    }
+
     private static function applyAmountToPlan(int $planId, float $amount): void {
         $plan = Database::fetch("SELECT * FROM patient_payment_plans WHERE id = ?", [$planId]);
         if (!$plan) return;
+
+        $totalContract = (float)$plan['total_contract_amount'];
+        $downPayment   = (float)$plan['down_payment'];
+        $monthly       = (float)$plan['monthly_installment'];
+        $totalMonths   = max(1, (int)$plan['total_months']);
+        $startDate     = !empty($plan['start_date']) ? $plan['start_date'] : date('Y-m-d');
+
         $newPaid = round((float)$plan['paid_amount'] + $amount, 2);
-        $newRemaining = max(0.0, round((float)$plan['total_contract_amount'] - $newPaid, 2));
-        $newMonthsPaid = min((int)$plan['total_months'], (int)$plan['months_paid'] + 1);
+        $newRemaining = max(0.0, round($totalContract - $newPaid, 2));
+
+        // Calculate months covered and advance credit beyond covered full months
+        $installmentPaid = max(0.0, round($newPaid - $downPayment, 2));
+        if ($monthly > 0) {
+            $monthsCovered = min($totalMonths, (int)floor(($installmentPaid + 0.001) / $monthly));
+            $advanceCredit = max(0.0, round($installmentPaid - ($monthsCovered * $monthly), 2));
+            if ($newRemaining <= 0) {
+                $monthsCovered = $totalMonths;
+                $advanceCredit = 0.0;
+            } else {
+                $advanceCredit = min($advanceCredit, $newRemaining);
+            }
+        } else {
+            $monthsCovered = min($totalMonths, (int)$plan['months_paid'] + 1);
+            $advanceCredit = 0.0;
+        }
+
         $newStatus = ($newRemaining <= 0) ? 'completed' : 'active';
+        $nextDueDate = ($newStatus === 'completed')
+            ? null
+            : date('Y-m-d', strtotime('+' . ($monthsCovered + 1) . ' month', strtotime($startDate)));
 
         Database::query(
-            "UPDATE patient_payment_plans SET months_paid = ?, paid_amount = ?, remaining_balance = ?, status = ? WHERE id = ?",
-            [$newMonthsPaid, $newPaid, $newRemaining, $newStatus, $planId]
+            "UPDATE patient_payment_plans
+             SET months_paid = ?, paid_amount = ?, remaining_balance = ?, advance_credit = ?, next_due_date = ?, status = ?
+             WHERE id = ?",
+            [$monthsCovered, $newPaid, $newRemaining, $advanceCredit, $nextDueDate, $newStatus, $planId]
         );
     }
 
@@ -464,6 +572,7 @@ class Invoice {
                        i.subtotal, i.discount_type, i.discount_value, i.discount_amount, i.discount_status,
                        i.total_amount, i.paid_amount as total_invoice_paid, i.balance_amount as remaining_balance,
                        pp.plan_title, pp.total_contract_amount as plan_total_amount, pp.monthly_installment as plan_monthly_amount,
+                       pp.down_payment as plan_down_payment, pp.advance_credit as plan_advance_credit, pp.next_due_date as plan_next_due_date, pp.start_date as plan_start_date,
                        pp.months_paid as plan_months_paid, pp.total_months as plan_total_months, pp.remaining_balance as plan_remaining_balance,
                        pt.patient_code, pt.first_name, pt.middle_initial, pt.last_name, pt.phone as patient_phone, pt.occupation,
                        a.guest_name, a.guest_phone,
@@ -491,6 +600,20 @@ class Invoice {
             if (!empty($receipt['patient_id'])) {
                 $prev = self::getPatientPreviousBalances((int)$receipt['patient_id'], !empty($receipt['appointment_id']) ? (int)$receipt['appointment_id'] : null);
                 $receipt['previous_balance'] = $prev['total_previous_balance'];
+            }
+            if (!empty($receipt['payment_plan_id'])) {
+                $sched = self::getPlanScheduleSummary([
+                    'monthly_installment' => $receipt['plan_monthly_amount'] ?? 0,
+                    'remaining_balance'   => $receipt['plan_remaining_balance'] ?? 0,
+                    'advance_credit'      => $receipt['plan_advance_credit'] ?? 0,
+                    'total_months'        => $receipt['plan_total_months'] ?? 1,
+                    'months_paid'         => $receipt['plan_months_paid'] ?? 0,
+                    'start_date'          => $receipt['plan_start_date'] ?? null,
+                    'next_due_date'       => $receipt['plan_next_due_date'] ?? null,
+                ]);
+                $receipt['plan_next_due_amount']     = $sched['next_due_amount'];
+                $receipt['plan_next_due_date']       = $sched['next_due_date'];
+                $receipt['plan_next_installment_no'] = $sched['next_installment_number'];
             }
         }
         return $receipt;

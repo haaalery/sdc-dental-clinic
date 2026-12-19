@@ -53,8 +53,8 @@ class Treatment {
     }
 
     public static function create(array $data): int {
-        $sql = "INSERT INTO treatments (treatment_code, treatment_name, category, standard_price, fixed_commission_rate, description, is_active, approval_status) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, 'approved')";
+        $sql = "INSERT INTO treatments (treatment_code, treatment_name, category, standard_price, fixed_commission_rate, description, is_active, allows_monthly, approval_status) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'approved')";
         Database::query($sql, [
             $data['treatment_code'],
             $data['treatment_name'],
@@ -62,7 +62,8 @@ class Treatment {
             $data['standard_price'],
             $data['fixed_commission_rate'] ?? 30.00,
             $data['description'] ?? null,
-            isset($data['is_active']) ? (int)$data['is_active'] : 1
+            isset($data['is_active']) ? (int)$data['is_active'] : 1,
+            isset($data['allows_monthly']) ? (int)$data['allows_monthly'] : 1
         ]);
         return (int) Database::lastInsertId();
     }
@@ -110,7 +111,7 @@ class Treatment {
     }
 
     public static function update(int $id, array $data): bool {
-        $sql = "UPDATE treatments SET treatment_code = ?, treatment_name = ?, category = ?, standard_price = ?, fixed_commission_rate = ?, description = ?, is_active = ? 
+        $sql = "UPDATE treatments SET treatment_code = ?, treatment_name = ?, category = ?, standard_price = ?, fixed_commission_rate = ?, description = ?, is_active = ?, allows_monthly = ? 
                 WHERE id = ?";
         Database::query($sql, [
             $data['treatment_code'],
@@ -120,9 +121,23 @@ class Treatment {
             $data['fixed_commission_rate'],
             $data['description'] ?? null,
             isset($data['is_active']) ? (int)$data['is_active'] : 1,
+            isset($data['allows_monthly']) ? (int)$data['allows_monthly'] : 1,
             $id
         ]);
         return true;
+    }
+
+    /**
+     * Toggle whether a treatment allows monthly installment payments (ON / OFF)
+     */
+    public static function toggleMonthly(int $id): int {
+        $row = self::findById($id);
+        if (!$row) {
+            throw new Exception("Treatment not found.");
+        }
+        $next = !empty($row['allows_monthly']) ? 0 : 1;
+        Database::query("UPDATE treatments SET allows_monthly = ? WHERE id = ?", [$next, $id]);
+        return $next;
     }
 
     /**
@@ -203,10 +218,11 @@ class Treatment {
     }
 
     /**
-     * Record a performed treatment under an appointment and calculate Net-of-Lab commission
-     * Commission status defaults to 'pending' unless confirmed by admin.
+     * Record a performed treatment under an appointment and calculate Net-of-Lab commission.
+     * Commission split stays 'awaiting_payment' until the appointment invoice is paid in full,
+     * then unlocks to 'to_release' (requiring Admin approval to become 'approved').
      */
-    public static function recordPerformedTreatment(int $appointmentId, int $treatmentId, int $dentistId, float $actualPrice, ?float $customCommissionRate = null, ?string $notes = null, string $commissionStatus = 'pending', ?int $confirmedBy = null, float $labFee = 0.00, string $feeCategory = 'original'): int {
+    public static function recordPerformedTreatment(int $appointmentId, int $treatmentId, int $dentistId, float $actualPrice, ?float $customCommissionRate = null, ?string $notes = null, string $commissionStatus = 'awaiting_payment', ?int $confirmedBy = null, float $labFee = 0.00, string $feeCategory = 'original'): int {
         $treatment = self::findById($treatmentId);
         $dentist = User::getDentistById($dentistId);
 
@@ -217,6 +233,21 @@ class Treatment {
         $commissionable = max(0.0, round($actualPrice - $labFee, 2));
         $dentistCommission = round($commissionable * ($commissionRate / 100), 2);
         $clinicShare = round($commissionable - $dentistCommission, 2);
+
+        // Normalize legacy status aliases and never auto-approve before full payment
+        if ($commissionStatus === 'pending') {
+            $commissionStatus = 'awaiting_payment';
+        } elseif ($commissionStatus === 'confirmed') {
+            $commissionStatus = 'approved';
+        }
+        $inv = Database::fetch("SELECT payment_status, balance_amount, total_amount FROM billing_invoices WHERE appointment_id = ?", [$appointmentId]);
+        $isFullyPaid = $inv && (($inv['payment_status'] ?? '') === 'paid' || ((float)$inv['balance_amount'] <= 0 && (float)$inv['total_amount'] > 0));
+        if (!$isFullyPaid) {
+            $commissionStatus = 'awaiting_payment';
+            $confirmedBy = null;
+        } elseif ($commissionStatus === 'awaiting_payment') {
+            $commissionStatus = 'to_release';
+        }
 
         $sql = "INSERT INTO appointment_treatments (appointment_id, treatment_id, dentist_id, actual_price, lab_fee, fee_category, commission_rate, dentist_commission_amount, clinic_share_amount, commission_status, confirmed_by, confirmed_at, notes) 
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -232,7 +263,7 @@ class Treatment {
             $clinicShare,
             $commissionStatus,
             $confirmedBy,
-            ($commissionStatus === 'confirmed') ? date('Y-m-d H:i:s') : null,
+            ($commissionStatus === 'approved') ? date('Y-m-d H:i:s') : null,
             $notes
         ]);
 
@@ -240,12 +271,53 @@ class Treatment {
     }
 
     /**
-     * Admin Confirms and Performs Commission Split for a treatment (Net of Lab Fee)
+     * Unlock all awaiting_payment procedure splits for an appointment once the invoice is paid in full.
+     * Recalculates share based on the procedure's resolved commission rate and sets default status to 'to_release'.
+     */
+    public static function unlockSplitsOnFullPayment(int $appointmentId): int {
+        $rows = Database::fetchAll(
+            "SELECT at.*, t.category, t.fixed_commission_rate
+             FROM appointment_treatments at
+             JOIN treatments t ON at.treatment_id = t.id
+             WHERE at.appointment_id = ? AND at.commission_status = 'awaiting_payment'",
+            [$appointmentId]
+        );
+        $count = 0;
+        foreach ($rows as $row) {
+            $dentist = User::getDentistById((int)$row['dentist_id']);
+            $treatment = ['id' => (int)$row['treatment_id'], 'fixed_commission_rate' => $row['fixed_commission_rate']];
+            $rate = self::resolveCommissionRate((int)$row['dentist_id'], (string)($row['category'] ?? ''), null, $treatment, $dentist);
+            $actualPrice = (float)$row['actual_price'];
+            $labFee = (float)($row['lab_fee'] ?? 0.00);
+            $commissionable = max(0.0, round($actualPrice - $labFee, 2));
+            $dentistCommission = round($commissionable * ($rate / 100), 2);
+            $clinicShare = round($commissionable - $dentistCommission, 2);
+
+            Database::query(
+                "UPDATE appointment_treatments
+                 SET commission_rate = ?, dentist_commission_amount = ?, clinic_share_amount = ?, commission_status = 'to_release'
+                 WHERE id = ?",
+                [$rate, $dentistCommission, $clinicShare, (int)$row['id']]
+            );
+            $count++;
+        }
+        return $count;
+    }
+
+    /**
+     * Admin Approves a To-Release Commission Split for a treatment (Net of Lab Fee).
+     * Requires the appointment invoice to be paid in full first.
      */
     public static function confirmCommissionSplit(int $id, ?float $newRate = null, ?int $confirmedBy = null, ?float $newLabFee = null): bool {
         $item = Database::fetch("SELECT * FROM appointment_treatments WHERE id = ?", [$id]);
         if (!$item) {
             throw new Exception("Performed procedure not found.");
+        }
+
+        $inv = Database::fetch("SELECT payment_status, balance_amount, total_amount FROM billing_invoices WHERE appointment_id = ?", [(int)$item['appointment_id']]);
+        $isFullyPaid = $inv && (($inv['payment_status'] ?? '') === 'paid' || ((float)$inv['balance_amount'] <= 0 && (float)$inv['total_amount'] > 0));
+        if (!$isFullyPaid) {
+            throw new Exception("Cannot approve commission split until the appointment invoice is paid in full.");
         }
 
         $actualPrice = (float)$item['actual_price'];
@@ -257,17 +329,23 @@ class Treatment {
 
         $sql = "UPDATE appointment_treatments 
                 SET lab_fee = ?, commission_rate = ?, dentist_commission_amount = ?, clinic_share_amount = ?, 
-                    commission_status = 'confirmed', confirmed_by = ?, confirmed_at = NOW() 
+                    commission_status = 'approved', confirmed_by = ?, confirmed_at = NOW() 
                 WHERE id = ?";
         Database::query($sql, [$labFee, $rate, $dentistCommission, $clinicShare, $confirmedBy, $id]);
         return true;
     }
 
     /**
-     * Admin Confirms all pending treatment splits for an appointment
+     * Admin Approves all 'to_release' treatment splits for a fully paid appointment
      */
     public static function confirmAllAppointmentSplits(int $appointmentId, ?int $confirmedBy = null): bool {
-        Database::query("UPDATE appointment_treatments SET commission_status = 'confirmed', confirmed_by = ?, confirmed_at = NOW() WHERE appointment_id = ? AND commission_status = 'pending'", [$confirmedBy, $appointmentId]);
+        $inv = Database::fetch("SELECT payment_status, balance_amount, total_amount FROM billing_invoices WHERE appointment_id = ?", [$appointmentId]);
+        $isFullyPaid = $inv && (($inv['payment_status'] ?? '') === 'paid' || ((float)$inv['balance_amount'] <= 0 && (float)$inv['total_amount'] > 0));
+        if (!$isFullyPaid) {
+            throw new Exception("Cannot approve commission splits until the appointment invoice is paid in full.");
+        }
+        self::unlockSplitsOnFullPayment($appointmentId);
+        Database::query("UPDATE appointment_treatments SET commission_status = 'approved', confirmed_by = ?, confirmed_at = NOW() WHERE appointment_id = ? AND commission_status = 'to_release'", [$confirmedBy, $appointmentId]);
         return true;
     }
 

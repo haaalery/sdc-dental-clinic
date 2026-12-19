@@ -123,7 +123,9 @@ require_once __DIR__ . '/../layouts/header.php';
                     </tr>
                 <?php else: ?>
                     <?php foreach ($commissions['records'] as $rec): 
-                        $isConfirmed = (($rec['commission_status'] ?? 'pending') === 'confirmed');
+                        $cStatus = $rec['commission_status'] ?? 'awaiting_payment';
+                        $isApproved = ($cStatus === 'approved' || $cStatus === 'confirmed');
+                        $isToRelease = ($cStatus === 'to_release');
                     ?>
                         <tr class="hover:bg-slate-50/80 transition">
                             <td class="py-3 px-4 font-mono whitespace-nowrap"><?= date('M d, Y', strtotime($rec['appointment_date'])) ?></td>
@@ -135,30 +137,36 @@ require_once __DIR__ . '/../layouts/header.php';
                             <td class="py-3 px-4 text-right font-mono font-semibold whitespace-nowrap"><?= APP_CURRENCY ?><?= number_format($rec['actual_price'], 2) ?></td>
                             
                             <td class="py-3 px-4 text-center whitespace-nowrap">
-                                <?php if ($isConfirmed): ?>
+                                <?php if ($isApproved): ?>
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-                                        <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Confirmed (<?= (int)$rec['commission_rate'] ?>%)
+                                        <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Approved (<?= (int)$rec['commission_rate'] ?>%)
+                                    </span>
+                                <?php elseif ($isToRelease): ?>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                        <i data-lucide="clock" class="w-3 h-3 mr-1"></i> To Release (Awaiting Approval)
                                     </span>
                                 <?php else: ?>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
-                                        <i data-lucide="clock" class="w-3 h-3 mr-1"></i> Pending Admin Split
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 whitespace-nowrap">
+                                        <i data-lucide="lock" class="w-3 h-3 mr-1"></i> Awaiting Payment
                                     </span>
                                 <?php endif; ?>
                             </td>
 
                             <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap">
-                                <?php if ($isConfirmed): ?>
+                                <?php if ($isApproved): ?>
                                     <span class="text-teal-700"><?= APP_CURRENCY ?><?= number_format($rec['dentist_commission_amount'], 2) ?></span>
+                                <?php elseif ($isToRelease): ?>
+                                    <span class="text-amber-700"><?= APP_CURRENCY ?><?= number_format($rec['dentist_commission_amount'], 2) ?></span>
                                 <?php else: ?>
-                                    <span class="text-slate-400 italic text-[11px] font-normal">Pending Review</span>
+                                    <span class="text-slate-400 italic text-[11px] font-normal">Locked until paid</span>
                                 <?php endif; ?>
                             </td>
 
                             <td class="py-3 px-4 text-right font-mono text-slate-500 whitespace-nowrap">
-                                <?php if ($isConfirmed): ?>
+                                <?php if ($isApproved): ?>
                                     <?= APP_CURRENCY ?><?= number_format($rec['clinic_share_amount'], 2) ?>
                                 <?php else: ?>
-                                    <span class="text-slate-400 italic text-[11px] font-normal">Pending Review</span>
+                                    <span class="text-slate-400 italic text-[11px] font-normal">Pending Approval</span>
                                 <?php endif; ?>
                             </td>
 

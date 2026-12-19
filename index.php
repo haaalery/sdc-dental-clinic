@@ -133,6 +133,9 @@ switch ($page) {
     case 'treatment_update':
         (new TreatmentController())->update();
         break;
+    case 'treatment_toggle_monthly':
+        (new TreatmentController())->toggleMonthly();
+        break;
     case 'treatment_propose':
         (new TreatmentController())->propose();
         break;

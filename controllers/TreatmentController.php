@@ -76,7 +76,8 @@ class TreatmentController
                 'standard_price' => (float) ($_POST['standard_price'] ?? 0),
                 'fixed_commission_rate' => (float) ($_POST['fixed_commission_rate'] ?? 30.00),
                 'description' => trim($_POST['description'] ?? ''),
-                'is_active' => isset($_POST['is_active']) ? 1 : 0
+                'is_active' => isset($_POST['is_active']) ? 1 : 0,
+                'allows_monthly' => isset($_POST['allows_monthly']) ? 1 : 0
             ];
 
             if (empty($data['treatment_code']) || empty($data['treatment_name']) || $data['standard_price'] <= 0) {
@@ -110,7 +111,8 @@ class TreatmentController
                 'standard_price' => (float) ($_POST['standard_price'] ?? 0),
                 'fixed_commission_rate' => (float) ($_POST['fixed_commission_rate'] ?? 30.00),
                 'description' => trim($_POST['description'] ?? ''),
-                'is_active' => isset($_POST['is_active']) ? 1 : 0
+                'is_active' => isset($_POST['is_active']) ? 1 : 0,
+                'allows_monthly' => isset($_POST['allows_monthly']) ? 1 : 0
             ];
 
             Treatment::update($id, $data);
@@ -119,6 +121,24 @@ class TreatmentController
             Session::flash('error', $e->getMessage());
         }
 
+        header('Location: ' . BASE_URL . '/index.php?page=treatments');
+        exit;
+    }
+
+    public function toggleMonthly(): void
+    {
+        Session::requireRole(['admin']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?page=treatments');
+            exit;
+        }
+        $id = (int) ($_POST['id'] ?? 0);
+        try {
+            $next = Treatment::toggleMonthly($id);
+            Session::flash('success', 'Monthly payment option ' . ($next ? 'enabled' : 'disabled') . ' for treatment.');
+        } catch (Throwable $e) {
+            Session::flash('error', $e->getMessage());
+        }
         header('Location: ' . BASE_URL . '/index.php?page=treatments');
         exit;
     }
@@ -291,19 +311,17 @@ class TreatmentController
         $currentUser = Session::user();
         $isAdmin = ($userRole === 'admin');
 
-        // Only Admin can set custom commission split or change attending dentist; doctors & front desk submit as pending
+        // Only Admin can set custom commission split or change attending dentist; splits always wait for full payment & Admin approval
         if (!$isAdmin) {
             $customRate = null;
             if ($userRole === 'dentist' && !empty($currentUser['dentist_id'])) {
                 $dentistId = (int) $currentUser['dentist_id'];
             }
-            $commissionStatus = 'pending';
-            $confirmedBy = null;
         } else {
             $customRate = !empty($_POST['custom_commission_rate']) ? (float) $_POST['custom_commission_rate'] : null;
-            $commissionStatus = 'confirmed';
-            $confirmedBy = (int) $currentUser['id'];
         }
+        $commissionStatus = 'awaiting_payment';
+        $confirmedBy = null;
 
         $notes = trim($_POST['notes'] ?? '');
         $feeCategory = (($_POST['fee_category'] ?? 'original') === 'additional') ? 'additional' : 'original';
@@ -380,7 +398,7 @@ class TreatmentController
                 $actorLabel = $currentUser['full_name'] ?? ucfirst(str_replace('_', ' ', $userRole));
 
                 if (!$isAdmin) {
-                    Notification::sendToRole('admin', 'commission', 'Commission Split Pending Review', "A procedure (₱" . number_format($actualPrice, 2) . ") was recorded and requires split confirmation.", $aptUrl, $bId);
+                    Notification::sendToRole('admin', 'commission', 'Procedure Recorded (Awaiting Payment)', "A procedure (₱" . number_format($actualPrice, 2) . ") was recorded. Split will unlock to 'To Release' after full payment.", $aptUrl, $bId);
                 }
                 Notification::sendToRole('front_desk', 'billing', 'Invoice Updated', "New procedure recorded for appointment. Ready for invoice verification.", $aptUrl, $bId);
 
@@ -391,9 +409,7 @@ class TreatmentController
                 }
             } catch (Throwable $notifEx) {}
 
-            $msg = $isAdmin
-                ? 'Treatment recorded with confirmed commission split!'
-                : 'Procedure recorded successfully! Commission split submitted for Admin review.';
+            $msg = 'Procedure recorded! Commission split will unlock to "To Release" once the invoice is paid in full.';
             if ($materialsSummary !== '') {
                 $msg .= ' Supply request sent to Assistant for preparation.';
             }
@@ -427,7 +443,7 @@ class TreatmentController
         try {
             if ($confirmAll && $appointmentId) {
                 Treatment::confirmAllAppointmentSplits($appointmentId, $confirmedBy);
-                Session::flash('success', 'All appointment commission splits confirmed and released to doctor ledger!');
+                Session::flash('success', 'All To-Release commission splits approved!');
 
                 // Notify doctor(s)
                 try {
@@ -440,7 +456,7 @@ class TreatmentController
                 } catch (Throwable $notifEx) {}
             } elseif ($id) {
                 Treatment::confirmCommissionSplit($id, $customRate, $confirmedBy, $labFee);
-                Session::flash('success', 'Commission split confirmed and released to doctor payout ledger!');
+                Session::flash('success', 'Commission split approved!');
 
                 // Notify doctor
                 try {

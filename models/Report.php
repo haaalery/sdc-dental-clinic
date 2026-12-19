@@ -234,44 +234,57 @@ class Report {
         $totalCommission = 0.0;
         $totalClinicShare = 0.0;
         $pendingCommission = 0.0;
+        $toReleaseCommission = 0.0;
+        $awaitingPaymentCommission = 0.0;
 
         foreach ($records as $rec) {
-            $status = $rec['commission_status'] ?? 'pending';
+            $status = $rec['commission_status'] ?? 'awaiting_payment';
             $dId = $rec['dentist_id'];
             if (!isset($summary[$dId])) {
                 $summary[$dId] = [
-                    'dentist_id'     => $dId,
-                    'dentist_name'   => $rec['dentist_name'],
-                    'license_no'     => $rec['license_no'],
-                    'total_cases'    => 0,
-                    'total_revenue'  => 0.0,
-                    'dentist_share'  => 0.0,
-                    'clinic_share'   => 0.0,
-                    'pending_share'  => 0.0,
+                    'dentist_id'             => $dId,
+                    'dentist_name'           => $rec['dentist_name'],
+                    'license_no'             => $rec['license_no'],
+                    'total_cases'            => 0,
+                    'total_revenue'          => 0.0,
+                    'dentist_share'          => 0.0,
+                    'clinic_share'           => 0.0,
+                    'pending_share'          => 0.0,
+                    'to_release_share'       => 0.0,
+                    'awaiting_payment_share' => 0.0,
                 ];
             }
             $summary[$dId]['total_cases']++;
             $summary[$dId]['total_revenue'] += (float)$rec['actual_price'];
             $totalRevenue += (float)$rec['actual_price'];
 
-            if ($status === 'confirmed') {
+            if ($status === 'approved' || $status === 'confirmed') {
                 $summary[$dId]['dentist_share'] += (float)$rec['dentist_commission_amount'];
                 $summary[$dId]['clinic_share'] += (float)$rec['clinic_share_amount'];
                 $totalCommission += (float)$rec['dentist_commission_amount'];
                 $totalClinicShare += (float)$rec['clinic_share_amount'];
-            } else {
+            } elseif ($status === 'to_release') {
+                $summary[$dId]['to_release_share'] += (float)$rec['dentist_commission_amount'];
                 $summary[$dId]['pending_share'] += (float)$rec['dentist_commission_amount'];
+                $toReleaseCommission += (float)$rec['dentist_commission_amount'];
+                $pendingCommission += (float)$rec['dentist_commission_amount'];
+            } else {
+                $summary[$dId]['awaiting_payment_share'] += (float)$rec['dentist_commission_amount'];
+                $summary[$dId]['pending_share'] += (float)$rec['dentist_commission_amount'];
+                $awaitingPaymentCommission += (float)$rec['dentist_commission_amount'];
                 $pendingCommission += (float)$rec['dentist_commission_amount'];
             }
         }
 
         return [
-            'records'            => $records,
-            'summary_by_dentist' => array_values($summary),
-            'total_revenue'      => $totalRevenue,
-            'total_commission'   => $totalCommission,
-            'total_clinic_share' => $totalClinicShare,
-            'pending_commission' => $pendingCommission,
+            'records'                     => $records,
+            'summary_by_dentist'          => array_values($summary),
+            'total_revenue'               => $totalRevenue,
+            'total_commission'            => $totalCommission,
+            'total_clinic_share'          => $totalClinicShare,
+            'pending_commission'          => $pendingCommission,
+            'to_release_commission'       => $toReleaseCommission,
+            'awaiting_payment_commission' => $awaitingPaymentCommission,
         ];
     }
 

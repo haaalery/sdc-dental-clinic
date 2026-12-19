@@ -179,6 +179,26 @@ $discStatus = $invoice['discount_status'] ?? 'none';
                         <span class="font-mono font-bold"><?= APP_CURRENCY ?><?= number_format($balance + (float)$prevBalances['total_previous_balance'], 2) ?></span>
                     </div>
                 <?php endif; ?>
+                <?php if (!empty($linkedPlan) && !empty($linkedPlanSchedule)): ?>
+                    <div class="border-t border-slate-700 pt-2 space-y-1 text-[11px] text-teal-300">
+                        <div class="flex justify-between">
+                            <span>Linked Plan Balance:</span>
+                            <span class="font-mono font-bold"><?= APP_CURRENCY ?><?= number_format((float)$linkedPlanSchedule['remaining_balance'], 2) ?></span>
+                        </div>
+                        <?php if ((float)$linkedPlanSchedule['advance_credit'] > 0): ?>
+                            <div class="flex justify-between text-emerald-300">
+                                <span>Advance Credit:</span>
+                                <span class="font-mono font-bold"><?= APP_CURRENCY ?><?= number_format((float)$linkedPlanSchedule['advance_credit'], 2) ?></span>
+                            </div>
+                        <?php endif; ?>
+                        <?php if (!empty($linkedPlanSchedule['next_due_date'])): ?>
+                            <div class="flex justify-between text-slate-300">
+                                <span>Next Due (<?= date('M d, Y', strtotime($linkedPlanSchedule['next_due_date'])) ?>):</span>
+                                <span class="font-mono font-bold"><?= APP_CURRENCY ?><?= number_format((float)$linkedPlanSchedule['next_due_amount'], 2) ?></span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
 

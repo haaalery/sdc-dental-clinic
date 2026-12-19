@@ -141,6 +141,9 @@ class AppointmentController {
         $prevBalances = !empty($appointment['patient_id'])
             ? Invoice::getPatientPreviousBalances((int)$appointment['patient_id'], $id)
             : ['invoices' => [], 'total_previous_balance' => 0.0];
+        $runningBalance = !empty($appointment['patient_id'])
+            ? Invoice::getPatientRunningBalance((int)$appointment['patient_id'], $id)
+            : ['prior_invoices' => [], 'total_previous_balance' => 0.0, 'active_plans' => [], 'total_plan_balance' => 0.0, 'total_running_balance' => 0.0];
         $possibleMatches = [];
         $allPatientsForLink = [];
         if (empty($appointment['patient_id'])) {

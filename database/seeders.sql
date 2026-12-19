@@ -446,15 +446,15 @@ INSERT INTO `appointments` (`id`, `appointment_code`, `branch_id`, `patient_id`,
 
 -- 8. Sample Performed Treatments & Commission Records
 INSERT INTO `appointment_treatments` (`id`, `appointment_id`, `treatment_id`, `dentist_id`, `actual_price`, `commission_rate`, `dentist_commission_amount`, `clinic_share_amount`, `commission_status`, `confirmed_by`, `confirmed_at`, `notes`)
-SELECT 1, 1, t1.id, 1, 1000.00, 30.00, 300.00, 700.00, 'confirmed', 1, NOW(), 'Restored tooth #46 occlusal surface (Resto/Pasta Surface 1).'
+SELECT 1, 1, t1.id, 1, 1000.00, 30.00, 300.00, 700.00, 'approved', 1, NOW(), 'Restored tooth #46 occlusal surface (Resto/Pasta Surface 1).'
 FROM treatments t1 WHERE t1.treatment_code = 'TRT-057';
 
 INSERT INTO `appointment_treatments` (`id`, `appointment_id`, `treatment_id`, `dentist_id`, `actual_price`, `commission_rate`, `dentist_commission_amount`, `clinic_share_amount`, `commission_status`, `confirmed_by`, `confirmed_at`, `notes`)
-SELECT 2, 1, t2.id, 1, 1200.00, 40.00, 480.00, 720.00, 'confirmed', 1, NOW(), 'Extracted tooth #48 molar.'
+SELECT 2, 1, t2.id, 1, 1200.00, 40.00, 480.00, 720.00, 'approved', 1, NOW(), 'Extracted tooth #48 molar.'
 FROM treatments t2 WHERE t2.treatment_code = 'TRT-046';
 
 INSERT INTO `appointment_treatments` (`id`, `appointment_id`, `treatment_id`, `dentist_id`, `actual_price`, `commission_rate`, `dentist_commission_amount`, `clinic_share_amount`, `commission_status`, `confirmed_by`, `confirmed_at`, `notes`)
-SELECT 3, 2, t3.id, 2, 1500.00, 40.00, 600.00, 900.00, 'confirmed', 1, NOW(), 'Moderate oral prophylaxis all 4 quadrants.'
+SELECT 3, 2, t3.id, 2, 1500.00, 40.00, 600.00, 900.00, 'awaiting_payment', NULL, NULL, 'Moderate oral prophylaxis all 4 quadrants.'
 FROM treatments t3 WHERE t3.treatment_code = 'TRT-061';
 
 -- 9. Billing Invoices (One fully paid, one partial for ongoing treatment)

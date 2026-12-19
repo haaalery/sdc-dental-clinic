@@ -234,7 +234,7 @@ try {
     $aptInProg = Appointment::findById($clinicAptId);
     check($aptInProg['status'] === 'in_progress', 'Appointment transitions to in_progress', 'Appointments');
 
-    // 4. Clinical Treatment Recording & Commission Split Confirmation
+    // 4. Clinical Treatment Recording & Full-Payment Commission Gating
     $performedId = Treatment::recordPerformedTreatment(
         $clinicAptId,
         $treatmentId,
@@ -242,20 +242,20 @@ try {
         2000.00,
         null,
         'E2E performed procedure',
-        'pending',
+        'awaiting_payment',
         null
     );
     $createdIds['performed_id'] = $performedId;
     $performedList = Treatment::getByAppointment($clinicAptId);
-    check(count($performedList) === 1 && $performedList[0]['commission_status'] === 'pending', 'Performed treatment recorded with pending commission split', 'Treatments');
+    check(count($performedList) === 1 && $performedList[0]['commission_status'] === 'awaiting_payment', 'Performed treatment defaults to awaiting_payment before full payment', 'Treatments');
 
-    Treatment::confirmCommissionSplit($performedId, 40.00, $adminId);
-    $performedConfirmed = Treatment::getByAppointment($clinicAptId)[0];
-    check($performedConfirmed['commission_status'] === 'confirmed'
-        && (float)$performedConfirmed['commission_rate'] === 40.00
-        && (float)$performedConfirmed['dentist_commission_amount'] === 800.00
-        && (float)$performedConfirmed['clinic_share_amount'] === 1200.00,
-        'Admin commission split confirmation calculates 40% split (₱800 dentist / ₱1,200 clinic)', 'Commissions');
+    $prematureBlocked = false;
+    try {
+        Treatment::confirmCommissionSplit($performedId, 40.00, $adminId);
+    } catch (Throwable $exPremature) {
+        $prematureBlocked = true;
+    }
+    check($prematureBlocked, 'Commission split approval is blocked until invoice is paid in full', 'Commissions');
 
     // 5. Billing Invoice Sync, Partial Payment, Full Payment & Receipt
     Appointment::updateStatus($clinicAptId, 'completed');
@@ -267,13 +267,30 @@ try {
     $pay1Id = Invoice::recordPayment($invoiceId, 500.00, 'Cash', null, $adminId, 'E2E partial');
     $createdIds['payment_ids'][] = $pay1Id;
     $invAfterPartial = Invoice::findById($invoiceId);
-    check($invAfterPartial['payment_status'] === 'partially_paid' && (float)$invAfterPartial['balance_amount'] === 1500.00, 'Partial Cash payment updates status to partially_paid (balance ₱1,500.00)', 'Billing');
+    $performedPartial = Treatment::getByAppointment($clinicAptId)[0];
+    check($invAfterPartial['payment_status'] === 'partially_paid'
+        && (float)$invAfterPartial['balance_amount'] === 1500.00
+        && $performedPartial['commission_status'] === 'awaiting_payment',
+        'Partial Cash payment updates status to partially_paid (balance ₱1,500.00) and keeps split locked', 'Billing');
 
     $pay2Id = Invoice::recordPayment($invoiceId, 1500.00, 'Online', 'GCASH-E2E-123', $adminId, 'E2E balance');
     $createdIds['payment_ids'][] = $pay2Id;
     $invAfterFull = Invoice::findById($invoiceId);
     $receipt = Invoice::getReceiptDetails($pay2Id);
-    check($invAfterFull['payment_status'] === 'paid' && (float)$invAfterFull['balance_amount'] === 0.00 && $receipt && $receipt['reference_number'] === 'GCASH-E2E-123', 'Full Online payment marks invoice paid (balance ₱0.00) & generates receipt', 'Billing');
+    $performedAfterFull = Treatment::getByAppointment($clinicAptId)[0];
+    check($invAfterFull['payment_status'] === 'paid'
+        && (float)$invAfterFull['balance_amount'] === 0.00
+        && $receipt && $receipt['reference_number'] === 'GCASH-E2E-123'
+        && $performedAfterFull['commission_status'] === 'to_release',
+        'Full Online payment marks invoice paid, unlocks split to to_release (default), & generates receipt', 'Billing');
+
+    Treatment::confirmCommissionSplit($performedId, 40.00, $adminId);
+    $performedApproved = Treatment::getByAppointment($clinicAptId)[0];
+    check($performedApproved['commission_status'] === 'approved'
+        && (float)$performedApproved['commission_rate'] === 40.00
+        && (float)$performedApproved['dentist_commission_amount'] === 800.00
+        && (float)$performedApproved['clinic_share_amount'] === 1200.00,
+        'Admin approval moves to_release -> approved and calculates 40% split (₱800 dentist / ₱1,200 clinic)', 'Commissions');
 
     // 6. Daily Expense & Financial Reports
     $expenseId = Expense::create([
@@ -747,6 +764,37 @@ try {
         && str_contains($invViewClean, 'Consumable_Perishable')
         && str_contains($invViewClean, 'mgPerishableBadge'),
         'Pack units converted to piece, dual Consumable & Perishable option sets/filters properly, and modal header shows Perishable badge', 'Inventory');
+
+    // 18. Dynamic Monthly Toggle, Advance Payment Deduction & Next-Month Receipt Details
+    $toggledOff = Treatment::toggleMonthly($treatmentId);
+    $toggledOn = Treatment::toggleMonthly($treatmentId);
+    $advPlanId = Invoice::createPaymentPlan([
+        'patient_id'            => $patientId,
+        'branch_id'             => $branchId,
+        'plan_title'            => 'E2E Dynamic Monthly Braces Plan',
+        'total_contract_amount' => 30000.00,
+        'down_payment'          => 6000.00,
+        'monthly_installment'   => 2000.00,
+        'total_months'          => 12,
+        'start_date'            => date('Y-m-d'),
+        'created_by'            => $adminId,
+    ]);
+    $advPayId = Invoice::recordPlanInstallment($advPlanId, 3000.00, 'Cash', null, $adminId, 'E2E advance payment');
+    $advPlanAfter = Invoice::findPaymentPlanById($advPlanId);
+    $advSched = Invoice::getPlanScheduleSummary($advPlanAfter);
+    $advReceipt = Invoice::getReceiptDetails($advPayId);
+    $runningBal = Invoice::getPatientRunningBalance($patientId);
+    Database::query("DELETE FROM payments WHERE id = ?", [$advPayId]);
+    Database::query("DELETE FROM patient_payment_plans WHERE id = ?", [$advPlanId]);
+    check($toggledOff === 0 && $toggledOn === 1
+        && (int)$advPlanAfter['months_paid'] === 1
+        && (float)$advPlanAfter['advance_credit'] === 1000.00
+        && (float)$advSched['next_due_amount'] === 1000.00
+        && (float)($advReceipt['plan_next_due_amount'] ?? 0) === 1000.00
+        && !empty($advReceipt['plan_next_due_date'])
+        && (float)$advPlanAfter['remaining_balance'] === 21000.00
+        && (float)$runningBal['total_plan_balance'] >= 21000.00,
+        'Dynamic allows_monthly toggle, advance credit auto-deduction (₱1,000 next due), receipt next-due schedule, and continuous running balance work cleanly', 'Billing');
 
 } catch (Throwable $e) {
     check(false, 'Unexpected exception during E2E execution: ' . $e->getMessage(), 'Exception');
