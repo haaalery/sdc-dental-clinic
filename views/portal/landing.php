@@ -1574,13 +1574,6 @@ $currentUser = Session::user();
                                 Book Appointment
                             </button>
                         </li>
-                        <li>
-                            <a href="<?= BASE_URL ?>/index.php?page=login"
-                                class="inline-flex items-center space-x-1.5 text-stone-400 hover:text-white transition">
-                                <i data-lucide="lock" class="w-3 h-3"></i>
-                                <span>Staff Portal</span>
-                            </a>
-                        </li>
                     </ul>
                 </div>
 
