@@ -1,0 +1,6 @@
+RewriteEngine On
+
+# Clean short URLs for Staff Login
+RewriteRule ^staff/?$ index.php?page=login [L,QSA]
+RewriteRule ^login/?$ index.php?page=login [L,QSA]
+RewriteRule ^admin/?$ index.php?page=login [L,QSA]
