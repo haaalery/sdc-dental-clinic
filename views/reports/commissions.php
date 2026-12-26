@@ -168,7 +168,9 @@ $filterEndDate = $_GET['end_date'] ?? '';
                     </tr>
                 <?php else: ?>
                     <?php foreach ($reportData['records'] as $rec): 
-                        $isConfirmed = (($rec['commission_status'] ?? 'pending') === 'confirmed');
+                        $cStatus = $rec['commission_status'] ?? 'awaiting_payment';
+                        $isApproved = ($cStatus === 'approved' || $cStatus === 'confirmed');
+                        $isToRelease = ($cStatus === 'to_release');
                     ?>
                         <tr class="hover:bg-slate-50 transition">
                             <td class="py-3 px-4 font-mono whitespace-nowrap"><?= date('M d, Y', strtotime($rec['appointment_date'])) ?></td>
@@ -188,11 +190,11 @@ $filterEndDate = $_GET['end_date'] ?? '';
                                 <?= APP_CURRENCY ?><?= number_format($rec['dentist_commission_amount'], 2) ?>
                             </td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">
-                                <?php if ($isConfirmed): ?>
+                                <?php if ($isApproved): ?>
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-                                        <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Confirmed
+                                        <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Approved
                                     </span>
-                                <?php else: ?>
+                                <?php elseif ($isToRelease): ?>
                                     <?php if ($isAdmin): ?>
                                         <form action="<?= BASE_URL ?>/index.php?page=treatment_confirm_split" method="POST" class="inline-flex items-center gap-1 whitespace-nowrap">
                                             <input type="hidden" name="id" value="<?= $rec['id'] ?>">
@@ -203,15 +205,19 @@ $filterEndDate = $_GET['end_date'] ?? '';
                                                 <option value="40" <?= (int)$rec['commission_rate'] === 40 ? 'selected' : '' ?>>40%</option>
                                                 <option value="50" <?= (int)$rec['commission_rate'] === 50 ? 'selected' : '' ?>>50%</option>
                                             </select>
-                                            <button type="submit" title="Confirm and release to doctor" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs transition whitespace-nowrap">
-                                                Confirm
+                                            <button type="submit" title="Approve To-Release share" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs transition whitespace-nowrap">
+                                                Approve
                                             </button>
                                         </form>
                                     <?php else: ?>
                                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
-                                            <i data-lucide="clock" class="w-3 h-3 mr-1"></i> Pending Review
+                                            <i data-lucide="clock" class="w-3 h-3 mr-1"></i> To Release
                                         </span>
                                     <?php endif; ?>
+                                <?php else: ?>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 whitespace-nowrap">
+                                        <i data-lucide="lock" class="w-3 h-3 mr-1"></i> Awaiting Payment
+                                    </span>
                                 <?php endif; ?>
                             </td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">

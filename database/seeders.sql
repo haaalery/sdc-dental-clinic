@@ -157,11 +157,11 @@ INSERT INTO `supplies` (`item_code`, `item_name`, `category`, `item_type`, `is_p
 ('SUP-041', 'Wire 16.25 U', 'Orthodontics', 'Consumable', 0, 'piece', 20, NULL, NULL, 5, 0.00, 1),
 ('SUP-042', 'Wire 17.25 L', 'Orthodontics', 'Consumable', 0, 'piece', 20, NULL, NULL, 5, 0.00, 1),
 ('SUP-043', 'Wire 17.25 U', 'Orthodontics', 'Consumable', 0, 'piece', 20, NULL, NULL, 5, 0.00, 1),
-('SUP-044', '1/4 (6.35mm) Fox Elastic', 'Orthodontics', 'Consumable', 0, 'pack', 20, NULL, NULL, 5, 0.00, 1),
-('SUP-045', '1/8 (3.18mm) Chipmunk Elastic', 'Orthodontics', 'Consumable', 0, 'pack', 20, NULL, NULL, 5, 0.00, 1),
-('SUP-046', '3/16 (4.76mm) Rabbit Elastic', 'Orthodontics', 'Consumable', 0, 'pack', 20, NULL, NULL, 5, 0.00, 1),
-('SUP-047', '3/8 (9.35mm) Monkey Elastic', 'Orthodontics', 'Consumable', 0, 'pack', 20, NULL, NULL, 5, 0.00, 1),
-('SUP-048', '5/16 (7.94mm) Penguin Elastic', 'Orthodontics', 'Consumable', 0, 'pack', 20, NULL, NULL, 5, 0.00, 1),
+('SUP-044', '1/4 (6.35mm) Fox Elastic', 'Orthodontics', 'Consumable', 0, 'piece', 20, NULL, NULL, 5, 0.00, 1),
+('SUP-045', '1/8 (3.18mm) Chipmunk Elastic', 'Orthodontics', 'Consumable', 0, 'piece', 20, NULL, NULL, 5, 0.00, 1),
+('SUP-046', '3/16 (4.76mm) Rabbit Elastic', 'Orthodontics', 'Consumable', 0, 'piece', 20, NULL, NULL, 5, 0.00, 1),
+('SUP-047', '3/8 (9.35mm) Monkey Elastic', 'Orthodontics', 'Consumable', 0, 'piece', 20, NULL, NULL, 5, 0.00, 1),
+('SUP-048', '5/16 (7.94mm) Penguin Elastic', 'Orthodontics', 'Consumable', 0, 'piece', 20, NULL, NULL, 5, 0.00, 1),
 ('SUP-049', 'Applicator', 'Restorative & Ortho', 'Consumable', 0, 'piece', 20, NULL, NULL, 5, 0.00, 1),
 ('SUP-050', 'Buccal Tube 1st', 'Orthodontics', 'Consumable', 0, 'piece', 20, NULL, NULL, 5, 0.00, 1),
 ('SUP-051', 'Buccal Tube 2nd', 'Orthodontics', 'Consumable', 0, 'piece', 20, NULL, NULL, 5, 0.00, 1),
@@ -257,15 +257,15 @@ INSERT INTO `supplies` (`item_code`, `item_name`, `category`, `item_type`, `is_p
 ('SUP-139', 'Yellow Band', 'Restorative', 'Consumable', 0, 'piece', 20, NULL, NULL, 5, 0.00, 1),
 
 -- F. Endodontic Files (From Equipment Inventory Raw List.pdf #35-#43 — PDF shows 0 stock)
-('SUP-140', 'Endo Files 1708', 'Endodontics', 'Consumable', 0, 'pack', 0, 0, 0, 3, 0.00, 1),
-('SUP-141', 'Endo Files 2506', 'Endodontics', 'Consumable', 0, 'pack', 0, 0, 0, 3, 0.00, 1),
-('SUP-142', 'Endo Files 2004', 'Endodontics', 'Consumable', 0, 'pack', 0, 0, 0, 3, 0.00, 1),
-('SUP-143', 'K File 40', 'Endodontics', 'Consumable', 0, 'pack', 0, 0, 0, 3, 0.00, 1),
-('SUP-144', 'K File 35', 'Endodontics', 'Consumable', 0, 'pack', 0, 0, 0, 3, 0.00, 1),
-('SUP-145', 'K File 30', 'Endodontics', 'Consumable', 0, 'pack', 0, 0, 0, 3, 0.00, 1),
-('SUP-146', 'K File 10', 'Endodontics', 'Consumable', 0, 'pack', 0, 0, 0, 3, 0.00, 1),
-('SUP-147', 'K File 20', 'Endodontics', 'Consumable', 0, 'pack', 0, 0, 0, 3, 0.00, 1),
-('SUP-148', 'K File 50', 'Endodontics', 'Consumable', 0, 'pack', 0, 0, 0, 3, 0.00, 1),
+('SUP-140', 'Endo Files 1708', 'Endodontics', 'Consumable', 0, 'piece', 0, 0, 0, 3, 0.00, 1),
+('SUP-141', 'Endo Files 2506', 'Endodontics', 'Consumable', 0, 'piece', 0, 0, 0, 3, 0.00, 1),
+('SUP-142', 'Endo Files 2004', 'Endodontics', 'Consumable', 0, 'piece', 0, 0, 0, 3, 0.00, 1),
+('SUP-143', 'K File 40', 'Endodontics', 'Consumable', 0, 'piece', 0, 0, 0, 3, 0.00, 1),
+('SUP-144', 'K File 35', 'Endodontics', 'Consumable', 0, 'piece', 0, 0, 0, 3, 0.00, 1),
+('SUP-145', 'K File 30', 'Endodontics', 'Consumable', 0, 'piece', 0, 0, 0, 3, 0.00, 1),
+('SUP-146', 'K File 10', 'Endodontics', 'Consumable', 0, 'piece', 0, 0, 0, 3, 0.00, 1),
+('SUP-147', 'K File 20', 'Endodontics', 'Consumable', 0, 'piece', 0, 0, 0, 3, 0.00, 1),
+('SUP-148', 'K File 50', 'Endodontics', 'Consumable', 0, 'piece', 0, 0, 0, 3, 0.00, 1),
 
 -- G. Reusable Hand Instruments (From Equipment Inventory Raw List.pdf — Non-Deducting)
 ('INS-001', 'Mouth Mirror', 'Diagnostic Instruments', 'Instrument', 0, 'piece', 31, 26, 5, 5, 0.00, 1),
@@ -446,15 +446,15 @@ INSERT INTO `appointments` (`id`, `appointment_code`, `branch_id`, `patient_id`,
 
 -- 8. Sample Performed Treatments & Commission Records
 INSERT INTO `appointment_treatments` (`id`, `appointment_id`, `treatment_id`, `dentist_id`, `actual_price`, `commission_rate`, `dentist_commission_amount`, `clinic_share_amount`, `commission_status`, `confirmed_by`, `confirmed_at`, `notes`)
-SELECT 1, 1, t1.id, 1, 1000.00, 30.00, 300.00, 700.00, 'confirmed', 1, NOW(), 'Restored tooth #46 occlusal surface (Resto/Pasta Surface 1).'
+SELECT 1, 1, t1.id, 1, 1000.00, 30.00, 300.00, 700.00, 'approved', 1, NOW(), 'Restored tooth #46 occlusal surface (Resto/Pasta Surface 1).'
 FROM treatments t1 WHERE t1.treatment_code = 'TRT-057';
 
 INSERT INTO `appointment_treatments` (`id`, `appointment_id`, `treatment_id`, `dentist_id`, `actual_price`, `commission_rate`, `dentist_commission_amount`, `clinic_share_amount`, `commission_status`, `confirmed_by`, `confirmed_at`, `notes`)
-SELECT 2, 1, t2.id, 1, 1200.00, 40.00, 480.00, 720.00, 'confirmed', 1, NOW(), 'Extracted tooth #48 molar.'
+SELECT 2, 1, t2.id, 1, 1200.00, 40.00, 480.00, 720.00, 'approved', 1, NOW(), 'Extracted tooth #48 molar.'
 FROM treatments t2 WHERE t2.treatment_code = 'TRT-046';
 
 INSERT INTO `appointment_treatments` (`id`, `appointment_id`, `treatment_id`, `dentist_id`, `actual_price`, `commission_rate`, `dentist_commission_amount`, `clinic_share_amount`, `commission_status`, `confirmed_by`, `confirmed_at`, `notes`)
-SELECT 3, 2, t3.id, 2, 1500.00, 40.00, 600.00, 900.00, 'confirmed', 1, NOW(), 'Moderate oral prophylaxis all 4 quadrants.'
+SELECT 3, 2, t3.id, 2, 1500.00, 40.00, 600.00, 900.00, 'awaiting_payment', NULL, NULL, 'Moderate oral prophylaxis all 4 quadrants.'
 FROM treatments t3 WHERE t3.treatment_code = 'TRT-061';
 
 -- 9. Billing Invoices (One fully paid, one partial for ongoing treatment)

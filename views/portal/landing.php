@@ -150,7 +150,7 @@ $currentUser = Session::user();
             class="fixed top-0 left-0 w-full z-40 bg-white border-b border-stone-200 px-4 sm:px-8 lg:px-14 py-3.5 sm:py-4 flex items-center justify-between gap-3 transition-shadow duration-200 rounded-none">
             <!-- Brand with Official Logo -->
             <div class="flex items-center lg:pr-10 xl:pr-16 lg:border-r lg:border-stone-200/80 flex-shrink-0">
-                <a href="<?= BASE_URL ?>/index.php" id="brandLogoLink" onclick="handleBrandClick(event)"
+                <a href="<?= BASE_URL ?>/index.php" id="brandLogoLink" onclick="handleBrandClick(event)" ondblclick="goToStaffLogin(event)"
                     class="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer select-none group" title="Return to top">
                     <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="SDC Dental Care"
                         class="w-9 h-9 sm:w-10 sm:h-10 object-contain flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
@@ -185,12 +185,6 @@ $currentUser = Session::user();
                         <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
                         <span>Dashboard</span>
                     </a>
-                <?php else: ?>
-                    <a href="<?= BASE_URL ?>/index.php?page=login"
-                        class="hidden sm:inline-flex items-center space-x-1.5 uppercase font-mono text-[11px] font-bold tracking-wider text-stone-600 hover:text-black transition whitespace-nowrap">
-                        <i data-lucide="lock" class="w-3 h-3 text-stone-400"></i>
-                        <span>Staff Login</span>
-                    </a>
                 <?php endif; ?>
 
                 <a href="#booking-form" onclick="openBookingModal(event)"
@@ -221,12 +215,6 @@ $currentUser = Session::user();
                         class="flex-1 inline-flex items-center justify-center space-x-2 py-2.5 border border-stone-950 text-stone-950 font-mono text-[11px] font-bold uppercase tracking-wider rounded-none">
                         <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
                         <span>Dashboard</span>
-                    </a>
-                <?php else: ?>
-                    <a href="<?= BASE_URL ?>/index.php?page=login"
-                        class="flex-1 inline-flex items-center justify-center space-x-2 py-2.5 border border-stone-300 text-stone-800 font-mono text-[11px] font-bold uppercase tracking-wider rounded-none">
-                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                        <span>Staff Login</span>
                     </a>
                 <?php endif; ?>
                 <a href="#booking-form" onclick="toggleMobileLandingMenu(false); openBookingModal(event)"
@@ -300,7 +288,7 @@ $currentUser = Session::user();
                             <span>SMILES</span>
                             <span
                                 class="text-[8px] sm:text-[10px] font-mono font-bold tracking-[0.14em] sm:tracking-[0.2em] uppercase text-stone-500 leading-tight">
-                                GENTLE CARE &amp;<br>MODERN DENTISTRY
+                                PREMIUM DENTISTRY &amp;<br>EXPERT CARE
                             </span>
                         </span>
                     </h1>
@@ -309,10 +297,10 @@ $currentUser = Session::user();
                     <div class="max-w-[260px] sm:max-w-[295px] bg-white/80 sm:bg-transparent px-1 sm:px-0 py-0.5 sm:py-0">
                         <div class="w-6 h-[1.5px] bg-stone-400 mt-2.5 sm:mt-3 xl:mt-4 mb-1.5 sm:mb-2 xl:mb-2.5"></div>
                         <h3 class="text-[13px] sm:text-[15px] font-bold text-stone-950 tracking-tight leading-snug">
-                            Dentistry, designed around you.
+                            Modern Dentistry. Gentle Care.
                         </h3>
                         <p class="text-[11px] sm:text-[12.5px] text-stone-500 leading-relaxed mt-1 font-normal">
-                            Gentle care, modern techniques, and<br>personalized treatment for every smile.
+                            Right here in Zamboanga City&mdash;no need<br>to go elsewhere for a confident smile.
                         </p>
                     </div>
                 </div>
@@ -325,10 +313,10 @@ $currentUser = Session::user();
                         <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-700 transition-transform group-hover/approach:translate-x-0.5 group-hover/approach:-translate-y-0.5"></i>
                     </div>
                     <h4 class="text-base xl:text-[17px] font-bold text-stone-950 leading-[1.2] tracking-tight mt-2.5">
-                        Precision meets<br>comfort.
+                        Comfort meets<br>precision.
                     </h4>
                     <p class="text-[11px] text-stone-400 leading-relaxed mt-2 font-normal">
-                        Thoughtful dentistry.<br>Exceptional attention to detail.
+                        Modern &amp; advanced dentistry.<br>Tailored for your peace of mind.
                     </p>
                 </a>
 
@@ -452,11 +440,11 @@ $currentUser = Session::user();
                     </div>
 
                     <h3 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-stone-950 tracking-tight leading-[1.1]">
-                        We believe visiting the dentist should feel calm, unhurried, and reassuring—where gentle care meets modern dentistry<span class="font-serif italic font-normal text-stone-500">.</span>
+                        Modern dentistry, gentle care, and unhurried comfort &mdash; right here in Zamboanga City, so you never have to go elsewhere for a confident smile<span class="font-serif italic font-normal text-stone-500">.</span>
                     </h3>
 
                     <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-stone-400 font-bold pt-2">
-                        SDC DENTAL CARE · ZAMBOANGA CITY
+                        SDC DENTAL CARE &middot; ZAMBOANGA CITY
                     </p>
                 </div>
 
@@ -476,7 +464,7 @@ $currentUser = Session::user();
                             Dentistry designed around your comfort, clarity, and lasting oral health.
                         </h4>
                         <p class="text-sm sm:text-base text-stone-700 leading-relaxed font-normal">
-                            Serving individuals and families across Zamboanga City from our Downtown and Tugbungan branches, SDC Dental Care was built to replace dental anxiety with genuine warmth. Every visit begins with listening—walking you through clear findings and conservative options that put your natural teeth first.
+                            Serving individuals and families across Zamboanga City from our Downtown and Tugbungan branches, SDC Dental Care was built to replace dental anxiety with genuine warmth. Every visit begins with listening &mdash; walking you through clear findings and conservative options that put your natural teeth first.
                         </p>
                         <p class="text-xs sm:text-sm text-stone-500 leading-relaxed font-normal">
                             From routine preventive cleanings and tooth-colored restorations to orthodontic braces and oral surgery, our attending dentists combine modern clinical techniques with an attentive, unhurried chairside approach.
@@ -531,167 +519,103 @@ $currentUser = Session::user();
 
     <!-- Services & Treatments Section (Awwwards Contiguous Diagonal Slices) -->
     <?php
-    // Curated 9 signature disciplines representing our full PDF clinical catalog (without displaying pricing publicly)
-    $signatureCatalog = [
-        [
-            'code'        => 'TRT-060',
-            'category'    => 'Oral Prophylaxis',
-            'name'        => 'Oral Prophylaxis & Scaling',
-            'description' => 'Comprehensive ultrasonic scaling, stain removal, and gentle enamel polishing tailored for simple, moderate, severe, and orthodontic cases.',
-            'duration'    => '45 mins',
-            'comfort'     => 'Gentle Ultrasonic',
-            'inclusions'  => 'OP Ortho, Simple, Moderate & Severe',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85'
-            ],
+    $categoryGalleries = [
+        'Oral Prophylaxis' => [
+            'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-057',
-            'category'    => 'Restorative',
-            'name'        => 'Composite Restoration & Pasta',
-            'description' => 'Shade-matched light-cured composite restorations, laminate pasta, and diastema closure engineered for seamless natural tooth strength.',
-            'duration'    => '40 mins',
-            'comfort'     => 'Shade-Matched',
-            'inclusions'  => 'Surface Fillings, Laminate & Diastema',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Restorative' => [
+            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-038',
-            'category'    => 'Orthodontics & Braces',
-            'name'        => 'Orthodontic Braces & Aligners',
-            'description' => 'Full and single-arch metal braces, clear aligners, retainers, and monthly wire & elastic adjustments crafted for balanced alignment.',
-            'duration'    => 'Monthly Care',
-            'comfort'     => 'Custom Alignment',
-            'inclusions'  => 'Metal Braces, Clear Aligners & Retainers',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Oral Surgery' => [
+            'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-049',
-            'category'    => 'Oral Surgery',
-            'name'        => 'Tooth Extraction & Odontectomy',
-            'description' => 'Atraumatic anterior/molar extractions and tiered third-molar surgical odontectomy performed under profound local anesthesia.',
-            'duration'    => '45–90 mins',
-            'comfort'     => 'Local Comfort',
-            'inclusions'  => 'Simple, Complicated & Wisdom Tooth Surgery',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Orthodontics & Braces' => [
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-024',
-            'category'    => 'Endodontics',
-            'name'        => 'Root Canal Therapy & Endodontics',
-            'description' => 'Precision canal debridement, rotary instrumentation, and internal bleaching designed to preserve natural teeth comfortably.',
-            'duration'    => '75 mins',
-            'comfort'     => 'Tooth-Saving',
-            'inclusions'  => 'Canal Therapy & Internal Bleaching',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Veneers' => [
+            'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-004',
-            'category'    => 'Fixed Bridge & Crowns',
-            'name'        => 'Fixed Bridge & Ceramic Crowns',
-            'description' => 'Custom-fabricated Acrylic, Porcelain, EMAX, and Zirconia crowns and bridges built for lifelike translucency and durability.',
-            'duration'    => '60 mins',
-            'comfort'     => 'Precision Fit',
-            'inclusions'  => 'Acrylic, Porcelain, EMAX & Zirconia',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Fixed Bridge & Crowns' => [
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-020',
-            'category'    => 'Veneers',
-            'name'        => 'Aesthetic Dental Veneers',
-            'description' => 'Direct composite and zirconium-reinforced veneers sculpted per tooth or full arch for bright, harmonious smile design.',
-            'duration'    => '60–90 mins',
-            'comfort'     => 'Smile Design',
-            'inclusions'  => 'Direct Composite & Zirconium Veneers',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Removable Denture' => [
+            'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-014',
-            'category'    => 'Removable Denture',
-            'name'        => 'Removable & Flexible Dentures',
-            'description' => 'Partial and full Acrylic, Porcelain, Flexible, and Ivocap dentures plus professional relining for comfortable daily function.',
-            'duration'    => 'Custom Impressions',
-            'comfort'     => 'Bite Balanced',
-            'inclusions'  => 'Acrylic, Porcelain, Flexible & Ivocap',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Root Canal & Endodontics' => [
+            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-daab30f310ce?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85'
         ],
-        [
-            'code'        => 'TRT-064',
-            'category'    => 'Whitening & Implants',
-            'name'        => 'Clinical Whitening & Implants',
-            'description' => 'Multi-cycle in-office whitening systems alongside titanium and zirconia dental implant rehabilitation.',
-            'duration'    => '60 mins',
-            'comfort'     => 'Enamel-Safe',
-            'inclusions'  => '1–3 Cycle Whitening & Dental Implants',
-            'gallery'     => [
-                'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85'
-            ],
+        'Whitening & Implants' => [
+            'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+            'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=85'
         ],
     ];
+    $fallbackGallery = $categoryGalleries['Oral Prophylaxis'];
 
-    $trtByCode = [];
+    $groupedByCategory = [];
     foreach ($treatments as $tRow) {
-        $trtByCode[$tRow['treatment_code']] = $tRow;
+        $cat = trim((string)($tRow['category'] ?? 'General Dental')) ?: 'General Dental';
+        if (!isset($groupedByCategory[$cat])) {
+            $groupedByCategory[$cat] = [];
+        }
+        $groupedByCategory[$cat][] = $tRow;
     }
 
     $treatmentsData = [];
-    foreach ($signatureCatalog as $idx => $sig) {
-        $matched = $trtByCode[$sig['code']] ?? null;
+    $catIdx = 0;
+    foreach ($groupedByCategory as $catName => $catItems) {
+        $catIdx++;
+        $gallery = $categoryGalleries[$catName] ?? $fallbackGallery;
+        $firstItem = $catItems[0];
+        $procList = [];
+        foreach ($catItems as $ci) {
+            $procList[] = [
+                'code'       => $ci['treatment_code'],
+                'name'       => $ci['treatment_name'],
+                'unit_basis' => $ci['unit_basis'] ?? '',
+            ];
+        }
         $treatmentsData[] = [
-            'id'          => $matched['id'] ?? ($idx + 1),
-            'index'       => str_pad($idx + 1, 2, '0', STR_PAD_LEFT),
-            'code'        => $sig['code'],
-            'name'        => $sig['name'],
-            'category'    => $sig['category'],
-            'description' => $sig['description'],
-            'image'       => $sig['gallery'][0],
-            'gallery'     => $sig['gallery'],
-            'duration'    => $sig['duration'],
-            'comfort'     => $sig['comfort'],
-            'inclusions'  => $sig['inclusions'],
+            'id'          => (int)$firstItem['id'],
+            'index'       => str_pad((string)$catIdx, 2, '0', STR_PAD_LEFT),
+            'code'        => $firstItem['treatment_code'],
+            'name'        => $catName,
+            'category'    => count($catItems) . ' Procedures',
+            'description' => 'Explore all ' . count($catItems) . ' clinical procedures available under ' . $catName . ' at our Downtown and Tugbungan clinics.',
+            'image'       => $gallery[0],
+            'gallery'     => $gallery,
+            'duration'    => count($catItems) . ' Options',
+            'comfort'     => 'Gentle Care',
+            'inclusions'  => implode(', ', array_slice(array_column($procList, 'name'), 0, 2)) . (count($procList) > 2 ? ' +' . (count($procList) - 2) . ' more' : ''),
+            'procedures'  => $procList,
         ];
     }
+    $totalServiceSlices = count($treatmentsData);
     ?>
     <section id="services" class="py-24 bg-[#EFECE6] text-stone-900 overflow-hidden border-b border-[#E5E1D8] relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
@@ -704,15 +628,14 @@ $currentUser = Session::user();
                         Signature Treatments<span class="font-serif italic font-normal text-stone-500">.</span>
                     </h3>
                     <p class="text-stone-600 text-xs sm:text-sm mt-3 max-w-xl leading-relaxed">
-                        Nine focused dental disciplines across our Downtown and Tugbungan clinics. Hover across each slice to
-                        expand, or click any picture to open the full procedure lookbook.
+                        <?= $totalServiceSlices ?> dental disciplines powered directly by our live clinical catalog across Downtown and Tugbungan. Hover across each slice to expand, or click any picture to browse all procedures in that category.
                     </p>
                 </div>
 
                 <!-- Minimalist Navigation Controls -->
                 <div class="flex items-center space-x-5">
                     <span class="hidden sm:inline-block text-[11px] uppercase tracking-widest text-stone-500 font-mono">
-                        [ 01 — 09 ]
+                        [ 01 &mdash; <?= str_pad((string)$totalServiceSlices, 2, '0', STR_PAD_LEFT) ?> ]
                     </span>
                     <div class="flex items-center space-x-2">
                         <button id="sliderPrevBtn" aria-label="Previous treatment"
@@ -773,7 +696,7 @@ $currentUser = Session::user();
                     <span id="modalActiveCounter" class="font-semibold text-stone-800">VIEW 01 / 04</span>
                     <button type="button" onclick="closeProcedureModal()"
                         class="text-stone-500 hover:text-stone-950 font-bold uppercase tracking-wider text-xs flex items-center space-x-1 transition">
-                        <span>Close [✕]</span>
+                        <span>Close [&times;]</span>
                     </button>
                 </div>
             </div>
@@ -810,7 +733,7 @@ $currentUser = Session::user();
                         <p id="modalDescription"
                             class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-xl font-light mt-4 mb-6">
                             Professional in-clinic clinical bleaching engineered to gently lift deep enamel
-                            discoloration by up to 6–8 shades in a single sitting.
+                            discoloration by up to 6-8 shades in a single sitting.
                         </p>
 
                         <!-- Editorial Specifications Bar -->
@@ -831,6 +754,16 @@ $currentUser = Session::user();
                                     class="block text-[9px] uppercase tracking-widest text-stone-400 mb-0.5">Scope</span>
                                 <span id="modalInclusions" class="font-bold text-stone-900 text-sm truncate block">Blue
                                     LED Laser</span>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic List of All Procedures in this Category -->
+                        <div class="mt-4 max-w-xl">
+                            <span class="block text-[10px] uppercase tracking-widest font-mono text-stone-500 mb-2">
+                                Available Procedures in This Discipline (Click to Inquire)
+                            </span>
+                            <div id="modalProceduresList"
+                                 class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-1">
                             </div>
                         </div>
                     </div>
@@ -884,6 +817,23 @@ $currentUser = Session::user();
             if (duration) duration.innerText = t.duration;
             if (comfort) comfort.innerText = t.comfort;
             if (inclusions) inclusions.innerText = t.inclusions;
+
+            const procListEl = document.getElementById('modalProceduresList');
+            if (procListEl) {
+                procListEl.innerHTML = '';
+                const procs = Array.isArray(t.procedures) ? t.procedures : [];
+                procs.forEach((p) => {
+                    const itemBtn = document.createElement('button');
+                    itemBtn.type = 'button';
+                    itemBtn.className = 'text-left px-2.5 py-1.5 bg-white/80 hover:bg-stone-950 hover:text-white border border-stone-300 text-[11px] font-medium text-stone-800 transition flex items-center justify-between gap-2 cursor-pointer';
+                    itemBtn.innerHTML = `<span class="truncate">${p.name}</span><span class="text-[9px] font-mono opacity-60 flex-shrink-0">${p.code}</span>`;
+                    itemBtn.onclick = () => {
+                        closeProcedureModal();
+                        prefillConcern(p.name);
+                    };
+                    procListEl.appendChild(itemBtn);
+                });
+            }
 
             // Set the big image to the first photo of this procedure
             setBigImage(t.gallery[0], 0, t.gallery.length);
@@ -1172,7 +1122,7 @@ $currentUser = Session::user();
                             <div class="flex items-start justify-between gap-4">
                                 <div>
                                     <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-stone-400 font-bold block mb-1">
-                                        CLINIC 1 · CITY PROPER
+                                        CLINIC 1 &middot; CITY PROPER
                                     </span>
                                     <h4 class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight uppercase leading-none">
                                         DOWNTOWN BRANCH
@@ -1196,7 +1146,7 @@ $currentUser = Session::user();
                                         3/f, Unit 4, Centro Capital Bldg, Campaner St., Zamboanga City
                                     </p>
                                     <p class="inline-block px-2 py-0.5 bg-[#F7F6F2] border border-[#E5E1D8] text-[11px] font-medium text-stone-600 rounded-none">
-                                        (fronting Pasonanca Jeep Terminal)
+                                        (fronting Pasonanca Jeep Terminal, same building as Anytime Fitness)
                                     </p>
                                 </div>
 
@@ -1222,7 +1172,7 @@ $currentUser = Session::user();
                     <!-- 4. Bottom Solid Black Action & Directions Bar -->
                     <div class="bg-stone-950 text-white px-6 sm:px-7 py-4 border-t border-black flex flex-wrap items-center justify-between gap-3 rounded-none">
                         <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-stone-400">
-                            Mon – Sat · 9:00 AM – 6:00 PM
+                            Mon - Sat &middot; 9:00 AM - 5:00 PM &middot; Sun Closed
                         </span>
                         <div class="flex items-center space-x-5">
                             <a href="https://www.google.com/maps/search/?api=1&query=Centro+Capital+Bldg+Campaner+St+Zamboanga+City"
@@ -1296,7 +1246,7 @@ $currentUser = Session::user();
                             <div class="flex items-start justify-between gap-4">
                                 <div>
                                     <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-stone-400 font-bold block mb-1">
-                                        CLINIC 2 · EAST COAST CORRIDOR
+                                        CLINIC 2 &middot; EAST COAST CORRIDOR
                                     </span>
                                     <h4 class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight uppercase leading-none">
                                         TUGBUNGAN BRANCH
@@ -1346,7 +1296,7 @@ $currentUser = Session::user();
                     <!-- 4. Bottom Solid Black Action & Directions Bar -->
                     <div class="bg-stone-950 text-white px-6 sm:px-7 py-4 border-t border-black flex flex-wrap items-center justify-between gap-3 rounded-none">
                         <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-stone-400">
-                            Mon – Sat · 9:00 AM – 6:00 PM
+                            Mon - Sat &middot; 9:00 AM - 5:00 PM &middot; Sun Closed
                         </span>
                         <div class="flex items-center space-x-5">
                             <a href="https://www.google.com/maps/search/?api=1&query=Corner+Tugbungan+Rd+and+Morning+Breeze+Zamboanga+City"
@@ -1431,7 +1381,7 @@ $currentUser = Session::user();
                         </div>
                         <div id="returningPatientCodeWrap" class="hidden">
                             <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1">
-                                Patient ID (Optional — e.g. PAT-2026-001)
+                                Patient ID (Optional - e.g. PAT-2026-001)
                             </label>
                             <input type="text" name="returning_patient_code" placeholder="PAT-2026-XXX (leave blank if forgotten)"
                                 class="w-full px-3.5 py-2 bg-white border border-[#DCD7CC] rounded-none text-xs font-mono text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-950 transition">
@@ -1467,13 +1417,23 @@ $currentUser = Session::user();
                         </div>
                     </div>
 
-                    <div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <!-- Phone Number -->
-                        <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
-                            Contact Phone Number <span class="text-rose-500">*</span>
-                        </label>
-                        <input type="tel" name="phone" required placeholder="e.g. 0917 123 4567"
-                            class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
+                        <div>
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
+                                Contact Phone Number <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="tel" name="phone" required placeholder="e.g. 0917 123 4567"
+                                class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
+                        </div>
+                        <!-- Optional Email for Confirmation -->
+                        <div>
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
+                                Email Address (Optional)
+                            </label>
+                            <input type="email" name="email" placeholder="For confirmation email"
+                                class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1571,7 +1531,7 @@ $currentUser = Session::user();
 
                 <!-- Brand & Hours -->
                 <div class="sm:col-span-2 lg:col-span-4 space-y-5">
-                    <button type="button" onclick="handleBrandClick(event)" title="Return to top"
+                    <button type="button" onclick="handleBrandClick(event)" ondblclick="goToStaffLogin(event)" title="Return to top"
                         class="inline-flex items-center space-x-3 text-left group cursor-pointer select-none">
                         <img src="<?= BASE_URL ?>/assets/images/logo_mark_white.png" alt="SDC Logo"
                             class="w-9 h-9 object-contain flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
@@ -1586,8 +1546,16 @@ $currentUser = Session::user();
                     </button>
 
                     <p class="text-xs sm:text-[13px] text-stone-400 leading-relaxed max-w-sm">
-                        Gentle, evidence-based dentistry and modern clinical care across two accessible branches in Zamboanga City.
+                        Premium, patient-first dental care with modern clinical precision &mdash; right here in Zamboanga City, so you never have to go elsewhere.
                     </p>
+                    <div class="space-y-1.5 text-[11px] font-mono text-stone-300">
+                        <p>Mon - Sat &middot; 9:00 AM - 5:00 PM &middot; Sunday Closed</p>
+                        <a href="mailto:sdcsmiledental@gmail.com"
+                            class="inline-flex items-center space-x-1.5 text-stone-200 hover:text-white underline underline-offset-4 transition">
+                            <i data-lucide="mail" class="w-3.5 h-3.5 text-stone-400"></i>
+                            <span>sdcsmiledental@gmail.com</span>
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Navigation -->
@@ -1606,13 +1574,6 @@ $currentUser = Session::user();
                                 Book Appointment
                             </button>
                         </li>
-                        <li>
-                            <a href="<?= BASE_URL ?>/index.php?page=login"
-                                class="inline-flex items-center space-x-1.5 text-stone-400 hover:text-white transition">
-                                <i data-lucide="lock" class="w-3 h-3"></i>
-                                <span>Staff Portal</span>
-                            </a>
-                        </li>
                     </ul>
                 </div>
 
@@ -1625,7 +1586,7 @@ $currentUser = Session::user();
                         3/F, Unit 4, Centro Capital Bldg, Campaner St., Zamboanga City
                     </p>
                     <p class="text-[11px] text-stone-400">
-                        Fronting Pasonanca Jeep Terminal
+                        Fronting Pasonanca Jeep Terminal (same building as Anytime Fitness)
                     </p>
                     <div class="pt-1 flex flex-wrap items-center gap-4 text-xs">
                         <a href="tel:09658355595"
@@ -1699,6 +1660,18 @@ $currentUser = Session::user();
                 behavior: 'smooth'
             });
         }
+
+        function goToStaffLogin(event) {
+            if (event) event.preventDefault();
+            window.location.href = '<?= BASE_URL ?>/index.php?page=<?= $isLoggedIn ? 'dashboard' : 'login' ?>';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.shiftKey && (e.key === 'L' || e.key === 'l')) {
+                e.preventDefault();
+                goToStaffLogin();
+            }
+        });
 
         function toggleMobileLandingMenu(forceOpen) {
             const menu = document.getElementById('mobileLandingMenu');

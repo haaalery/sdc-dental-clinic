@@ -10,6 +10,7 @@ require_once __DIR__ . '/../models/Appointment.php';
 require_once __DIR__ . '/../models/Treatment.php';
 require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/Notification.php';
+require_once __DIR__ . '/../models/Mailer.php';
 
 class BillingController {
     public function index(): void {
@@ -45,9 +46,14 @@ class BillingController {
         $prevBalances = !empty($invoice['patient_id'])
             ? Invoice::getPatientPreviousBalances((int)$invoice['patient_id'], (int)$invoice['appointment_id'])
             : ['invoices' => [], 'total_previous_balance' => 0.0];
+        $runningBalance = !empty($invoice['patient_id'])
+            ? Invoice::getPatientRunningBalance((int)$invoice['patient_id'], (int)$invoice['appointment_id'])
+            : ['prior_invoices' => [], 'total_previous_balance' => 0.0, 'active_plans' => [], 'total_plan_balance' => 0.0, 'total_running_balance' => 0.0];
         $paymentPlans = !empty($invoice['patient_id'])
             ? Invoice::getPatientPaymentPlans((int)$invoice['patient_id'])
             : [];
+        $linkedPlan = !empty($invoice['payment_plan_id']) ? Invoice::findPaymentPlanById((int)$invoice['payment_plan_id']) : null;
+        $linkedPlanSchedule = $linkedPlan ? Invoice::getPlanScheduleSummary($linkedPlan) : null;
 
         require_once __DIR__ . '/../views/billing/view.php';
     }
@@ -96,6 +102,12 @@ class BillingController {
 
                 Notification::sendToRole('admin', 'billing', 'Payment Received', "Payment of " . APP_CURRENCY . number_format($totalCollected, 2) . " ($method) received for {$invNum}.", $notifUrl, $bId);
                 Notification::sendToRole('front_desk', 'billing', 'Payment Recorded', "Payment of " . APP_CURRENCY . number_format($totalCollected, 2) . " recorded for {$invNum}.", $notifUrl, $bId);
+                if ($inv && ($inv['payment_status'] ?? '') === 'paid' && !empty($inv['appointment_id'])) {
+                    Notification::sendToRole('admin', 'commission', 'Commission Splits To Release', "{$invNum} is now paid in full. Procedure commission splits are 'To Release' and awaiting your approval.", BASE_URL . '/index.php?page=appointment_view&id=' . (int)$inv['appointment_id'], $bId);
+                }
+                if ($rct = Invoice::getReceiptDetails($paymentId)) {
+                    Mailer::sendPaymentReceipt($rct);
+                }
             } catch (Throwable $notifEx) {}
 
             Session::flash('success', "Payment of " . APP_CURRENCY . number_format($totalCollected, 2) . " ($method) recorded successfully! Receipt generated.");
@@ -267,6 +279,11 @@ class BillingController {
 
         try {
             $paymentId = Invoice::recordPlanInstallment($planId, $amount, $method, $ref, $userId, $notes);
+            try {
+                if ($rct = Invoice::getReceiptDetails($paymentId)) {
+                    Mailer::sendPaymentReceipt($rct);
+                }
+            } catch (Throwable $mailEx) {}
             Session::flash('success', 'Monthly installment of ' . APP_CURRENCY . number_format($amount, 2) . ' recorded! Receipt generated.');
             header('Location: ' . BASE_URL . '/index.php?page=receipt&id=' . $paymentId);
             exit;

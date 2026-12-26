@@ -133,6 +133,9 @@ switch ($page) {
     case 'treatment_update':
         (new TreatmentController())->update();
         break;
+    case 'treatment_toggle_monthly':
+        (new TreatmentController())->toggleMonthly();
+        break;
     case 'treatment_propose':
         (new TreatmentController())->propose();
         break;
@@ -230,6 +233,12 @@ switch ($page) {
         break;
     case 'inventory_store':
         (new InventoryController())->storeItem();
+        break;
+    case 'inventory_update':
+        (new InventoryController())->updateItem();
+        break;
+    case 'inventory_delete':
+        (new InventoryController())->deleteItem();
         break;
     case 'inventory_update_cost':
         (new InventoryController())->updateCost();

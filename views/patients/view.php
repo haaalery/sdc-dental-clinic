@@ -537,16 +537,27 @@ $activeTab = in_array($_GET['tab'] ?? '', $allowedTabs, true) ? $_GET['tab'] : '
             <p class="text-xs text-slate-400 italic py-3">No active monthly payment plans recorded for this patient.</p>
         <?php else: ?>
             <div class="space-y-3">
-                <?php foreach ($paymentPlans as $pp): ?>
+                <?php foreach ($paymentPlans as $pp):
+                    $ppSched = Invoice::getPlanScheduleSummary($pp);
+                    $suggestedPay = $ppSched['next_due_amount'] > 0 ? $ppSched['next_due_amount'] : min((float)$pp['monthly_installment'], (float)$pp['remaining_balance']);
+                ?>
                     <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 text-xs space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
                                 <span class="font-bold text-slate-900 text-sm"><?= htmlspecialchars($pp['plan_title']) ?></span>
                                 <span class="ml-2 px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold uppercase"><?= htmlspecialchars($pp['status']) ?></span>
+                                <?php if ($ppSched['advance_credit'] > 0): ?>
+                                    <span class="ml-1.5 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                                        Advance Credit: <?= APP_CURRENCY ?><?= number_format($ppSched['advance_credit'], 2) ?>
+                                    </span>
+                                <?php endif; ?>
                                 <span class="block text-[11px] text-slate-500 mt-0.5">
                                     Started <?= date('M d, Y', strtotime($pp['start_date'])) ?> •
                                     Monthly: <strong><?= APP_CURRENCY ?><?= number_format($pp['monthly_installment'], 2) ?></strong> •
                                     Progress: <strong><?= (int)$pp['months_paid'] ?> / <?= (int)$pp['total_months'] ?> months</strong>
+                                    <?php if (!empty($ppSched['next_due_date'])): ?>
+                                        • Next Due (<?= date('M d, Y', strtotime($ppSched['next_due_date'])) ?>): <strong><?= APP_CURRENCY ?><?= number_format($ppSched['next_due_amount'], 2) ?></strong>
+                                    <?php endif; ?>
                                 </span>
                             </div>
                             <div class="sm:text-right font-mono">
@@ -562,7 +573,7 @@ $activeTab = in_array($_GET['tab'] ?? '', $allowedTabs, true) ? $_GET['tab'] : '
                                 <input type="hidden" name="plan_id" value="<?= (int)$pp['id'] ?>">
                                 <input type="hidden" name="patient_id" value="<?= $patient['id'] ?>">
                                 <input type="number" step="0.01" min="1" max="<?= (float)$pp['remaining_balance'] ?>" name="amount_paid"
-                                       value="<?= min((float)$pp['monthly_installment'], (float)$pp['remaining_balance']) ?>" required
+                                       value="<?= $suggestedPay ?>" required
                                        class="p-2 bg-white border border-slate-200 rounded-lg font-mono font-bold" placeholder="Amount">
                                 <select name="payment_method" class="p-2 bg-white border border-slate-200 rounded-lg">
                                     <option value="Cash">Cash</option>

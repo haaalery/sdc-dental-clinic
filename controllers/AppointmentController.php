@@ -12,6 +12,7 @@ require_once __DIR__ . '/../models/Treatment.php';
 require_once __DIR__ . '/../models/Invoice.php';
 require_once __DIR__ . '/../models/Supply.php';
 require_once __DIR__ . '/../models/Notification.php';
+require_once __DIR__ . '/../models/Mailer.php';
 
 class AppointmentController {
     public function index(): void {
@@ -42,6 +43,19 @@ class AppointmentController {
         }
 
         $appointments = Appointment::getAll($filters);
+        foreach ($appointments as &$aptRow) {
+            if (($aptRow['status'] ?? '') === 'pending_confirmation') {
+                $prevNotes = Appointment::getPreviousDoctorNotes(
+                    !empty($aptRow['patient_id']) ? (int)$aptRow['patient_id'] : null,
+                    (int)$aptRow['id'],
+                    $aptRow['patient_phone'] ?? $aptRow['guest_phone'] ?? null,
+                    $aptRow['display_patient_name'] ?? $aptRow['guest_name'] ?? null,
+                    1
+                );
+                $aptRow['previous_doctor_note'] = $prevNotes[0] ?? null;
+            }
+        }
+        unset($aptRow);
         $dentists = User::getAllDentists();
         $branches = User::getAllBranches();
         $patientStats = null;
@@ -141,6 +155,9 @@ class AppointmentController {
         $prevBalances = !empty($appointment['patient_id'])
             ? Invoice::getPatientPreviousBalances((int)$appointment['patient_id'], $id)
             : ['invoices' => [], 'total_previous_balance' => 0.0];
+        $runningBalance = !empty($appointment['patient_id'])
+            ? Invoice::getPatientRunningBalance((int)$appointment['patient_id'], $id)
+            : ['prior_invoices' => [], 'total_previous_balance' => 0.0, 'active_plans' => [], 'total_plan_balance' => 0.0, 'total_running_balance' => 0.0];
         $possibleMatches = [];
         $allPatientsForLink = [];
         if (empty($appointment['patient_id'])) {
@@ -155,6 +172,16 @@ class AppointmentController {
             );
             $allPatientsForLink = Patient::getAll();
         }
+        $lookupPatientId = !empty($appointment['patient_id'])
+            ? (int)$appointment['patient_id']
+            : (!empty($possibleMatches[0]['id']) ? (int)$possibleMatches[0]['id'] : null);
+        $previousDoctorNotes = Appointment::getPreviousDoctorNotes(
+            $lookupPatientId,
+            $id,
+            $appointment['patient_phone'] ?? $appointment['guest_phone'] ?? null,
+            $appointment['guest_name'] ?? null,
+            3
+        );
         $suppliesUsed = Supply::getUsageByAppointment($id);
         $availableSupplies = Supply::getActive();
         $assistants = User::getAllAssistants();
@@ -301,6 +328,8 @@ class AppointmentController {
                     if (!empty($apt['assigned_assistant_id'])) {
                         Notification::sendToUser((int)$apt['assigned_assistant_id'], 'appointment', 'Appointment Cancelled', "{$pName} ({$apt['appointment_code']}) cancelled their appointment — no tool prep needed.", $aptUrl, $bId);
                     }
+                } elseif ($status === STATUS_CONFIRMED && $apt) {
+                    Mailer::sendAppointmentConfirmed($apt);
                 }
             } catch (Throwable $notifEx) {}
 
@@ -491,6 +520,12 @@ class AppointmentController {
 
         $appointmentId = Appointment::createOnlineBooking($data);
         $appointment = Appointment::findById($appointmentId);
+        $bookingEmail = trim($_POST['email'] ?? '');
+        if ($appointment && filter_var($bookingEmail, FILTER_VALIDATE_EMAIL)) {
+            try {
+                Mailer::sendBookingReceived($appointment, $bookingEmail);
+            } catch (Throwable $mailEx) {}
+        }
 
         // Notification triggers for new online booking
         try {

@@ -18,10 +18,10 @@ $defaultDentistName = $isDoctor
     ? ($currentUser['full_name'] ?? 'Attending Clinician')
     : ($appointment['assigned_dentist_name'] ?? 'Attending Dentist');
 
-// Check if any performed treatments have pending commission split confirmation
+// Check if any performed treatments are 'to_release' (paid in full, awaiting Admin approval)
 $hasPendingSplits = false;
 foreach ($performedTreatments as $ptItem) {
-    if (($ptItem['commission_status'] ?? 'pending') === 'pending') {
+    if (($ptItem['commission_status'] ?? 'awaiting_payment') === 'to_release') {
         $hasPendingSplits = true;
         break;
     }
@@ -165,6 +165,33 @@ if (!$step1Done) {
         <?= $nextActionHtml ?>
     </div>
 </div>
+
+<?php if (!empty($previousDoctorNotes)): ?>
+    <div class="mb-6 bg-amber-50/80 border border-amber-200 border-l-4 border-l-amber-500 rounded-2xl p-4 shadow-xs">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center space-x-2">
+                <i data-lucide="file-text" class="w-4 h-4 text-amber-600"></i>
+                <span>Previous Doctor&rsquo;s Notes (Returning Patient Follow-Up)</span>
+            </h3>
+            <span class="text-[10px] font-mono font-semibold text-amber-700 bg-white border border-amber-200 px-2 py-0.5 rounded">
+                <?= count($previousDoctorNotes) ?> prior note<?= count($previousDoctorNotes) > 1 ? 's' : '' ?>
+            </span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-<?= min(3, count($previousDoctorNotes)) ?> gap-3">
+            <?php foreach ($previousDoctorNotes as $pNote): ?>
+                <div class="p-3 bg-white border border-amber-200/80 rounded-xl text-xs space-y-1">
+                    <div class="flex items-center justify-between text-[10px] font-mono text-slate-500">
+                        <span><?= htmlspecialchars($pNote['appointment_code']) ?> &middot; <?= date('M d, Y', strtotime($pNote['appointment_date'])) ?></span>
+                        <?php if (!empty($pNote['dentist_name'])): ?>
+                            <span class="font-semibold text-teal-700"><?= htmlspecialchars((stripos(trim($pNote['dentist_name']), 'Dr.') === 0 ? '' : 'Dr. ') . $pNote['dentist_name']) ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <p class="text-slate-800 leading-relaxed whitespace-pre-line"><?= htmlspecialchars($pNote['doctor_notes']) ?></p>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+<?php endif; ?>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
     <!-- Left Column: Patient & Dentist Info -->
@@ -481,6 +508,21 @@ if (!$step1Done) {
                         </div>
                     </div>
                 <?php endif; ?>
+                <?php if (!empty($runningBalance['active_plans'])): ?>
+                    <div class="mt-2 p-3 rounded-xl bg-teal-50 border border-teal-200 text-[11px] text-teal-900 space-y-1">
+                        <div class="font-bold uppercase tracking-wider text-[10px] text-teal-700">Active Monthly Plan Balance</div>
+                        <?php foreach ($runningBalance['active_plans'] as $apPlan): $apSched = $apPlan['schedule'] ?? []; ?>
+                            <div class="flex justify-between items-center">
+                                <span class="truncate pr-2"><?= htmlspecialchars($apPlan['plan_title']) ?></span>
+                                <strong class="font-mono"><?= APP_CURRENCY ?><?= number_format((float)$apPlan['remaining_balance'], 2) ?></strong>
+                            </div>
+                            <div class="text-[10px] text-teal-700 flex justify-between">
+                                <span>Next Due: <?= !empty($apSched['next_due_date']) ? date('M d, Y', strtotime($apSched['next_due_date'])) : '—' ?></span>
+                                <span><?= APP_CURRENCY ?><?= number_format((float)($apSched['next_due_amount'] ?? 0), 2) ?><?= (float)($apSched['advance_credit'] ?? 0) > 0 ? ' (after adv. credit)' : '' ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
     </div>
@@ -503,12 +545,12 @@ if (!$step1Done) {
                 </div>
                 <div class="flex items-center space-x-2">
                     <?php if ($isAdmin && $hasPendingSplits): ?>
-                        <form action="<?= BASE_URL ?>/index.php?page=treatment_confirm_split" method="POST" class="inline-block" onsubmit="return confirm('Confirm all pending commission splits for this appointment?');">
+                        <form action="<?= BASE_URL ?>/index.php?page=treatment_confirm_split" method="POST" class="inline-block" onsubmit="return confirm('Approve all To-Release commission splits for this appointment?');">
                             <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
                             <input type="hidden" name="confirm_all" value="1">
                             <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg flex items-center space-x-1 transition shadow-xs">
                                 <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
-                                <span>Confirm All Splits</span>
+                                <span>Approve All To-Release</span>
                             </button>
                         </form>
                     <?php endif; ?>
@@ -725,7 +767,9 @@ if (!$step1Done) {
                             </tr>
                         <?php else: ?>
                             <?php foreach ($performedTreatments as $pt): 
-                                $isConfirmed = (($pt['commission_status'] ?? 'pending') === 'confirmed');
+                                $cStatus = $pt['commission_status'] ?? 'awaiting_payment';
+                                $isApproved = ($cStatus === 'approved' || $cStatus === 'confirmed');
+                                $isToRelease = ($cStatus === 'to_release');
                             ?>
                                 <tr class="hover:bg-slate-50 transition">
                                     <td class="py-2.5 px-3 font-semibold text-slate-800 min-w-[150px]">
@@ -746,23 +790,25 @@ if (!$step1Done) {
                                         <td class="py-2.5 px-3 text-center font-bold text-teal-600 whitespace-nowrap"><?= (int)$pt['commission_rate'] ?>%</td>
                                         <td class="py-2.5 px-3 text-right font-mono font-bold text-teal-700 whitespace-nowrap"><?= APP_CURRENCY ?><?= number_format($pt['dentist_commission_amount'], 2) ?></td>
                                         <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                                            <?php if ($isConfirmed): ?>
-                                                <div class="inline-flex flex-col items-center gap-1">
-                                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-                                                        <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Released
-                                                    </span>
-                                                </div>
-                                            <?php else: ?>
+                                            <?php if ($isApproved): ?>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                                    <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Approved
+                                                </span>
+                                            <?php elseif ($isToRelease): ?>
                                                 <form action="<?= BASE_URL ?>/index.php?page=treatment_confirm_split" method="POST" class="inline-flex items-center gap-1 whitespace-nowrap">
                                                     <input type="hidden" name="id" value="<?= $pt['id'] ?>">
                                                     <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">
                                                     <input type="number" step="0.01" min="0" max="100" name="commission_rate"
                                                            value="<?= (float)$pt['commission_rate'] ?>"
                                                            class="w-16 p-1 text-[10px] bg-white border border-slate-200 rounded font-bold text-teal-700 text-center">
-                                                    <button type="submit" title="Release or override split %" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs whitespace-nowrap transition">
-                                                        Release
+                                                    <button type="submit" title="Approve To-Release share" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded shadow-2xs whitespace-nowrap transition">
+                                                        Approve
                                                     </button>
                                                 </form>
+                                            <?php else: ?>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 whitespace-nowrap" title="Unlocks to 'To Release' after full payment">
+                                                    <i data-lucide="lock" class="w-3 h-3 mr-1"></i> Awaiting Payment
+                                                </span>
                                             <?php endif; ?>
                                         </td>
                                         <td class="py-2.5 px-3 text-center whitespace-nowrap">
@@ -774,32 +820,38 @@ if (!$step1Done) {
                                         </td>
                                     <?php elseif ($isDoctor): ?>
                                         <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                                            <?php if ($isConfirmed): ?>
+                                            <?php if ($isApproved): ?>
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-                                                    <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Confirmed (<?= (int)$pt['commission_rate'] ?>%)
+                                                    <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Approved (<?= (int)$pt['commission_rate'] ?>%)
+                                                </span>
+                                            <?php elseif ($isToRelease): ?>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                                    <i data-lucide="clock" class="w-3 h-3 mr-1"></i> To Release (Awaiting Approval)
                                                 </span>
                                             <?php else: ?>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
-                                                    <i data-lucide="clock" class="w-3 h-3 mr-1"></i> Pending Admin Split
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 whitespace-nowrap">
+                                                    <i data-lucide="lock" class="w-3 h-3 mr-1"></i> Awaiting Full Payment
                                                 </span>
                                             <?php endif; ?>
                                         </td>
                                         <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                                            <?php if ($isConfirmed): ?>
+                                            <?php if ($isApproved): ?>
                                                 <span class="font-mono font-bold text-teal-700"><?= APP_CURRENCY ?><?= number_format($pt['dentist_commission_amount'], 2) ?></span>
+                                            <?php elseif ($isToRelease): ?>
+                                                <span class="font-mono font-semibold text-amber-700"><?= APP_CURRENCY ?><?= number_format($pt['dentist_commission_amount'], 2) ?></span>
                                             <?php else: ?>
-                                                <span class="text-slate-400 italic text-[11px]">Pending Admin Review</span>
+                                                <span class="text-slate-400 italic text-[11px]">Locked until paid</span>
                                             <?php endif; ?>
                                         </td>
                                         <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                                            <?php if ($isConfirmed): ?>
+                                            <?php if ($isApproved || $isToRelease): ?>
                                                 <button onclick="openTreatmentFormulaModal('<?= addslashes(htmlspecialchars($pt['treatment_name'])) ?>', '<?= addslashes(htmlspecialchars($pt['dentist_name'])) ?>', <?= (float)$pt['actual_price'] ?>, <?= (float)$pt['commission_rate'] ?>, <?= (float)$pt['dentist_commission_amount'] ?>, <?= (float)$pt['clinic_share_amount'] ?>, <?= (float)($pt['lab_fee'] ?? 0) ?>)" 
                                                         class="inline-flex items-center space-x-1 px-2 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[10px] font-semibold rounded border border-slate-200 whitespace-nowrap transition">
                                                     <i data-lucide="calculator" class="w-3 h-3"></i>
                                                     <span>Breakdown</span>
                                                 </button>
                                             <?php else: ?>
-                                                <span class="text-slate-400 text-[10px] italic">Awaiting Admin</span>
+                                                <span class="text-slate-400 text-[10px] italic">Unpaid</span>
                                             <?php endif; ?>
                                         </td>
                                     <?php endif; ?>

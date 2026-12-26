@@ -64,11 +64,15 @@ class Database {
             // 5. Ensure appointment_treatments has commission_status, confirmed_by, confirmed_at
             $statusCol = self::$instance->query("SHOW COLUMNS FROM `appointment_treatments` LIKE 'commission_status'")->fetch();
             if (!$statusCol) {
-                self::$instance->exec("ALTER TABLE `appointment_treatments` ADD COLUMN `commission_status` ENUM('pending', 'confirmed') NOT NULL DEFAULT 'pending' AFTER `clinic_share_amount`");
+                self::$instance->exec("ALTER TABLE `appointment_treatments` ADD COLUMN `commission_status` ENUM('awaiting_payment', 'to_release', 'approved') NOT NULL DEFAULT 'awaiting_payment' AFTER `clinic_share_amount`");
                 self::$instance->exec("ALTER TABLE `appointment_treatments` ADD COLUMN `confirmed_by` INT NULL AFTER `commission_status`");
                 self::$instance->exec("ALTER TABLE `appointment_treatments` ADD COLUMN `confirmed_at` TIMESTAMP NULL AFTER `confirmed_by`");
-                // Default legacy records to confirmed so existing data displays properly
-                self::$instance->exec("UPDATE `appointment_treatments` SET `commission_status` = 'confirmed'");
+                self::$instance->exec("UPDATE `appointment_treatments` SET `commission_status` = 'approved'");
+            } elseif (stripos($statusCol['Type'] ?? '', 'awaiting_payment') === false) {
+                self::$instance->exec("ALTER TABLE `appointment_treatments` MODIFY COLUMN `commission_status` ENUM('pending', 'confirmed', 'awaiting_payment', 'to_release', 'approved') NOT NULL DEFAULT 'awaiting_payment'");
+                self::$instance->exec("UPDATE `appointment_treatments` SET `commission_status` = 'awaiting_payment' WHERE `commission_status` = 'pending'");
+                self::$instance->exec("UPDATE `appointment_treatments` SET `commission_status` = 'approved' WHERE `commission_status` = 'confirmed'");
+                self::$instance->exec("ALTER TABLE `appointment_treatments` MODIFY COLUMN `commission_status` ENUM('awaiting_payment', 'to_release', 'approved') NOT NULL DEFAULT 'awaiting_payment'");
             }
 
             // 6. Ensure notifications table exists
@@ -228,6 +232,25 @@ class Database {
             $tplModeCol = self::$instance->query("SHOW COLUMNS FROM `treatment_supply_templates` LIKE 'selection_mode'")->fetch();
             if (!$tplModeCol) {
                 self::$instance->exec("ALTER TABLE `treatment_supply_templates` ADD COLUMN `selection_mode` ENUM('auto_checked', 'checklist_option') NOT NULL DEFAULT 'checklist_option' AFTER `default_qty`");
+            }
+
+            // 17. Standardize 'pack' consumables (Ortho Elastics & Endo/K-Files) to individual 'piece' units for per-client deduction
+            self::$instance->exec("UPDATE `supplies` SET `unit_of_measure` = 'piece' WHERE `item_type` = 'Consumable' AND `unit_of_measure` = 'pack'");
+
+            // 18. Ensure treatments.allows_monthly exists
+            $allowsMonthlyCol = self::$instance->query("SHOW COLUMNS FROM `treatments` LIKE 'allows_monthly'")->fetch();
+            if (!$allowsMonthlyCol) {
+                self::$instance->exec("ALTER TABLE `treatments` ADD COLUMN `allows_monthly` TINYINT(1) NOT NULL DEFAULT 0 AFTER `is_active`");
+            }
+
+            // 19. Ensure patient_payment_plans.advance_credit and next_due_date exist
+            $advCreditCol = self::$instance->query("SHOW COLUMNS FROM `patient_payment_plans` LIKE 'advance_credit'")->fetch();
+            if (!$advCreditCol) {
+                self::$instance->exec("ALTER TABLE `patient_payment_plans` ADD COLUMN `advance_credit` DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER `remaining_balance`");
+            }
+            $nextDueCol = self::$instance->query("SHOW COLUMNS FROM `patient_payment_plans` LIKE 'next_due_date'")->fetch();
+            if (!$nextDueCol) {
+                self::$instance->exec("ALTER TABLE `patient_payment_plans` ADD COLUMN `next_due_date` DATE NULL AFTER `start_date`");
             }
         } catch (Throwable $e) {
             // Gracefully ignore if tables do not exist yet or privileges restricted
