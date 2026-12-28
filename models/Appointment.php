@@ -58,7 +58,7 @@ class Appointment {
             array_push($params, $term, $term, $term, $term, $term, $term, $term, $term, $term);
         }
 
-        $sql .= " ORDER BY a.appointment_date DESC, a.appointment_time DESC";
+        $sql .= " ORDER BY a.id DESC";
         return Database::fetchAll($sql, $params);
     }
 
