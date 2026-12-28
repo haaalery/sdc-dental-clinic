@@ -565,6 +565,28 @@ class Supply {
     }
 
     /**
+     * Check if needed materials/tools have been delivered by the Assistant to the dentist's table
+     * (at least 1 issued/returned item and 0 pending requests remaining).
+     */
+    public static function checkDeliveryReadiness(int $appointmentId): array {
+        $row = Database::fetchOne(
+            "SELECT
+                SUM(CASE WHEN status IN ('issued', 'returned') THEN 1 ELSE 0 END) as issued_count,
+                SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count
+             FROM patient_supply_usage
+             WHERE appointment_id = ?",
+            [$appointmentId]
+        );
+        $issuedCount = (int)($row['issued_count'] ?? 0);
+        $pendingCount = (int)($row['pending_count'] ?? 0);
+        return [
+            'ready'         => ($issuedCount > 0 && $pendingCount === 0),
+            'issued_count'  => $issuedCount,
+            'pending_count' => $pendingCount,
+        ];
+    }
+
+    /**
      * Get all supplies used for a patient across all visits
      */
     public static function getUsageByPatient(int $patientId): array {

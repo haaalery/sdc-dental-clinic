@@ -276,6 +276,18 @@ class AppointmentController {
                 exit;
             }
 
+            if ($status === STATUS_IN_PROGRESS) {
+                $readiness = Supply::checkDeliveryReadiness($id);
+                if (!$readiness['ready']) {
+                    $errMsg = $readiness['pending_count'] > 0
+                        ? "Cannot mark In-Progress yet: {$readiness['pending_count']} supply/tool request(s) are still pending delivery by the Assistant."
+                        : "Cannot mark In-Progress yet: needed materials/tools must be delivered to the dentist's table by the Assistant first.";
+                    Session::flash('error', $errMsg);
+                    header('Location: ' . BASE_URL . '/index.php?page=appointment_view&id=' . $id);
+                    exit;
+                }
+            }
+
             Appointment::updateStatus($id, $status);
 
             // Auto-cancel pending supply requests if appointment is cancelled

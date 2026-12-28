@@ -10,6 +10,7 @@ $isVisitCompleted = (($appointment['status'] ?? '') === STATUS_COMPLETED);
 $isVisitCancelled = (($appointment['status'] ?? '') === STATUS_CANCELLED);
 $isVisitLocked = ($isVisitCompleted || $isVisitCancelled);
 $lockLabel = $isVisitCancelled ? 'Visit Cancelled (Locked)' : 'Visit Completed (Locked)';
+$deliveryReadiness = Supply::checkDeliveryReadiness((int)$appointment['id']);
 
 $defaultDentistId = ($isDoctor && !empty($currentUser['dentist_id'])) 
     ? (int)$currentUser['dentist_id'] 
@@ -85,10 +86,19 @@ if (count($guestParts) === 2) {
         <?php endif; ?>
 
         <?php if ($appointment['status'] === STATUS_CONFIRMED && in_array($userRole, ['dentist', 'admin'])): ?>
-            <a href="<?= BASE_URL ?>/index.php?page=appointment_status&id=<?= $appointment['id'] ?>&status=<?= STATUS_IN_PROGRESS ?>" 
-               class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
-                Mark In-Progress
-            </a>
+            <?php if (!empty($deliveryReadiness['ready'])): ?>
+                <a href="<?= BASE_URL ?>/index.php?page=appointment_status&id=<?= $appointment['id'] ?>&status=<?= STATUS_IN_PROGRESS ?>" 
+                   class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
+                    Mark In-Progress
+                </a>
+            <?php else: ?>
+                <button type="button" disabled
+                        title="<?= !empty($deliveryReadiness['pending_count']) ? 'Pending supply/tool requests must be fulfilled & delivered by the Assistant first.' : 'Needed materials/tools must be delivered to the dentist\'s table by the Assistant first.' ?>"
+                        class="px-3.5 py-2 bg-slate-200 text-slate-500 text-xs font-semibold rounded-xl cursor-not-allowed inline-flex items-center gap-1.5">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span><?= !empty($deliveryReadiness['pending_count']) ? 'Mark In-Progress (Awaiting Assistant Delivery)' : 'Mark In-Progress (Tools Not Yet Delivered)' ?></span>
+                </button>
+            <?php endif; ?>
         <?php endif; ?>
 
         <?php if ($appointment['status'] === STATUS_IN_PROGRESS && in_array($userRole, ['dentist', 'admin'])): ?>
