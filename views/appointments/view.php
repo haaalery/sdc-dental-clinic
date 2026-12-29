@@ -253,9 +253,16 @@ if (!$step1Done) {
                                             <span class="text-[10px] font-mono text-slate-500 block">
                                                 <?= htmlspecialchars($pm['patient_code']) ?> • <?= htmlspecialchars($pm['phone']) ?>
                                             </span>
-                                            <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">
+                                            <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-semibold">
                                                 <?= htmlspecialchars($pm['match_reason']) ?>
                                             </span>
+                                            <?php if (!empty($pm['match_details'])): ?>
+                                                <div class="mt-1 space-y-0.5 text-[10px] text-slate-600">
+                                                    <?php foreach ($pm['match_details'] as $md): ?>
+                                                        <span class="block">&bull; Basis: <?= htmlspecialchars($md) ?></span>
+                                                    <?php endforeach; ?>
+                                                </div>
+                                            <?php endif; ?>
                                         </div>
                                         <form action="<?= BASE_URL ?>/index.php?page=appointment_link_existing" method="POST" class="shrink-0">
                                             <input type="hidden" name="appointment_id" value="<?= $appointment['id'] ?>">

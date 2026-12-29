@@ -222,10 +222,14 @@ class Patient {
         foreach ($all as $p) {
             $score = 0;
             $reasons = [];
+            $details = [];
+            $mi = !empty($p['middle_initial']) ? ' ' . $p['middle_initial'] : '';
+            $pFullDisplay = trim($p['first_name'] . $mi . ' ' . $p['last_name']);
 
             if ($codeHintNorm !== '' && strtoupper(trim($p['patient_code'])) === $codeHintNorm) {
                 $score += 100;
                 $reasons[] = 'Exact Patient ID';
+                $details[] = "Patient ID matches ({$p['patient_code']})";
             }
 
             $pPhoneClean = preg_replace('/\D+/', '', (string)($p['phone'] ?? ''));
@@ -233,6 +237,7 @@ class Patient {
             if ($guestPhoneTail !== '' && $pPhoneTail !== '' && $guestPhoneTail === $pPhoneTail) {
                 $score += 90;
                 $reasons[] = 'Matching Phone';
+                $details[] = "Same contact number (" . ($p['phone'] ?: $guestPhone) . ")";
             }
 
             $pFull = strtolower(trim(preg_replace('/\s+/', ' ', $p['first_name'] . ' ' . $p['last_name'])));
@@ -247,16 +252,24 @@ class Patient {
                 if ($normGuestName === $pFull) {
                     $score += 85;
                     $reasons[] = 'Exact Name';
+                    $details[] = "Exact name match (\"{$pFullDisplay}\")";
                 } elseif ($fullDist <= 3 || ($firstDist <= 2 && $lastDist <= 2) || (soundex($guestFirst) === soundex($pFirst) && soundex($guestLast) === soundex($pLast))) {
                     $score += 75;
                     $reasons[] = 'Similar Name (Possible Typo)';
+                    $bookedLabel = trim($guestName);
+                    if ($fullDist <= 3 || ($firstDist <= 2 && $lastDist <= 2)) {
+                        $diffCount = min($fullDist, $firstDist + $lastDist);
+                        $details[] = "Possible name typo: booked \"{$bookedLabel}\" vs. \"{$pFullDisplay}\" ({$diffCount} char diff)";
+                    } else {
+                        $details[] = "Similar-sounding name: booked \"{$bookedLabel}\" vs. \"{$pFullDisplay}\"";
+                    }
                 }
             }
 
             if ($score > 0) {
-                $mi = !empty($p['middle_initial']) ? ' ' . $p['middle_initial'] : '';
-                $p['full_name'] = trim($p['first_name'] . $mi . ' ' . $p['last_name']);
+                $p['full_name'] = $pFullDisplay;
                 $p['match_reason'] = implode(' + ', $reasons);
+                $p['match_details'] = $details;
                 $p['match_score'] = $score;
                 $matches[] = $p;
             }
