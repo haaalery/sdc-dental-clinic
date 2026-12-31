@@ -487,8 +487,12 @@ class AppointmentController {
         }
 
         $firstName = trim($_POST['first_name'] ?? '');
+        $firstName = trim($_POST['first_name'] ?? '');
         $middleInitial = trim($_POST['middle_initial'] ?? '');
         $lastName = trim($_POST['last_name'] ?? '');
+        if ($firstName !== '') $firstName = mb_convert_case($firstName, MB_CASE_TITLE, 'UTF-8');
+        if ($middleInitial !== '') $middleInitial = mb_strtoupper($middleInitial, 'UTF-8');
+        if ($lastName !== '') $lastName = mb_convert_case($lastName, MB_CASE_TITLE, 'UTF-8');
         $phone = trim($_POST['phone'] ?? '');
         $date = $_POST['preferred_date'] ?? '';
         $time = $_POST['preferred_time'] ?? '';
@@ -496,7 +500,7 @@ class AppointmentController {
 
         // Support both separated name fields and legacy single name field
         if (empty($firstName) && empty($lastName) && !empty($_POST['name'])) {
-            $fullName = trim($_POST['name']);
+            $fullName = mb_convert_case(trim($_POST['name']), MB_CASE_TITLE, 'UTF-8');
         } else {
             $nameParts = array_filter([$firstName, $middleInitial, $lastName], fn($part) => $part !== '');
             $fullName = implode(' ', $nameParts);

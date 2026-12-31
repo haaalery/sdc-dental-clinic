@@ -79,6 +79,7 @@ require_once __DIR__ . '/../../config/session.php';
                                 <i data-lucide="user" class="w-4 h-4"></i>
                             </span>
                             <input type="text" name="first_name" required placeholder="e.g. Maria"
+                                   autocapitalize="words" oninput="autoCapitalizeName(this)"
                                    class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
                         </div>
                     </div>
@@ -89,6 +90,7 @@ require_once __DIR__ . '/../../config/session.php';
                             M.I. <span class="text-slate-400 font-normal text-[10px]">(Optional)</span>
                         </label>
                         <input type="text" name="middle_initial" maxlength="5" placeholder="e.g. D."
+                               autocapitalize="characters" oninput="this.value = this.value.toUpperCase()"
                                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-center uppercase focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
                     </div>
 
@@ -98,6 +100,7 @@ require_once __DIR__ . '/../../config/session.php';
                             Last Name <span class="text-rose-500">*</span>
                         </label>
                         <input type="text" name="last_name" required placeholder="e.g. Santos"
+                               autocapitalize="words" oninput="autoCapitalizeName(this)"
                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
                     </div>
                 </div>
@@ -197,7 +200,20 @@ require_once __DIR__ . '/../../config/session.php';
         <p>&copy; <?= date('Y') ?> <?= APP_NAME ?>. Professional Dental Care & Oral Health.</p>
     </footer>
 
-    <script>lucide.createIcons();</script>
+    <script>
+        function autoCapitalizeName(input) {
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const formatted = input.value.replace(/(^|\s+)(\S)/g, (m, space, ch) => space + ch.toUpperCase());
+            if (input.value !== formatted) {
+                input.value = formatted;
+                if (typeof start === 'number' && typeof end === 'number') {
+                    input.setSelectionRange(start, end);
+                }
+            }
+        }
+        lucide.createIcons();
+    </script>
 </body>
 </html>
 

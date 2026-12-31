@@ -1395,6 +1395,7 @@ $currentUser = Session::user();
                                 First Name <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" name="first_name" id="inpBookingName" required placeholder="e.g. Maria"
+                                autocapitalize="words" oninput="autoCapitalizeName(this)"
                                 class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
                         </div>
 
@@ -1404,6 +1405,7 @@ $currentUser = Session::user();
                                 M.I.
                             </label>
                             <input type="text" name="middle_initial" maxlength="5" placeholder="e.g. D."
+                                autocapitalize="characters" oninput="this.value = this.value.toUpperCase()"
                                 class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
                         </div>
 
@@ -1413,6 +1415,7 @@ $currentUser = Session::user();
                                 Last Name <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" name="last_name" required placeholder="e.g. Santos"
+                                autocapitalize="words" oninput="autoCapitalizeName(this)"
                                 class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
                         </div>
                     </div>
@@ -1431,7 +1434,7 @@ $currentUser = Session::user();
                             <label class="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-stone-600 mb-1.5">
                                 Email Address (Optional)
                             </label>
-                            <input type="email" name="email" placeholder="For confirmation email"
+                            <input type="email" name="email" autocapitalize="none" placeholder="For confirmation email"
                                 class="w-full px-3.5 py-2.5 bg-[#FAF9F5] border border-[#DCD7CC] rounded-none text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-stone-950 transition">
                         </div>
                     </div>
@@ -1802,6 +1805,19 @@ $currentUser = Session::user();
             }, { passive: true });
         })();
     </script>
+<script>
+    function autoCapitalizeName(input) {
+        const start = input.selectionStart;
+        const end = input.selectionEnd;
+        const formatted = input.value.replace(/(^|\s+)(\S)/g, (m, space, ch) => space + ch.toUpperCase());
+        if (input.value !== formatted) {
+            input.value = formatted;
+            if (typeof start === 'number' && typeof end === 'number') {
+                input.setSelectionRange(start, end);
+            }
+        }
+    }
+</script>
 </body>
 
 </html>
