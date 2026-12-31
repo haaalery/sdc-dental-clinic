@@ -45,7 +45,7 @@ $discStatus = $invoice['discount_status'] ?? 'none';
 </div>
 
 <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
-    <div class="mb-6 bg-white rounded-xl border border-slate-200 border-l-4 border-l-rose-500 p-4 shadow-xs text-xs">
+    <div class="mb-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs text-xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
             <div>
                 <h3 class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Carried-Over Balance from Previous Appointments</h3>

@@ -473,7 +473,7 @@ $activeTab = in_array($_GET['tab'] ?? '', $allowedTabs, true) ? $_GET['tab'] : '
 <!-- TAB 5: INVOICES & MONTHLY PAYMENT PLANS -->
 <div id="tab-panel-invoices" class="patient-tab-panel <?= $activeTab === 'invoices' ? '' : 'hidden' ?> space-y-6">
     <?php if (!empty($prevBalances['total_previous_balance']) && $prevBalances['total_previous_balance'] > 0): ?>
-        <div class="bg-white rounded-xl border border-slate-200 border-l-4 border-l-rose-500 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-xs">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-xs">
             <div>
                 <span class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Total Unpaid Balance Carried Across Appointments</span>
                 <p class="text-slate-500 mt-0.5">This remaining balance automatically carries forward to subsequent visits until fully settled.</p>

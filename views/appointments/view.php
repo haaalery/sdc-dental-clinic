@@ -177,7 +177,7 @@ if (!$step1Done) {
 </div>
 
 <?php if (!empty($previousDoctorNotes)): ?>
-    <div class="mb-6 bg-amber-50/80 border border-amber-200 border-l-4 border-l-amber-500 rounded-2xl p-4 shadow-xs">
+    <div class="mb-6 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
         <div class="flex items-center justify-between gap-2 mb-2.5">
             <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center space-x-2">
                 <i data-lucide="file-text" class="w-4 h-4 text-amber-600"></i>
@@ -239,7 +239,7 @@ if (!$step1Done) {
             <?php else: ?>
                 <div class="mt-4 space-y-3">
                     <?php if (!empty($possibleMatches)): ?>
-                        <div class="p-3 bg-white border border-slate-300 border-l-4 border-l-amber-500 rounded-xl text-xs space-y-2">
+                        <div class="p-3 bg-white border border-slate-200 rounded-xl text-xs space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="font-bold text-slate-900">Possible Existing Patient Match Found</span>
                                 <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Avoid Duplicate</span>

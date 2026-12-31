@@ -61,7 +61,7 @@ $activePeriod = $period ?? ($_GET['period'] ?? 'all');
             <?= APP_CURRENCY ?><?= number_format((float)($expenseSummary['year'] ?? 0), 2) ?>
         </h3>
     </div>
-    <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl p-4 border border-slate-200 border-l-4 border-l-amber-500 shadow-xs">
+    <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Monthly Rent</span>
         <h3 class="text-xl font-extrabold text-amber-700 mt-1.5 font-mono">
             <?= APP_CURRENCY ?><?= number_format((float)($expenseSummary['month_rent'] ?? 0), 2) ?>

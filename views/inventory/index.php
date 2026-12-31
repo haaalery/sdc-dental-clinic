@@ -48,7 +48,7 @@ foreach ($supplies as $rowCount) {
 
 <!-- Pending Supply Requests Queue (From Front Desk & Dentists) -->
 <?php if (!empty($pendingRequests)): ?>
-    <div class="mb-6 bg-white rounded-xl border border-slate-200 border-l-4 border-l-teal-600 shadow-xs overflow-hidden">
+    <div class="mb-6 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div class="flex items-center space-x-2.5">
                 <i data-lucide="inbox" class="w-4 h-4 text-teal-600"></i>
@@ -159,7 +159,7 @@ foreach ($supplies as $rowCount) {
 
 <!-- Low Stock Warning Alerts (Consumables Only) -->
 <?php if (!empty($lowStock)): ?>
-    <div class="mb-6 bg-white rounded-xl border border-slate-200 border-l-4 border-l-amber-500 shadow-xs overflow-hidden">
+    <div class="mb-6 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
             <div class="flex items-center space-x-2">
                 <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>

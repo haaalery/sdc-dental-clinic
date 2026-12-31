@@ -35,7 +35,7 @@ $isDentist = Session::hasRole(['dentist']);
 
 <!-- Admin: Pending Dentist Treatment Proposals -->
 <?php if ($isAdmin && !empty($pendingProposals)): ?>
-<div class="mb-6 bg-white rounded-xl border border-slate-200 border-l-4 border-l-amber-500 shadow-xs overflow-hidden">
+<div class="mb-6 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
     <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center space-x-2.5">
             <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
