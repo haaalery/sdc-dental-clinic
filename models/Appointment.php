@@ -122,10 +122,11 @@ class Appointment {
     public static function createOnlineBooking(array $data): int {
         $code = self::generateCode();
         $sql = "INSERT INTO appointments (
-                    appointment_code, branch_id, guest_name, guest_phone,
+                    appointment_code, branch_id, guest_name, guest_first_name, guest_middle_initial, guest_last_name,
+                    guest_phone, guest_email,
                     preferred_dentist_id, assigned_dentist_id, appointment_date, appointment_time,
                     dental_concern, source, status, notes
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'online_portal', 'pending_confirmation', ?)";
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'online_portal', 'pending_confirmation', ?)";
 
         $preferredDentist = !empty($data['preferred_dentist_id']) ? $data['preferred_dentist_id'] : null;
 
@@ -133,7 +134,11 @@ class Appointment {
             $code,
             $data['branch_id'] ?? 1,
             $data['name'],
+            !empty($data['first_name']) ? $data['first_name'] : null,
+            !empty($data['middle_initial']) ? $data['middle_initial'] : null,
+            !empty($data['last_name']) ? $data['last_name'] : null,
             $data['phone'],
+            !empty($data['email']) ? $data['email'] : null,
             $preferredDentist,
             $preferredDentist, // initially defaults to preferred
             $data['preferred_date'],

@@ -33,21 +33,38 @@ $patientName = $appointment['patient_id']
     ? trim($appointment['first_name'] . $middleInitStr . ' ' . $appointment['last_name']) 
     : ($appointment['guest_name'] . ' (Online Guest)');
 
-// Prepare parsed guest name for quick registration
-$guestParts = preg_split('/\s+/', trim($appointment['guest_name'] ?? ''));
-$guestFirst = $guestParts[0] ?? '';
-$guestMi = '';
-$guestLast = '';
-if (count($guestParts) === 2) {
-    $guestLast = $guestParts[1];
-} elseif (count($guestParts) >= 3) {
-    if (strlen($guestParts[1]) <= 2 || str_ends_with($guestParts[1], '.')) {
-        $guestMi = $guestParts[1];
-        $guestLast = implode(' ', array_slice($guestParts, 2));
-    } else {
-        $guestLast = implode(' ', array_slice($guestParts, 1));
+// Prepare parsed guest name for quick registration (prefer exact stored booking fields)
+if (!empty($appointment['guest_first_name']) || !empty($appointment['guest_last_name'])) {
+    $guestFirst = trim((string)($appointment['guest_first_name'] ?? ''));
+    $guestMi    = trim((string)($appointment['guest_middle_initial'] ?? ''));
+    $guestLast  = trim((string)($appointment['guest_last_name'] ?? ''));
+} else {
+    $guestParts = preg_split('/\s+/', trim($appointment['guest_name'] ?? ''));
+    $guestFirst = $guestParts[0] ?? '';
+    $guestMi = '';
+    $guestLast = '';
+    if (count($guestParts) === 2) {
+        $guestLast = $guestParts[1];
+    } elseif (count($guestParts) >= 3) {
+        // Scan middle tokens for a 1-2 char / dotted Middle Initial (handles 2-word first names like "Kitt Harley B Sy")
+        $miIdx = null;
+        for ($idx = 1; $idx < count($guestParts) - 1; $idx++) {
+            $tok = $guestParts[$idx];
+            if (strlen(rtrim($tok, '.')) === 1 || str_ends_with($tok, '.')) {
+                $miIdx = $idx;
+                break;
+            }
+        }
+        if ($miIdx !== null) {
+            $guestFirst = implode(' ', array_slice($guestParts, 0, $miIdx));
+            $guestMi    = $guestParts[$miIdx];
+            $guestLast  = implode(' ', array_slice($guestParts, $miIdx + 1));
+        } else {
+            $guestLast = implode(' ', array_slice($guestParts, 1));
+        }
     }
 }
+$guestEmail = trim((string)($appointment['guest_email'] ?? ''));
 ?>
 
 <!-- Header -->
@@ -283,7 +300,7 @@ if (!$step1Done) {
                             <?php if (!empty($appointment['notes']) && stripos($appointment['notes'], 'Returning Patient') !== false): ?>
                                 <span class="block text-[11px] text-amber-900 mt-0.5"><?= htmlspecialchars($appointment['notes']) ?></span>
                             <?php endif; ?>
-                            <a href="<?= BASE_URL ?>/index.php?page=patient_create&first_name=<?= urlencode($guestFirst) ?>&middle_initial=<?= urlencode($guestMi) ?>&last_name=<?= urlencode($guestLast) ?>&phone=<?= urlencode($appointment['guest_phone']) ?>&link_appointment_id=<?= $appointment['id'] ?>" 
+                            <a href="<?= BASE_URL ?>/index.php?page=patient_create&first_name=<?= urlencode($guestFirst) ?>&middle_initial=<?= urlencode($guestMi) ?>&last_name=<?= urlencode($guestLast) ?>&phone=<?= urlencode($appointment['guest_phone']) ?>&email=<?= urlencode($guestEmail) ?>&link_appointment_id=<?= $appointment['id'] ?>" 
                                class="font-bold underline block mt-1">Register as New Permanent Patient &rarr;</a>
                         </div>
 

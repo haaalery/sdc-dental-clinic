@@ -252,6 +252,15 @@ class Database {
             if (!$nextDueCol) {
                 self::$instance->exec("ALTER TABLE `patient_payment_plans` ADD COLUMN `next_due_date` DATE NULL AFTER `start_date`");
             }
+
+            // 20. Preserve structured guest name parts & email from online bookings
+            $gFnCol = self::$instance->query("SHOW COLUMNS FROM `appointments` LIKE 'guest_first_name'")->fetch();
+            if (!$gFnCol) {
+                self::$instance->exec("ALTER TABLE `appointments` ADD COLUMN `guest_first_name` VARCHAR(100) NULL AFTER `guest_name`");
+                self::$instance->exec("ALTER TABLE `appointments` ADD COLUMN `guest_middle_initial` VARCHAR(15) NULL AFTER `guest_first_name`");
+                self::$instance->exec("ALTER TABLE `appointments` ADD COLUMN `guest_last_name` VARCHAR(100) NULL AFTER `guest_middle_initial`");
+                self::$instance->exec("ALTER TABLE `appointments` ADD COLUMN `guest_email` VARCHAR(150) NULL AFTER `guest_phone`");
+            }
         } catch (Throwable $e) {
             // Gracefully ignore if tables do not exist yet or privileges restricted
         }

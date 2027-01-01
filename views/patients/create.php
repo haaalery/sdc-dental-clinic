@@ -23,6 +23,7 @@ if (empty($presetFirstName) && !empty($_GET['name'])) {
     }
 }
 $presetPhone = $_GET['phone'] ?? '';
+$presetEmail = $_GET['email'] ?? '';
 $linkAppointmentId = $_GET['link_appointment_id'] ?? null;
 ?>
 
@@ -110,7 +111,7 @@ $linkAppointmentId = $_GET['link_appointment_id'] ?? null;
 
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Email Address</label>
-                    <input type="email" name="email" placeholder="patient@example.com"
+                    <input type="email" name="email" value="<?= htmlspecialchars($presetEmail) ?>" placeholder="patient@example.com"
                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
                 </div>
             </div>

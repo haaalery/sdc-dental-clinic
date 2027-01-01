@@ -523,9 +523,14 @@ class AppointmentController {
             ? ('Returning Patient Online Booking.' . ($returningCode !== '' ? " [Patient Ref: {$returningCode}]" : ''))
             : 'New Patient Online Booking.';
 
+        $bookingEmail = trim($_POST['email'] ?? '');
         $data = [
             'name'                 => $fullName,
+            'first_name'           => $firstName,
+            'middle_initial'       => $middleInitial,
+            'last_name'            => $lastName,
             'phone'                => $phone,
+            'email'                => $bookingEmail,
             'preferred_date'       => $date,
             'preferred_time'       => $time,
             'dental_concern'       => $concern,
@@ -536,7 +541,6 @@ class AppointmentController {
 
         $appointmentId = Appointment::createOnlineBooking($data);
         $appointment = Appointment::findById($appointmentId);
-        $bookingEmail = trim($_POST['email'] ?? '');
         if ($appointment && filter_var($bookingEmail, FILTER_VALIDATE_EMAIL)) {
             try {
                 Mailer::sendBookingReceived($appointment, $bookingEmail);
