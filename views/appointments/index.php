@@ -144,8 +144,10 @@ $filterDate = $_GET['date'] ?? '';
                         ];
                         $dotColor = $statusDots[$apt['status']] ?? 'bg-slate-400';
                         $patientName = $apt['patient_id'] ? ($apt['first_name'] . ' ' . $apt['last_name']) : $apt['guest_name'];
+                        $aptViewUrl = BASE_URL . '/index.php?page=appointment_view&id=' . (int)$apt['id'];
                     ?>
-                        <tr class="hover:bg-slate-50/80 transition">
+                        <tr onclick="if (!event.target.closest('a,button')) window.location.href='<?= htmlspecialchars($aptViewUrl, ENT_QUOTES) ?>';"
+                            class="hover:bg-slate-100/80 transition cursor-pointer group">
                             <td class="py-3 px-4 whitespace-nowrap">
                                 <span class="font-mono font-bold text-teal-700 block"><?= htmlspecialchars($apt['appointment_code']) ?></span>
                                 <span class="text-slate-500"><?= date('M d, Y', strtotime($apt['appointment_date'])) ?> • <?= date('h:i A', strtotime($apt['appointment_time'])) ?></span>
@@ -184,8 +186,8 @@ $filterDate = $_GET['date'] ?? '';
                                 </span>
                             </td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">
-                                <a href="<?= BASE_URL ?>/index.php?page=appointment_view&id=<?= $apt['id'] ?>" 
-                                   class="inline-flex items-center justify-center space-x-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 shadow-2xs whitespace-nowrap transition">
+                                <a href="<?= htmlspecialchars($aptViewUrl) ?>" 
+                                   class="inline-flex items-center justify-center space-x-1 px-3 py-1.5 bg-slate-100 group-hover:bg-slate-900 group-hover:text-white hover:bg-slate-900 hover:text-white text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 shadow-2xs whitespace-nowrap transition">
                                     <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                                     <span>Manage</span>
                                 </a>
